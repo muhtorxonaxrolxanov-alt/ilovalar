@@ -58,7 +58,7 @@
       var done = false, fin = function () {
         if (done) return; done = true; window.HK_HOLD = 0; document.documentElement.style.visibility = '';
         var l = null; try { l = JSON.parse(ls('hk_lic') || 'null'); } catch (e) {}
-        if (!(l && l.ok && l.until > Date.now()) && !/(gate|murojaat)\.html$/.test(location.pathname)) location.replace('gate.html');
+        if (!(l && l.ok && l.until > Date.now()) && !/(gate|murojaat|ochirish)\.html$/.test(location.pathname)) location.replace('gate.html');
       };
       try {
         CS.getItems(['hk_lic', 'hk_cloud'], function (err, v) {
@@ -423,7 +423,8 @@ $('go').onclick=function(){
       if (k < 0) { sh.hidden = false; sp.hidden = true; bb.style.top = '22%';
         bb.innerHTML = '<b>' + (nm ? '📍 ' + nm : A.t) + '</b>' + (nm ? A.t + '. ' : '') + (A.i || '') + '<br><br>' + (L.length ? 'Shu ekrandagi ' + L.length + ' ta joyni birma-bir ko\'rsatib, nima qilishini aytaman.' : 'Bu ekranda tugma yo\'q.') +
           '<div class="nv"><button data-y="x">Yopish</button>' + (L.length ? '<button class="p" data-y="n">Ko\'rsatish ›</button>' : '') + '</div>' +
-          '<div class="nv"><button data-y="s" style="background:#fee2e2;color:#991b1b">🆘 Yordam markaziga yozish</button></div>'; return; }
+          '<div class="nv"><button data-y="s" style="background:#fee2e2;color:#991b1b">🆘 Yordam markaziga yozish</button></div>' +
+          '<div class="nv"><button data-y="d" style="background:transparent;color:#991b1b;font-weight:600;font-size:14px">🗑 Akkauntni o’chirish</button></div>'; return; }
       var it = L[k]; sh.hidden = true; if (it.e !== document.getElementById('yrdg')) { var r0 = it.e.getBoundingClientRect(); if (r0.top < 60 || r0.bottom > innerHeight - 60) it.e.scrollIntoView({ block: 'center' }); }
       bb.innerHTML = '<b>' + it.h + '</b>' + it.d + nav(k >= L.length - 1) + '<small>' + (k + 1) + ' / ' + L.length + '</small>';
       setTimeout(function () { if (!O) return;
@@ -435,6 +436,7 @@ $('go').onclick=function(){
     function h(ev) { ev.stopPropagation(); var b = ev.target.closest && ev.target.closest('[data-y]'); if (ev.type !== 'click') return; ev.preventDefault();
       if (!b) return; var y = b.getAttribute('data-y');
       if (y === 's') { close(); return window.yordamMarkaz(); }
+      if (y === 'd') { close(); return (location.href = window.yordamMarkazUrl().replace('murojaat.html', 'ochirish.html')); }
       if (y === 'x') return close(); if (y === 'b') k = Math.max(-1, k - 1); if (y === 'n') { if (k >= L.length - 1) return close(); k++; } draw(); }
     ['click', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function (t) { o.addEventListener(t, h, true); });
     draw();

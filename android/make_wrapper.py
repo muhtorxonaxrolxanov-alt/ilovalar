@@ -255,6 +255,23 @@ def patch_geo(gdir):
     open(mf, 'w', encoding='utf-8').write(m)
 
 
+# Google Play uchun (2026-12-01): com.example.* nomi Play'da taqiqlangan — alohida nom, AAB, cheklangan ruxsatlarsiz
+PLAYID = {'hisob-kitob': 'uz.muhtorxon.hisobkitob', 'hamyon': 'uz.muhtorxon.hamyon', 'shogird': 'uz.muhtorxon.shogird',
+          'dokon-mijoz': 'uz.muhtorxon.aksessuar', 'dokon-sotuvchi': 'uz.muhtorxon.aksessuar.sotuvchi'}
+PLAY = '--play' in sys.argv
+
+
+def play_patch(gdir, name):
+    bg = os.path.join(gdir, 'app', 'build.gradle'); g = open(bg, encoding='utf-8').read()
+    g = re.sub(r"applicationIdSuffix\s+'[^']*';?\s*", '', g)
+    g = re.sub(r"applicationId\s+'[^']*'", "applicationId '%s'" % PLAYID[name], g)
+    open(bg, 'w', encoding='utf-8').write(g)
+    mf = os.path.join(gdir, 'app', 'src', 'main', 'AndroidManifest.xml'); m = open(mf, encoding='utf-8').read()
+    m = re.sub(r'\s*<uses-permission android:name="android.permission.(USE_EXACT_ALARM|SYSTEM_ALERT_WINDOW)"/>', '', m)
+    m = m.replace('android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"', 'android:name="android.permission.SCHEDULE_EXACT_ALARM"')
+    open(mf, 'w', encoding='utf-8').write(m)
+
+
 def build(only=None):
     out = os.path.join(HERE, 'out'); os.makedirs(out, exist_ok=True)
     env = dict(os.environ)
@@ -290,6 +307,15 @@ def build(only=None):
             s = re.sub(r'(<string name="app_name">)[^<]*(</string>)', lambda m: m.group(1) + LABEL[name] + m.group(2), s, count=1)
             open(sx, 'w', encoding='utf-8').write(s)
         if name in ICON: set_icon(gdir, ICON[name])
+        if PLAY:
+            if name not in PLAYID: continue
+            play_patch(gdir, name)
+            r = subprocess.run('gradle bundleRelease --no-daemon -q', cwd=gdir, env=env, shell=True, capture_output=True, text=True)
+            aab = os.path.join(gdir, 'app', 'build', 'outputs', 'bundle', 'release', 'app-release.aab')
+            if r.returncode or not os.path.exists(aab): print('XATO', name, (r.stdout + r.stderr)[-2500:]); sys.exit(1)
+            od = os.path.join(HERE, 'play'); os.makedirs(od, exist_ok=True)
+            dst = os.path.join(od, '%s-%s.aab' % (name, vn)); shutil.copy(aab, dst); print('OK PLAY', name, os.path.getsize(dst) // 1024, 'KB ->', dst)
+            continue
         r = subprocess.run('gradle assembleRelease --no-daemon -q', cwd=gdir, env=env, shell=True, capture_output=True, text=True)
         apk = os.path.join(gdir, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk')
         if r.returncode or not os.path.exists(apk):
@@ -300,4 +326,4 @@ def build(only=None):
 
 
 if __name__ == '__main__':
-    build(sys.argv[1:] or None)
+    build([x for x in sys.argv[1:] if not x.startswith('--')] or None)
