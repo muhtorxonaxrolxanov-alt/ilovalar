@@ -13,15 +13,15 @@ HOST = 'muhtorxonaxrolxanov-alt.github.io'
 ND = r'C:\Loyihalar\nonvoyxona\dist'
 APPS = [
     # nomi (apk), manba, internetdagi manzil, versionCode, versionName, Android ko'prigi nomi
-    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 33, '4.3', 'Android'),
+    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 34, '4.4', 'Android'),
     ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 31, '4.1', 'Android'),
-    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 33, '4.3', 'Android'),
+    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 34, '4.4', 'Android'),
     ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 31, '4.1', 'Android'),
-    ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 32, '32', 'AndroidBridge'),
+    ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 33, '33', 'AndroidBridge'),
     ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 32, '2.2', 'none'),
     ('dokon-sotuvchi', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Dokon-Sotuvchi.caproj', 'dokon/sotuvchi/', 33, '2.3', 'none'),
     # Hamyon: ovozni telefonning o'zi taniydi (Android.listen) — shuning uchun nonvoyxona Java kodi asosida
-    ('hamyon', ND + r'\premium-nonvoyxona.caproj', 'hamyon/', 3, '1.2', 'Android'),
+    ('hamyon', ND + r'\premium-nonvoyxona.caproj', 'hamyon/', 4, '1.3', 'Android'),
     # Shogird (2026-11-18): Hisob-kitob Java kodi, lekin shogird/ sahifasini ochadi — alohida ilova
     ('shogird', r'C:\Users\user\Downloads\loyiha\cap', 'shogird/', 1, '1.0', 'AndroidBridge'),
     # Jarvis (2026-11-26): SHAXSIY — ichida ulanish kaliti bor, shuning uchun out/ ga emas, shaxsiy/ ga (saytga chiqmaydi)
@@ -255,6 +255,30 @@ def patch_geo(gdir):
     open(mf, 'w', encoding='utf-8').write(m)
 
 
+def patch_bio(gdir):
+    """Kirish qulfi uchun barmoq izi (2026-12-01): NvBio.java + ko'prikda bioAvail/bioAuth + USE_BIOMETRIC"""
+    ma = [os.path.join(r, f) for r, _, fs in os.walk(os.path.join(gdir, 'app', 'src', 'main', 'java')) for f in fs if f == 'MainActivity.java']
+    if not ma: return
+    j = open(ma[0], encoding='utf-8').read()
+    if 'bioAuth' in j: return
+    pkg = re.search(r'^package\s+([\w.]+);', j, re.M).group(1)
+    t = open(os.path.join(HERE, 'NvBio.java.txt'), encoding='utf-8').read().replace('__PKG__', pkg)
+    open(os.path.join(os.path.dirname(ma[0]), 'NvBio.java'), 'w', encoding='utf-8').write(t)
+    if 'public static class Bridge' in j:  # Hisob-kitob / Shogird
+        k = j.index('        @JavascriptInterface\n        public void bg(')
+        j = j[:k] + '        @JavascriptInterface public boolean bioAvail() { return NvBio.avail(a); }\n        @JavascriptInterface public void bioAuth() { NvBio.auth(a, a.web); }\n\n' + j[k:]
+    elif '}, "Android");' in j:  # nonvoyxona Java (Hamyon va boshqalar)
+        k = j.index('}, "Android");')
+        j = j[:k] + '            @android.webkit.JavascriptInterface public boolean bioAvail() { return NvBio.avail(MainActivity.this); }\n            @android.webkit.JavascriptInterface public void bioAuth() { NvBio.auth(MainActivity.this, web); }\n' + j[k:]
+    else:
+        return
+    open(ma[0], 'w', encoding='utf-8').write(j)
+    mf = os.path.join(gdir, 'app', 'src', 'main', 'AndroidManifest.xml'); m = open(mf, encoding='utf-8').read()
+    if 'USE_BIOMETRIC' not in m:
+        m = m.replace('<uses-permission android:name="android.permission.INTERNET"/>', '<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>', 1)
+        open(mf, 'w', encoding='utf-8').write(m)
+
+
 # Google Play uchun (2026-12-01): com.example.* nomi Play'da taqiqlangan — alohida nom, AAB, cheklangan ruxsatlarsiz
 PLAYID = {'hisob-kitob': 'uz.muhtorxon.hisobkitob', 'hamyon': 'uz.muhtorxon.hamyon', 'shogird': 'uz.muhtorxon.shogird',
           'dokon-mijoz': 'uz.muhtorxon.aksessuar', 'dokon-sotuvchi': 'uz.muhtorxon.aksessuar.sotuvchi'}
@@ -301,6 +325,7 @@ def build(only=None):
                 open(_f, 'w', encoding='utf-8').write(_j)
         if name in ('toshkent-rahbar', 'namangan-rahbar'): patch_geo(gdir)
         patch_perm(gdir, name)
+        patch_bio(gdir)
         if name in LABEL:
             sx = os.path.join(gdir, 'app', 'src', 'main', 'res', 'values', 'strings.xml')
             s = open(sx, encoding='utf-8').read()

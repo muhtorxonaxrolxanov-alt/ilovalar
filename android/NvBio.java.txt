@@ -1,0 +1,39 @@
+package __PKG__;
+
+import android.app.Activity;
+import android.content.DialogInterface;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.os.Build;
+import android.os.CancellationSignal;
+import android.webkit.WebView;
+
+/** Ilovaga kirish qulfi: barmoq izi / yuz (2026-12-01). JS: Android(.Bridge).bioAvail(), bioAuth() → window.onBio(1|0) */
+public class NvBio {
+    public static boolean avail(Activity a) {
+        try {
+            if (Build.VERSION.SDK_INT < 29) return false;
+            BiometricManager m = a.getSystemService(BiometricManager.class);
+            return m != null && m.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS;
+        } catch (Throwable e) { return false; }
+    }
+
+    public static void auth(final Activity a, final WebView w) {
+        a.runOnUiThread(new Runnable() { @Override public void run() {
+            try {
+                if (Build.VERSION.SDK_INT < 28) { js(w, 0); return; }
+                BiometricPrompt p = new BiometricPrompt.Builder(a).setTitle("Ilovaga kirish").setSubtitle("Barmoq izingizni tekkizing")
+                    .setNegativeButton("PIN kod", a.getMainExecutor(), new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int i) { js(w, 0); } })
+                    .build();
+                p.authenticate(new CancellationSignal(), a.getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                    @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { js(w, 1); }
+                    @Override public void onAuthenticationError(int c, CharSequence s) { js(w, 0); }
+                });
+            } catch (Throwable e) { js(w, 0); }
+        } });
+    }
+
+    static void js(final WebView w, final int ok) {
+        w.post(new Runnable() { @Override public void run() { w.evaluateJavascript("window.onBio&&onBio(" + ok + ")", null); } });
+    }
+}
