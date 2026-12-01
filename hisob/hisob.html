@@ -953,9 +953,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rm]');if(!
 let last='',busy=false;
 const PH=()=>!!(window.AndroidBridge&&AndroidBridge.remSet);
 async function sync(){if(busy)return;const now=Date.now();
-  const L=[];occ(addD(tday(),-1),30).filter(o=>!o.done).forEach(o=>{const on=objName(o.x.oid);fires(o).forEach(([ms,k],i)=>{if(ms>now-36e5)L.push({id:o.x.id+'_'+o.d+'_'+i,ms,k,t:o.x.t,w:dName(o.d)+' · '+whenTxt(o.x),o:on})})});
+  const L=[];occ(addD(tday(),-1),PH()?120:30).filter(o=>!o.done).forEach(o=>{const on=objName(o.x.oid);fires(o).forEach(([ms,k],i)=>{if(ms>now-36e5)L.push({id:o.x.id+'_'+o.d+'_'+i,ms,k,t:o.x.t,w:dName(o.d)+' · '+whenTxt(o.x),o:on})})});
   const h=JSON.stringify(L.map(z=>[z.id,z.ms,z.t,z.o]));if(h===last)return;
-  if(PH()){try{const r=AndroidBridge.remSet(JSON.stringify(L.slice(0,300).map(z=>({i:z.id,ms:z.ms,t:z.k+' — '+z.t,b:z.w+(z.o?' · 📍 '+z.o:'')}))));last=h;
+  if(PH()){try{const r=AndroidBridge.remSet(JSON.stringify(L.slice(0,500).map(z=>({i:z.id,ms:z.ms,t:z.k+' — '+z.t,b:z.w+(z.o?' · 📍 '+z.o:'')}))));last=h;
     localStorage.setItem('rem_sync',JSON.stringify({ok:r!=='noperm',ph:1,t:Date.now(),msg:'Bildirishnomaga ruxsat berilmagan — telefon Sozlamalari → Ilovalar → Hisob-kitob → Bildirishnomalar'}))}catch(e){}
     if(tab==5)render();return}
   if(!window.HK||!HK.lic||!HK.lic())return;busy=true;
