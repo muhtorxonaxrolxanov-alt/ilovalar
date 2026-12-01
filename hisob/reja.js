@@ -1,5 +1,5 @@
 /* 📅 Reja va eslatmalar (2026-12-01): S.rem = [{id,t,d,p,tm,oid,lead,r,done,dn}]
-   Bildirishnoma: ilova yopiq bo'lsa ham Telegram bot (@muhtorxon_hisob_bot) orqali keladi (gate act:'esl'). */
+   Bildirishnoma: Android ilovada telefonning o'zi (AndroidBridge.remSet → AlarmManager, budilnikdek); brauzerda Telegram bot (gate act:'esl'). */
 (function(){
 const SL={ert:['Ertalab','09:00'],tush:['Tushgacha','11:00'],tk:['Tushdan keyin','14:00'],kech:['Kechqurun','18:00']};
 const SLN=Object.keys(SL).map(k=>SL[k][0]+' ('+SL[k][1]+')');
@@ -40,7 +40,7 @@ window.planView=function(){
   const grp=(ttl,L,emp)=>'<div class="card"><h3>'+ttl+'</h3>'+(L.length?L.map(it).join(''):'<div class="hint">'+emp+'</div>')+'</div>';
   const byDay=L=>{const g={};L.forEach(o=>(g[o.d]=g[o.d]||[]).push(o));return Object.keys(g).map(d=>grp(dName(d),g[d],'')).join('')};
   const st=(()=>{try{return JSON.parse(localStorage.getItem('rem_sync')||'null')}catch(e){return null}})();
-  const sync='<div class="hint" style="margin:0 0 10px">🔔 Eslatmalar ilova yopiq bo\'lsa ham <b>Telegramga</b> keladi (@muhtorxon_hisob_bot). '+(st?(st.ok?'✅ Ulangan, '+new Date(st.t).toLocaleTimeString('ru-RU').slice(0,5)+' da yangilandi.':'⚠️ '+esc(st.msg)):'')+'</div>';
+  const sync=(window.AndroidBridge&&AndroidBridge.remSet)?'<div class="hint" style="margin:0 0 10px">🔔 Eslatma ilova yopiq bo\'lsa ham <b>telefonning o\'zida</b> (tepada, ovoz bilan) chiqadi — budilnikdek. '+(st&&st.ph?(st.ok?'✅ Telefonga qo\'yildi.':'⚠️ '+esc(st.msg)):'')+'</div>':'<div class="hint" style="margin:0 0 10px">🔔 Bu brauzer: ilova yopiq bo\'lsa eslatma <b>Telegramga</b> keladi (@muhtorxon_hisob_bot). Telefonning o\'zida budilnikdek chiqishi uchun <a href="https://muhtorxonaxrolxanov-alt.github.io/ilovalar/yuklash/?a=hisob" target="_blank">Android ilovani o\'rnating</a>. '+(st&&!st.ph?(st.ok?'✅ Ulangan, '+new Date(st.t).toLocaleTimeString('ru-RU').slice(0,5)+' da yangilandi.':'⚠️ '+esc(st.msg)):'')+'</div>';
   const seg='<div class="acts" style="margin:0 0 10px">'+[['b','Bugun'],['e','Ertaga'],['k','Keyingi'],['h','Bajarilgan']].map(s=>'<button class="b'+(RV===s[0]?' p':'')+'" data-rm="v" data-v="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>';
   const quick='<div class="acts" style="margin:0 0 10px"><button class="b p" data-rm="plan" style="flex:1">🗓 Ertangi kunni rejalash</button></div>';
   let body;
@@ -56,7 +56,7 @@ function form(x,d0){const on=S.objects.map(o=>o.name),cur=x||{};
     {k:'p',l:'Kunning qaysi vaqtida',opts:SLN.concat(['Aniq vaqt']),v:pv},
     {k:'tm',l:'Aniq vaqt (faqat «Aniq vaqt» tanlansa)',t:'time',v:cur.tm||''},
     {k:'o',l:'Qaysi obyektda (ro\'yxatdan)',opts:['— Obyektsiz —'].concat(on),v:objName(cur.oid)||'— Obyektsiz —'},
-    {k:'l',l:'Qachon eslatsin (Telegramga keladi)',opts:LEADS.map(l=>l[1]),v:(LEADS.find(l=>l[0]===String(cur.lead||'1'))||LEADS[1])[1]},
+    {k:'l',l:'Qachon eslatsin',opts:LEADS.map(l=>l[1]),v:(LEADS.find(l=>l[0]===String(cur.lead||'1'))||LEADS[1])[1]},
     {k:'r',l:'Takrorlansinmi',opts:REP.map(r=>r[1]),v:(REP.find(r=>r[0]===(cur.r||''))||REP[0])[1]}];
   ask(x?'Rejani tahrirlash':'Yangi reja / eslatma',F,v=>{
     const pk=Object.keys(SL)[SLN.indexOf(v.p)],ob=S.objects.find(o=>o.name===v.o);
@@ -73,9 +73,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rm]');if(!
   if(a==='ed')form(x)});
 // Telegram bot bilan sinxron (o'zgarganda)
 let last='',busy=false;
-async function sync(){if(busy||!window.HK||!HK.lic||!HK.lic())return;const now=Date.now();
+const PH=()=>!!(window.AndroidBridge&&AndroidBridge.remSet);
+async function sync(){if(busy)return;const now=Date.now();
   const L=[];occ(addD(tday(),-1),30).filter(o=>!o.done).forEach(o=>{const on=objName(o.x.oid);fires(o).forEach(([ms,k],i)=>{if(ms>now-36e5)L.push({id:o.x.id+'_'+o.d+'_'+i,ms,k,t:o.x.t,w:dName(o.d)+' · '+whenTxt(o.x),o:on})})});
-  const h=JSON.stringify(L.map(z=>[z.id,z.ms,z.t,z.o]));if(h===last)return;busy=true;
+  const h=JSON.stringify(L.map(z=>[z.id,z.ms,z.t,z.o]));if(h===last)return;
+  if(PH()){try{const r=AndroidBridge.remSet(JSON.stringify(L.slice(0,300).map(z=>({i:z.id,ms:z.ms,t:z.k+' — '+z.t,b:z.w+(z.o?' · 📍 '+z.o:'')}))));last=h;
+    localStorage.setItem('rem_sync',JSON.stringify({ok:r!=='noperm',ph:1,t:Date.now(),msg:'Bildirishnomaga ruxsat berilmagan — telefon Sozlamalari → Ilovalar → Hisob-kitob → Bildirishnomalar'}))}catch(e){}
+    if(tab==5)render();return}
+  if(!window.HK||!HK.lic||!HK.lic())return;busy=true;
   try{const idt=await tok();const r=await HK.call(HK.lic().phone,{act:'esl',idt,items:L.slice(0,300)},30000);
     const ok=r&&r.st==='eslok';if(ok)last=h;localStorage.setItem('rem_sync',JSON.stringify({ok,t:Date.now(),msg:(r&&r.msg)||'Telegramga ulanmadi'}))}
   catch(e){try{localStorage.setItem('rem_sync',JSON.stringify({ok:false,t:Date.now(),msg:'Internet yoki bulut yo\'q — keyin o\'zi yuboriladi'}))}catch(_){}}
