@@ -112,12 +112,19 @@ input.code{letter-spacing:8px;text-align:center;font-size:26px;font-weight:700}
 @keyframes sp{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
 .tabs2{display:flex;gap:6px;margin-bottom:14px}.tabs2 button{flex:1;padding:12px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700;font-size:16px}.tabs2 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ch{display:flex;flex-direction:column;gap:8px;margin:26px 0 14px}.ch .chq{font-size:14px;color:var(--mut,#777);text-align:center;margin-top:10px;line-height:1.35}.ch .go{margin:0;font-size:19px;padding:17px}.ch .go2{background:var(--card);color:var(--acc);border:2px solid var(--acc)}
 .steps{display:flex;gap:6px;margin-bottom:16px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--acc)}
 </style></head><body><main>
 <h1>👋 Xush kelibsiz</h1><p class="sub" id="sub">👷 Shogird ilovasi — ustangiz jamoasi</p>
-<div class="tabs2" id="tabs"><button id="tL" class="on">Kirish</button><button id="tR">Ro'yxatdan o'tish</button></div>
+<div class="ch" id="tabs">
+  <div class="chq">🔑 <b>Oldin ro'yxatdan o'tgan</b> bo'lsangiz — shuni bosing</div>
+  <button class="go" id="tL">🔑 Kirish</button>
+  <div class="chq">🆕 <b>Birinchi marta</b> kirayotgan yoki ilovani <b>yangi o'rnatgan</b> bo'lsangiz — shuni bosing</div>
+  <button class="go go2" id="tR">📝 Ro'yxatdan o'tish</button>
+</div>
+<div id="p0" hidden></div>
 
-<div id="pL">
+<div id="pL" hidden>
   <div class="card">
     <label for="lph">Telefon raqamingiz</label>
     <input id="lph" type="tel" inputmode="tel" value="+998" autocomplete="tel">
@@ -224,6 +231,7 @@ input.code{letter-spacing:8px;text-align:center;font-size:26px;font-weight:700}
   </div>
   <button class="go" id="bRg">Ro'yxatdan o'tish</button>
 </div>
+<button class="lnk" id="toCh" hidden>← Orqaga (Kirish / Ro'yxatdan o'tish)</button>
 <button class="lnk" id="toJoin">🤝 Ustam taklif qilgan (taklif kodi bor)</button>
 <div class="msg bad" id="er" hidden></div>
 <div class="msg" id="inf" hidden></div>
@@ -236,17 +244,18 @@ var CFG=HK.cfg,$=function(i){return document.getElementById(i)};
 var NV=HK.PROD!=='hk',PRN={nv:['🥖 Nonvoyxona ilovasi','Nonvoyxona — kirish','../nonvoyxona/'],ed:['💡 222 Aksessuar — Sotuvchi','222 Aksessuar Sotuvchi — kirish','../dokon/sotuvchi/'],em:['💡 222 Aksessuar','222 Aksessuar — kirish','../dokon/mijoz/'],rx:['👛 Hamyon — kunlik xarajatlar','Hamyon — kirish','../hamyon/']}[HK.PROD]||[];
 function nvBack(){var m=location.search.match(/[?&]back=([^&]+)/),b=m?decodeURIComponent(m[1]):'';return /^\/ilovalar\/(nonvoyxona|dokon|hamyon)\/[\w\-\/]*$/.test(b)?b:PRN[2]}
 if(NV){document.title=PRN[1];$('toJoin').hidden=true;$('sub').textContent=PRN[0];var bl=$('botLnk');if(bl)bl.textContent='✈️ Telegramda botni ochish (kod shu yerga keladi)'}
-var trade='',phone='',mode='login',Cc=null,Rr=null,PANELS=['pL','pT','p1','p2','p3','p4','pX','pJ','pRg'];
+var trade='',phone='',mode='login',Cc=null,Rr=null,PANELS=['p0','pL','pT','p1','p2','p3','p4','pX','pJ','pRg'];
 function err(m){var e=$('er');e.textContent=m;e.hidden=!m}
 function info(m){var e=$('inf');e.innerHTML=m||'';e.hidden=!m}
-function show(id){PANELS.forEach(function(p){$(p).hidden=p!==id});$('tabs').hidden=(id!=='pL'&&id!=='pT'&&mode!=='x');$('toJoin').hidden=(id!=='pL'||NV);err('');info('')}
+function show(id){PANELS.forEach(function(p){$(p).hidden=p!==id});$('tabs').hidden=(id!=='p0');$('toCh').hidden=!(id==='pL'||id==='pT'||id==='pRg');$('toJoin').hidden=(id!=='p0'||NV);err('');info('')}
 function normPh(v){var d=String(v||'').replace(/\D/g,'');if(d.length===9)d='998'+d;return d}
 function okPh(p){return p.length===12&&p.indexOf('998')===0}
 function net(e){return /Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Internet yo\'q yoki sekin.':e.message}
 function lastPh(){try{return localStorage.getItem('hk_last_phone')||''}catch(e){return ''}}
-function tabs(w){$('tL').className=w==='L'?'on':'';$('tR').className=w==='R'?'on':''}
+function tabs(w){}
+$('toCh').onclick=function(){mode='login';show('p0')};
 $('tL').onclick=function(){mode='login';tabs('L');show('pL')};
-$('tR').onclick=function(){mode='reg';tabs('R');if(HK.PROD==='em'){show('pRg');$('tabs').hidden=false;return}if(NV){$('phL').textContent='Telefon raqamingiz';$('back1').dataset.to='pL';show('p1');$('tabs').hidden=false;return}$('trL').textContent='Qaysi sohada ishlaysiz?';show('pT')};
+$('tR').onclick=function(){mode='reg';tabs('R');if(HK.PROD==='em'){show('pRg');return}if(NV){$('phL').textContent='Telefon raqamingiz';$('back1').dataset.to='p0';show('p1');return}$('trL').textContent='Qaysi sohada ishlaysiz?';show('pT')};
 $('forgot').onclick=function(){mode='reset';$('tabs').hidden=true;$('phL').textContent='Parolni tiklash: telefon raqamingiz';$('ph').value=$('lph').value;show('p1');$('tabs').hidden=true;$('back1').dataset.to='pL'};
 document.querySelectorAll('#trs button').forEach(function(b){b.onclick=function(){trade=b.dataset.t;document.querySelectorAll('#trs button').forEach(function(x){x.className=x===b?'on':''})}});
 $('bT').onclick=function(){if(!trade)return err('Sohangizni tanlang.');$('phL').textContent='Telefon raqamingiz';$('back1').dataset.to='pT';show('p1');$('ph').focus()};
@@ -336,6 +345,8 @@ var lp=lastPh();if(lp)$('lph').value='+'+lp;
 $('bRg').onclick=function(){phone=normPh($('rph').value);var a=$('rp1').value,b=$('rp2').value;
   if(!okPh(phone))return err('Telefon raqamni to\'liq yozing.');if(a.length<4)return err('Parol kamida 4 belgi bo\'lsin.');if(a!==b)return err('Ikkala parol bir xil emas.');
   run({act:'reg',ph:HK.hash(phone,a),dev:HK.dev()},$('bRg'),'Ro\'yxatdan o\'tish')};
+(function(){var bl=$('botLnk');if(!bl)return;var P=HK.PROD||'hk',N={hk:'Hisob-kitob',nv:'Nonvoyxona',ed:'222 Aksessuar',em:'222 Aksessuar',rx:'Hamyon'}[P]||'Hisob-kitob';bl.href='https://t.me/muhtorxon_hisob_bot?start='+P;bl.textContent='✈️ «'+N+'» botini ochish (kod shu yerga keladi)'})();
+show('p0');
 if(/[?&]tab=reg/.test(location.search))setTimeout(function(){$('tR').onclick()},0);
 /* ?ph=998... — ilovada yozilgan raqam kirish va ro'yxat maydonlariga o'zi tushadi */
 (function(){var m=location.search.match(/[?&]ph=(\d{12})/);if(!m)return;var v='+'+m[1];['lph','ph','rph'].forEach(function(i){if($(i))$(i).value=v})})();

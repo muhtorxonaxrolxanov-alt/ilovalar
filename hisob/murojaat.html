@@ -115,7 +115,7 @@ textarea{min-height:140px;resize:vertical}
   <input id="ph" inputmode="tel" placeholder="+998 90 123 45 67" autocomplete="tel">
   <label>Ismingiz <small>(ixtiyoriy)</small></label>
   <input id="nm" placeholder="Masalan: Akmal" maxlength="60">
-  <label>Qaysi ilova?</label>
+  <label id="apL">Qaysi ilova?</label>
   <select id="ap"><option value="hk">⚡ Hisob-kitob</option><option value="nv">🥖 Nonvoyxona</option><option value="ed">💡 222 do'kon</option><option value="rx">👛 Hamyon</option></select>
   <label>Muammo yoki savolingiz</label>
   <textarea id="tx" maxlength="1500" placeholder="Nima bo'ldi? Qaysi tugmani bosganda? Qanday xato chiqdi?"></textarea>
@@ -131,7 +131,7 @@ textarea{min-height:140px;resize:vertical}
 var $=function(i){return document.getElementById(i)},Q=new URLSearchParams(location.search);
 var back=Q.get('back')||'';
 $('bk').onclick=function(){if(back&&/^\/ilovalar\//.test(back))location.href=back;else if(history.length>1)history.back();else location.href='./'};
-var app=Q.get('app')||'';if(app==='em')app='ed';if(/^(hk|nv|ed|rx)$/.test(app))$('ap').value=app;
+var app=Q.get('app')||'';if(app==='em')app='ed';if(/^(hk|nv|ed|rx)$/.test(app)){$('ap').value=app;$('ap').hidden=true;$('ap').style.display='none';$('apL').textContent=$('ap').options[$('ap').selectedIndex].text+' ilovasi bo’yicha murojaat'}
 /* raqamni ilovadagi kirish ma'lumotidan olamiz (bor bo'lsa) */
 try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/_lic$/.test(k))continue;var o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.phone){$('ph').value='+'+o.phone;if(!Q.get('app')){var a=k.replace(/^.*?:/,'').split('_')[0];if(/^(hk|nv|ed|rx)$/.test(a))$('ap').value=a}if(k.indexOf(app)>=0||k.indexOf(':')<0)break}}}catch(e){}
 if(Q.get('ph'))$('ph').value='+'+Q.get('ph').replace(/\D/g,'');
