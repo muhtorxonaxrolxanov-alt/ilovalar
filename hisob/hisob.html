@@ -102,8 +102,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
 main{max-width:600px;margin:0 auto;padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1{font-size:20px;margin:0 0 12px}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{flex:1;padding:11px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:600;font-size:15px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;padding:11px 10px;white-space:nowrap;font-size:14px!important;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:600;font-size:15px}
 .tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .card h3{margin:0 0 6px;font-size:17px}
@@ -164,7 +164,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line)
 <div id="ysp" style="position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:#0f172a"><style>@media(prefers-color-scheme:dark){#ysp{background:#14110f!important}}</style><img alt="" width="112" height="112" style="border-radius:26px" src="data:image/webp;base64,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"></div><script>(function(){var d=0,r=function(){if(d)return;d=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var e=document.getElementById("ysp");if(e)e.remove()})})};document.addEventListener("DOMContentLoaded",function(){setTimeout(r,0)});setTimeout(r,6000)})()</script><main>
 <a class="home" href="index.html">← Bosh sahifa</a>
 <div class="top"><div class="ttlbox"><img class="logo" id="logo" alt="" hidden><h1 id="ttl"></h1></div><button class="gear" data-a="gear" aria-label="Sozlamalar">⚙</button></div>
-<div class="tabs"><button id="t1">Obyektlar</button><button id="t2">Shogirtlar</button><button id="t4">Xarajatlar</button><button id="t3">Hisobot</button></div>
+<div class="tabs"><button id="t1">Obyektlar</button><button id="t5">📅 Reja</button><button id="t2">Shogirtlar</button><button id="t4">Xarajatlar</button><button id="t3">Hisobot</button></div>
 <div id="app"></div>
 </main>
 <button class="add" id="addBtn" hidden></button>
@@ -224,7 +224,7 @@ let bkT=0;
 function ensureIds(){S.del=S.del||{};S.objects.forEach(o=>{o.id=o.id||uid();(o.items=o.items||[]).forEach(i=>{if(!i.id)i.id=uid()});(o.recv=o.recv||[]).forEach(r=>{if(!r.id)r.id=uid()});(o.exp=o.exp||[]).forEach(x=>{if(!x.id)x.id=uid()})});(S.gexp=S.gexp||[]).forEach(x=>{if(!x.id)x.id=uid()});S.workers.forEach(w=>{w.id=w.id||uid();(w.entries=w.entries||[]).forEach(e=>{if(!e.id)e.id=uid()});(w.pays=w.pays||[]).forEach(p=>{if(!p.id)p.id=uid()})})}
 const tomb=id=>{S.del=S.del||{};S.del[String(id)]=Date.now()};
 let lastHash=null,pushT=0;
-const dataKeys=['objects','workers','gexp','title','prof','home','logo','secret'];
+const dataKeys=['objects','workers','gexp','rem','title','prof','home','logo','secret'];
 const dataHash=()=>JSON.stringify(dataKeys.map(k=>S[k]));
 const save=()=>{if(window.ensureIds)ensureIds();if(lastHash===null)lastHash=dataHash();else{const h=dataHash();if(h!==lastHash){lastHash=h;S.upd=Date.now();if(window.cloudPush)cloudPush()}}
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -603,18 +603,18 @@ function setView(){
 function render(){
   $('ttl').textContent=S.title||'Hisob-kitob';
   const lg=$('logo');if(S.logo){lg.src=S.logo;lg.hidden=false}else lg.hidden=true;
-  for(let n=1;n<=4;n++)$('t'+n).className=(!set&&tab==n)?'on':'';
-  const add=$('addBtn');add.hidden=set||!((tab==1&&!cur)||tab==2);add.textContent=tab==2?"+ Shogird qo'shish":"+ Yangi obyekt";
+  for(let n=1;n<=5;n++)$('t'+n).className=(!set&&tab==n)?'on':'';
+  const add=$('addBtn');add.hidden=set||!((tab==1&&!cur)||tab==2||tab==5);add.textContent=tab==5?"+ Reja / eslatma":tab==2?"+ Shogird qo'shish":"+ Yangi obyekt";
   {const o=S.objects.find(x=>x.id===cur);let h='';
    if(!set&&tab==1&&cur&&o){
      if(cl)h='<button class="b" data-a="back">← Orqaga</button><button class="b p" data-a="share" style="flex:2">Ulashish</button>';
      else{const ph=String(o.phone||'').replace(/[^\d+]/g,'');h='<button class="b p" data-a="additem">+ Ish / tochka</button><button class="b p" data-a="addrecv">+ Olingan pul</button>'+(ph?'<a class="b ic" href="tel:'+ph+'" aria-label="Qo\'ng\'iroq qilish">📞</a>':'')+'<button class="b ic" data-a="more" aria-label="Yana">⋯</button>'}}
    if(!set&&tab==4&&ecur&&expArr(ecur))h=bzi!=null&&BZD?'<button class="b" data-a="back">Bekor</button><button class="b p" data-a="bzsave" style="flex:2">✓ Saqlash</button>':'<button class="b p" data-a="addexp" style="flex:1">+ Xarajat yozish</button>';
    $('dock').hidden=!h;$('dockIn').innerHTML=h}
-  $('app').innerHTML=set?'<div class="acts" style="margin:0 0 10px"><button class="b" data-a="back">← '+(sec?'Sozlamalar':'Orqaga')+'</button></div>'+setView():tab==1?objView():tab==2?workView():tab==4?expView():repView();
+  $('app').innerHTML=set?'<div class="acts" style="margin:0 0 10px"><button class="b" data-a="back">← '+(sec?'Sozlamalar':'Orqaga')+'</button></div>'+setView():tab==1?objView():tab==2?workView():tab==4?expView():tab==5?planView():repView();
 }
-for(let n=1;n<=4;n++)$('t'+n).onclick=()=>nav(()=>{tab=n;rep=null;cl=false;set=false;sec='';ecur=null});
-$('addBtn').onclick=()=>tab==2?
+for(let n=1;n<=5;n++)$('t'+n).onclick=()=>nav(()=>{tab=n;rep=null;cl=false;set=false;sec='';ecur=null});
+$('addBtn').onclick=()=>tab==5?rmAdd():tab==2?
   ask('Yangi shogird',[{k:'n',l:'Shogird ismi',req:1},{k:'p',l:'Telefon raqami (ilovaga taklif yuboriladi)',t:'tel',v:'+998'},{k:'k',l:'Kunlik haqi (so\'m)',t:'number'},{k:'r',l:'Lavozimi (Shogird, Usta, Yordamchi...)',v:'Shogird'}],v=>{const w={id:uid(),name:v.n,role:v.r||'Shogird',phone:v.p.length>5?v.p:'',rate:+v.k||0,entries:[],pays:[]};S.workers.push(w);if(w.phone)setTimeout(()=>crewInvite(w),300)}):
   ask('Yangi obyekt',[{k:'n',l:'Obyekt nomi',req:1},{k:'c',l:'Mijoz ismi (ixtiyoriy)'},{k:'p',l:'Mijoz telefon raqami (hisobni yuborish uchun)',t:'tel',v:'+998'}],v=>{const o={id:uid(),name:v.n,client:v.c,phone:v.p.length>5?v.p:'',items:[],recv:[]};S.objects.push(o);NAVSTACK.push(getState());cur=o.id;cl=false});
 document.addEventListener('click',e=>{
@@ -684,7 +684,7 @@ document.addEventListener('click',e=>{
 function restoreFrom(v,msg){const r=parseBackup(v);if(!r){note('Matn mos kelmadi','Zaxira matni «HISOBZAXIRA|» bilan boshlanishi va to\'liq bo\'lishi kerak.');return}
   yesno(msg||'Qaytarasizmi?','Hozirgi ma\'lumotlar o\'chib, zaxiradagilari yoziladi: '+r.objects.length+' obyekt, '+r.workers.length+' shogird.','Ha, qaytarish',()=>{const keep={prof:S.prof,logo:S.logo,home:S.home,title:S.title};S=Object.assign({},S,r);for(const k in keep)if(!r[k])S[k]=keep[k];if(!S.secret)S.secret=Math.random().toString(36).slice(2,10);cur=null;cl=false;toast('Zaxira qaytarildi')})}
 document.addEventListener('change',e=>{const i=e.target;if(!i||i.id!=='bkFile'||!i.files||!i.files[0])return;const rd=new FileReader();rd.onload=()=>restoreFrom(String(rd.result||''));rd.readAsText(i.files[0])});
-function backupText(){const d={objects:S.objects,workers:S.workers,secret:S.secret,title:S.title,prof:S.prof,home:S.home,logo:S.logo,del:S.del,at:new Date().toISOString()};return'HISOBZAXIRA|'+btoa(unescape(encodeURIComponent(JSON.stringify(d))))}
+function backupText(){const d={objects:S.objects,workers:S.workers,rem:S.rem,secret:S.secret,title:S.title,prof:S.prof,home:S.home,logo:S.logo,del:S.del,at:new Date().toISOString()};return'HISOBZAXIRA|'+btoa(unescape(encodeURIComponent(JSON.stringify(d))))}
 function parseBackup(t){try{t=String(t).trim();const i=t.indexOf('HISOBZAXIRA|');if(i<0)return null;const b=t.slice(i+12).replace(/\s+/g,'');const d=JSON.parse(decodeURIComponent(escape(atob(b))));if(!Array.isArray(d.objects)||!Array.isArray(d.workers))return null;return d}catch(e){return null}}
 /* Belgi uchun rasm: kvadratga kesib, 192x192 PNG qilish */
 document.addEventListener('change',e=>{const i=e.target;if(!i||i.id!=='logoFile'||!i.files||!i.files[0])return;
@@ -725,6 +725,7 @@ function mergeData(A,B,ua,ub){
   base.workers=addMissing(base.workers,other.workers,wm);
   base.workers.forEach(w=>{const ow=(other.workers||[]).find(x=>wm(x,w));if(ow){w.entries=addMissing(w.entries||[],ow.entries,byId);w.pays=addMissing(w.pays||[],ow.pays,byId)}else{w.entries=(w.entries||[]).filter(x=>!dead(x));w.pays=(w.pays||[]).filter(x=>!dead(x))}});
   base.gexp=addMissing(base.gexp||[],other.gexp,byId);
+  base.rem=addMissing(base.rem||[],other.rem,byId);
   ['title','prof','home','logo','secret'].forEach(k=>{if(base[k]==null||base[k]==='')if(other[k]!=null)base[k]=other[k]});
   base.del=del;return base;
 }
@@ -874,6 +875,96 @@ setTimeout(cloudGuard,6000);setInterval(cloudGuard,60000);
 setTimeout(()=>{try{if(!S.objects.length&&!S.workers.length&&hasB('readBackup')){const t=AndroidBridge.readBackup();if(t&&parseBackup(t))restoreFrom(t,'Zaxira topildi. Qaytarasizmi?')}}catch(e){}},500);
 </script>
 
+<script>
+/* 📅 Reja va eslatmalar (2026-12-01): S.rem = [{id,t,d,p,tm,oid,lead,r,done,dn}]
+   Bildirishnoma: ilova yopiq bo'lsa ham Telegram bot (@muhtorxon_hisob_bot) orqali keladi (gate act:'esl'). */
+(function(){
+const SL={ert:['Ertalab','09:00'],tush:['Tushgacha','11:00'],tk:['Tushdan keyin','14:00'],kech:['Kechqurun','18:00']};
+const SLN=Object.keys(SL).map(k=>SL[k][0]+' ('+SL[k][1]+')');
+const LEADS=[['0',"O'sha kuni, 1 soat oldin"],['1',"1 kun oldin va o'sha kuni"],['2',"2 kun oldin, 1 kun oldin va o'sha kuni"],['3',"3 kun oldin, 1 kun oldin va o'sha kuni"]];
+const REP=[['','Bir marta'],['d','Har kuni'],['w','Har hafta']];
+const WD=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+const OY=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+let RV='b';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return ymd(d)};
+const tday=()=>ymd(new Date()),tmr=()=>addD(tday(),1);
+const dName=s=>{const d=new Date(s+'T12:00');const rel=s===tday()?'Bugun, ':s===tmr()?'Ertaga, ':'';return rel+WD[d.getDay()]+', '+d.getDate()+'-'+OY[d.getMonth()]};
+const tmOf=x=>x.tm||(SL[x.p]?SL[x.p][1]:'09:00');
+const whenTxt=x=>x.tm?x.tm:(SL[x.p]?SL[x.p][0]+' ('+SL[x.p][1]+')':'');
+const R=()=>(S.rem=S.rem||[]);
+const objName=id=>{const o=S.objects.find(z=>z.id===id);return o?o.name:''};
+// takrorlanadiganlarni sanaga yoyish
+function occ(from,days){const out=[],end=addD(from,days);
+  for(const x of R()){if(x.r==='d'||x.r==='w'){let d=x.d;const st=x.r==='d'?1:7;
+      if(d<from){const diff=Math.round((new Date(from+'T12:00')-new Date(d+'T12:00'))/864e5);d=addD(d,Math.ceil(diff/st)*st)}
+      for(;d<=end;d=addD(d,st))out.push({x,d,done:!!(x.dn&&x.dn[d])});}
+    else out.push({x,d:x.d,done:!!x.done});}
+  return out.sort((a,b)=>(a.d+tmOf(a.x)).localeCompare(b.d+tmOf(b.x)))}
+// bildirishnoma vaqtlari (ms)
+function fires(o){const at=new Date(o.d+'T'+tmOf(o.x)).getTime(),n=+o.x.lead||0,L=[];
+  let s=at-36e5;const d7=new Date(o.d+'T07:00').getTime();if(s<d7)s=Math.min(at,d7);L.push([s,'⏰ Bugun']);
+  const pre=[];if(n>=1)pre.push(1);if(n>=2)pre.push(n);
+  for(const k of pre){L.push([new Date(addD(o.d,-k)+'T19:00').getTime(),k===1?'📅 Ertaga':'📅 '+k+' kundan keyin'])}
+  return L}
+window.planView=function(){
+  const T=tday(),all=occ(addD(T,-30),60);
+  const today=all.filter(o=>o.d===T&&!o.done),tom=all.filter(o=>o.d===tmr()&&!o.done),
+    late=all.filter(o=>o.d<T&&!o.done&&!o.x.r),next=all.filter(o=>o.d>tmr()&&!o.done&&o.d<=addD(T,30)),done=all.filter(o=>o.done&&o.d>=addD(T,-7));
+  const it=o=>{const x=o.x,on=objName(x.oid),L=LEADS.find(l=>l[0]===String(x.lead||'0'));
+    return '<div class="tx rmi" data-rm="ed" data-id="'+x.id+'" data-d="'+o.d+'" style="align-items:flex-start;cursor:pointer"><span style="display:flex;gap:10px;align-items:flex-start;min-width:0">'+
+    '<button class="b" data-rm="ok" data-id="'+x.id+'" data-d="'+o.d+'" aria-label="Bajarildi" style="padding:4px 10px;flex:none">'+(o.done?'✅':'⬜')+'</button>'+
+    '<span style="min-width:0;white-space:normal;overflow-wrap:anywhere"><b style="'+(o.done?'text-decoration:line-through;opacity:.6':'')+'">'+esc(x.t)+'</b><br><small style="color:var(--muted)">🕘 '+esc(whenTxt(x))+(on?' · 📍 '+esc(on):'')+(x.r?' · 🔁 '+REP.find(r=>r[0]===x.r)[1]:'')+' · 🔔 '+esc(L?L[1]:'')+'</small></span></span></div>'};
+  const grp=(ttl,L,emp)=>'<div class="card"><h3>'+ttl+'</h3>'+(L.length?L.map(it).join(''):'<div class="hint">'+emp+'</div>')+'</div>';
+  const byDay=L=>{const g={};L.forEach(o=>(g[o.d]=g[o.d]||[]).push(o));return Object.keys(g).map(d=>grp(dName(d),g[d],'')).join('')};
+  const st=(()=>{try{return JSON.parse(localStorage.getItem('rem_sync')||'null')}catch(e){return null}})();
+  const sync='<div class="hint" style="margin:0 0 10px">🔔 Eslatmalar ilova yopiq bo\'lsa ham <b>Telegramga</b> keladi (@muhtorxon_hisob_bot). '+(st?(st.ok?'✅ Ulangan, '+new Date(st.t).toLocaleTimeString('ru-RU').slice(0,5)+' da yangilandi.':'⚠️ '+esc(st.msg)):'')+'</div>';
+  const seg='<div class="acts" style="margin:0 0 10px">'+[['b','Bugun'],['e','Ertaga'],['k','Keyingi'],['h','Bajarilgan']].map(s=>'<button class="b'+(RV===s[0]?' p':'')+'" data-rm="v" data-v="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>';
+  const quick='<div class="acts" style="margin:0 0 10px"><button class="b p" data-rm="plan" style="flex:1">🗓 Ertangi kunni rejalash</button></div>';
+  let body;
+  if(RV==='b')body=(late.length?grp('⚠️ O\'tib ketgan, bajarilmagan',late,''):'')+grp('📌 '+dName(T),today,'Bugunga reja yo\'q. Pastdagi «+ Reja / eslatma» bilan qo\'shing.');
+  else if(RV==='e')body=grp('📌 '+dName(tmr()),tom,'Ertaga uchun reja yo\'q. «🗓 Ertangi kunni rejalash» ni bosing.');
+  else if(RV==='k')body=next.length?byDay(next):grp('Keyingi kunlar',[],'Keyingi 30 kunga reja yo\'q.');
+  else body=grp('✅ Oxirgi 7 kunda bajarilganlar',done,'Hali yo\'q.');
+  return sync+seg+quick+body};
+function form(x,d0){const on=S.objects.map(o=>o.name),cur=x||{};
+  const pv=cur.tm?'Aniq vaqt':(SL[cur.p]?SLN[Object.keys(SL).indexOf(cur.p)]:SLN[0]);
+  const F=[{k:'t',l:'Nima ish qilasiz? (masalan: rozetka almashtirish, material olish)',req:1,v:cur.t||''},
+    {k:'d',l:'Qaysi kuni',t:'date',v:cur.d||d0||tmr()},
+    {k:'p',l:'Kunning qaysi vaqtida',opts:SLN.concat(['Aniq vaqt']),v:pv},
+    {k:'tm',l:'Aniq vaqt (faqat «Aniq vaqt» tanlansa)',t:'time',v:cur.tm||''},
+    {k:'o',l:'Qaysi obyektda (ro\'yxatdan)',opts:['— Obyektsiz —'].concat(on),v:objName(cur.oid)||'— Obyektsiz —'},
+    {k:'l',l:'Qachon eslatsin (Telegramga keladi)',opts:LEADS.map(l=>l[1]),v:(LEADS.find(l=>l[0]===String(cur.lead||'1'))||LEADS[1])[1]},
+    {k:'r',l:'Takrorlansinmi',opts:REP.map(r=>r[1]),v:(REP.find(r=>r[0]===(cur.r||''))||REP[0])[1]}];
+  ask(x?'Rejani tahrirlash':'Yangi reja / eslatma',F,v=>{
+    const pk=Object.keys(SL)[SLN.indexOf(v.p)],ob=S.objects.find(o=>o.name===v.o);
+    const y=x||{id:uid()};y.t=v.t;y.d=v.d||tmr();y.p=pk||'';y.tm=(v.p==='Aniq vaqt'&&v.tm)?v.tm:'';if(v.p==='Aniq vaqt'&&!v.tm)y.p='ert';
+    y.oid=ob?ob.id:'';y.lead=(LEADS.find(l=>l[1]===v.l)||LEADS[1])[0];y.r=(REP.find(r=>r[1]===v.r)||REP[0])[0];
+    if(!x)R().push(y);RV=y.d===tday()?'b':y.d===tmr()?'e':'k';toast('Saqlandi ✓ Eslatma Telegramga keladi')},x?'✓ Saqlash':'✓ Qo\'shish');
+  if(x){const d=$('dlg'),a=d.querySelector('.acts');if(a){const b=document.createElement('button');b.className='b d';b.textContent='🗑 O\'chirish';b.onclick=()=>{d.close();yesno('O\'chirasizmi?',esc(x.t),'Ha, o\'chirish',()=>{tomb(x.id);S.rem=R().filter(z=>z.id!==x.id)})};a.prepend(b)}}}
+window.rmAdd=()=>form(null,RV==='b'?tday():tmr());
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rm]');if(!t||!$('app').contains(t))return;const a=t.dataset.rm;
+  if(a==='v'){RV=t.dataset.v;render();return}
+  if(a==='plan'){RV='e';form(null,tmr());return}
+  const x=R().find(z=>z.id===t.dataset.id);if(!x)return;
+  if(a==='ok'){e.stopPropagation();if(x.r){x.dn=x.dn||{};if(x.dn[t.dataset.d])delete x.dn[t.dataset.d];else x.dn[t.dataset.d]=1}else x.done=x.done?0:1;save();render();return}
+  if(a==='ed')form(x)});
+// Telegram bot bilan sinxron (o'zgarganda)
+let last='',busy=false;
+async function sync(){if(busy||!window.HK||!HK.lic||!HK.lic())return;const now=Date.now();
+  const L=[];occ(addD(tday(),-1),30).filter(o=>!o.done).forEach(o=>{const on=objName(o.x.oid);fires(o).forEach(([ms,k],i)=>{if(ms>now-36e5)L.push({id:o.x.id+'_'+o.d+'_'+i,ms,k,t:o.x.t,w:dName(o.d)+' · '+whenTxt(o.x),o:on})})});
+  const h=JSON.stringify(L.map(z=>[z.id,z.ms,z.t,z.o]));if(h===last)return;busy=true;
+  try{const idt=await tok();const r=await HK.call(HK.lic().phone,{act:'esl',idt,items:L.slice(0,300)},30000);
+    const ok=r&&r.st==='eslok';if(ok)last=h;localStorage.setItem('rem_sync',JSON.stringify({ok,t:Date.now(),msg:(r&&r.msg)||'Telegramga ulanmadi'}))}
+  catch(e){try{localStorage.setItem('rem_sync',JSON.stringify({ok:false,t:Date.now(),msg:'Internet yoki bulut yo\'q — keyin o\'zi yuboriladi'}))}catch(_){}}
+  busy=false;if(tab==5)render()}
+setInterval(()=>{if(S.rem&&S.rem.length||last)sync()},4000);
+// ilova ochiq bo'lsa — ichida ham eslatadi
+setInterval(()=>{const now=Date.now();let seen={};try{seen=JSON.parse(localStorage.getItem('rem_seen')||'{}')}catch(e){}
+  occ(addD(tday(),-1),4).filter(o=>!o.done).forEach(o=>fires(o).forEach(([ms,k],i)=>{const id=o.x.id+'_'+o.d+'_'+i;if(ms<=now&&now-ms<15*6e4&&!seen[id]){seen[id]=now;toast(k+': '+o.x.t)}}));
+  try{localStorage.setItem('rem_seen',JSON.stringify(seen))}catch(e){}},30000);
+})();
+</script>
 <script>if("serviceWorker"in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script><script>window.YAPP="hk";</script><script>/* Yordam: o'ng tepada doimiy sozlamalar va ? tugmasi; ? har bir ekrandagi joylarni birma-bir ko'rsatib tushuntiradi.
  * Ilova yig'ilganda: window.YAPP="tr" + shu fayl. Tugmalar matni yoki selektori bo'yicha topiladi;
  * ekranda yo'q tugma o'tkazib yuboriladi. */
@@ -968,6 +1059,9 @@ setTimeout(()=>{try{if(!S.objects.length&&!S.workers.length&&hasB('readBackup'))
       { sel: '#addBtn', h: '➕ Qo\'shish', d: 'Yangi obyekt (yoki Shogirtlar bo\'limida — yangi shogird) qo\'shish.' },
       { sel: '[data-a="additem"]', h: '➕ Ish / tochka', d: 'Qilingan ish: nima ish, nechta, bittasi necha pul.' },
       { sel: '[data-a="addrecv"]', h: '💵 Olingan pul', d: 'Mijozdan olingan pulni yozasiz. Keyin mijozga chek yuborish taklif qilinadi.' },
+      { sel: '#t5', h: '📅 Reja', d: 'Ishlaringizni oldindan rejalaysiz va eslatma olasiz. «+ Reja / eslatma» ni bosing: nima ish, qaysi kuni, kunning qaysi vaqtida (Ertalab 09:00, Tushgacha 11:00, Tushdan keyin 14:00, Kechqurun 18:00 yoki aniq soat), qaysi obyektda (ro’yxatdan tanlanadi) va qachon eslatsin — o’sha kuni 1 soat oldin, 1 kun oldin (kechqurun 19:00 da), 2 yoki 3 kun oldin. Eslatma ilova yopiq bo’lsa ham Telegramga keladi (@muhtorxon_hisob_bot). «Takrorlansin» — har kuni yoki har hafta. Ishni qilib bo’lgach ⬜ ni bosing — ✅ bo’ladi.' },
+      { sel: '[data-rm="plan"]', h: '🗓 Ertangi kunni rejalash', d: 'Kechqurun ertangi ishlarni birma-bir yozib chiqasiz: sana o’zi ertaga bo’ladi. Har biriga vaqt va obyekt tanlang. Ertasi kuni har ishdan 1 soat oldin Telegramga «⏰ Bugun — …» xabari keladi.' },
+      { sel: '[data-rm="v"]', h: 'Bugun · Ertaga · Keyingi · Bajarilgan', d: 'Rejalarni ko’rish: «Bugun» — bugungi ishlar (o’tib ketgan, bajarilmaganlari ham tepada qizil sarlavha bilan), «Ertaga» — ertangi, «Keyingi» — 30 kungacha kun-kun bo’lib, «Bajarilgan» — oxirgi 7 kunda ✅ qilinganlar. Ishni bosing — tahrirlash yoki 🗑 o’chirish.' },
       { sel: '#t4', h: '💸 Xarajatlar', d: 'Rasxodlaringizni yozib borasiz. Obyektni (yoki «📦 Umumiy») bosing, turini tanlang — 🧱 Material, 🚕 Yo’l, 🍽 Ovqat, 🔧 Asbob, 👷 Usta, 📦 Boshqa — summani yozib «Saqlash». Xarajat obyekt sahifasida, Hisobotda va «O’zimga qolgan»da hisoblanadi. Mijozga ko’rsatiladigan hisobda chiqmaydi.' },
       { sel: '.bzbig', h: '🛒 Bozordan olingan tovarlar', d: 'Bozordan material olsangiz shu yerga yozasiz. Bosing → «📷 Rasmga olish» (chek, nakladnoy yoki qo‘lda yozilgan qog‘oz) — sun’iy intellekt rasmni o‘qib, har bir tovarni nomi, soni va 1 dona narxi bilan ro‘yxat qiladi, summani o‘zi hisoblaydi (10–30 soniya). «🖼 Rasm tanlash» — galereyadagi rasm (bir nechtasini birdan tanlasa bo‘ladi). «✍️ Matndan» — har qatorga bitta tovar yozasiz, masalan «rozetka 5 ta 25 ming». Ro‘yxatni tekshiring: noto‘g‘ri bo‘lsa katakni bosib to‘g‘rilang, «✕» — qatorni o‘chirish, «+ Qator qo‘shish» — qo‘lda qo‘shish. Narxi yozilmagan tovar qizil ramkada. Oxirida «✓ Saqlash».' },
       { sel: '.bzmz', h: '🏠 Mijoz to‘laydi', d: 'Belgi qo‘yilgan bo‘lsa (odatda shunday), bozor ro‘yxati uy egasiga yuboriladigan hisobda («Mijozga ko‘rsatish», rasm va matn) alohida «🛒 Bozordan olingan tovarlar» bo‘limi bo‘lib chiqadi: har bir tovar, soni, narxi va «Bozor jami». Bu summa «Jami narx» va «Qolgan pul»ga qo‘shiladi. Belgini olib tashlasangiz — faqat o‘zingizning xarajatingiz bo‘lib qoladi.' },
