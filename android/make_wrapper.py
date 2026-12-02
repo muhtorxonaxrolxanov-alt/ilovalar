@@ -13,9 +13,9 @@ HOST = 'muhtorxonaxrolxanov-alt.github.io'
 ND = r'C:\Loyihalar\nonvoyxona\dist'
 APPS = [
     # nomi (apk), manba, internetdagi manzil, versionCode, versionName, Android ko'prigi nomi
-    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 36, '4.6', 'Android'),
+    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 37, '4.7', 'Android'),
     ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 31, '4.1', 'Android'),
-    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 36, '4.6', 'Android'),
+    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 37, '4.7', 'Android'),
     ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 31, '4.1', 'Android'),
     ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 33, '33', 'AndroidBridge'),
     ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 32, '2.2', 'none'),
@@ -312,7 +312,7 @@ import org.json.JSONObject;
 import java.util.regex.Pattern;
 public class NvNotif extends NotificationListenerService {
     static final Pattern MON = Pattern.compile("(?i)(uzs|so['‘’`]?m|сум|сўм|\\bsum\\b)");
-    static final Pattern INC = Pattern.compile("(?i)(popoln|пополн|postup|поступ|zachisl|зачисл|kirim|tushdi|keldi|perevod na|перевод на|qabul qilindi|➕|\\+\\s?\\d)");
+    static final Pattern INC = Pattern.compile("(?i)(popoln|пополн|postup|поступ|zachisl|зачисл|kirim|tushdi|keldi|perevod na|перевод на|перевел|получ|o.tkazildi|qabul qilindi|➕|\\+\\s?\\d)");
     @Override public void onNotificationPosted(StatusBarNotification sbn) {
         try {
             if (sbn.getPackageName().equals(getPackageName())) return;
@@ -322,7 +322,8 @@ public class NvNotif extends NotificationListenerService {
             CharSequence[] ln = e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
             String b = tx == null ? "" : tx.toString();
             if (ln != null && ln.length > 0) { StringBuilder sb = new StringBuilder(); for (CharSequence c : ln) if (c != null) sb.append(c).append('\n'); if (sb.length() > b.length()) b = sb.toString(); }
-            if (b.length() < 6 || !MON.matcher(b).find() || !INC.matcher(b).find()) return;
+            String pk = sbn.getPackageName().toLowerCase(); boolean fin = pk.contains("click") || pk.contains("payme") || pk.contains("bank") || pk.contains("uzum") || pk.contains("paynet") || pk.contains("humo") || pk.contains("uzcard") || pk.contains("xalq") || pk.contains("anor") || pk.contains("tbc");
+            if (b.length() < 6 || !MON.matcher(b).find() || (!fin && !INC.matcher(b).find())) return;
             String a = sbn.getPackageName() + "|" + (ti == null ? "" : ti.toString());
             android.content.SharedPreferences sp = getSharedPreferences("nvntf", 0);
             synchronized (NvNotif.class) {
