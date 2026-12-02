@@ -155,7 +155,7 @@ if(!(k in M))M[k]=f();return M[k]}})();
 var EX=/^nv_(aicfg|aimods|aislow|aifh|vdone|prof|profs|dataurl|aio|rem|zkm|url)$/;ks.forEach(function(k){if(/^nv_/.test(k)&&k.indexOf("@")<0&&!EX.test(k)&&!(k in o))ls.removeItem(k)});
 Object.keys(o).forEach(function(k){ls.setItem(k,o[k])});ls.removeItem("nvx_snap")}catch(e){}})();
 
-window.NVBUILD=1796238641396;window.nvNorm=function(v){return String(v==null?"":v).replace(/,/g,".").replace(/[^\d.]/g,"").replace(/\.{2,}/g,".").replace(/^\.+|\.+$/g,"")};window.nvNewer=function(x){if(!x)return false;var a=nvNorm(x.v),b=nvNorm(typeof APPV!="undefined"?APPV:"");if(!a||a==b)return false;try{return newer(a,b)}catch(e){return false}};
+window.NVBUILD=1796239362216;window.nvNorm=function(v){return String(v==null?"":v).replace(/,/g,".").replace(/[^\d.]/g,"").replace(/\.{2,}/g,".").replace(/^\.+|\.+$/g,"")};window.nvNewer=function(x){if(!x)return false;var a=nvNorm(x.v),b=nvNorm(typeof APPV!="undefined"?APPV:"");if(!a||a==b)return false;try{return newer(a,b)}catch(e){return false}};
 
 /* 5.6: tez "bugunmi" tekshiruvi */
 (function(){var A=0,B=0;window.nvTd=function(t){if(typeof t!="number")return new Date(t).toDateString()==new Date().toDateString();var n=Date.now();if(n<A||n>=B){var d=new Date(n);A=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();B=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()}return t>=A&&t<B}})();
@@ -3586,14 +3586,14 @@ var ex=window.dkExcel;window.dkExcel=function(){var was=!!document.getElementByI
 function nat(){return!!(window.Android&&Android.permState)}
 function old(){try{return(!nat()||!Android.ovShow)&&!!(window.Android&&Android.wrap&&Android.wrap())}catch(e){return false}}
 function app(){return/namangan/.test(location.pathname)?"namangan-rahbar":"toshkent-rahbar"}
-window.nvApk=function(){var u="https://muhtorxonaxrolxanov-alt.github.io/ilovalar/yuklash/apk/"+app()+".apk?v=45";try{Android.open(u)}catch(e){location.href=u}};
+window.nvApk=function(){var u="https://muhtorxonaxrolxanov-alt.github.io/ilovalar/yuklash/apk/"+app()+".apk?v=46";try{Android.open(u)}catch(e){location.href=u}};
 window.nvOldApk=old;
 var L0=[["geo","📍","Joylashuv","Ketdikmi?, «📌 Shu yerdaman»"],["mic","🎤","Mikrofon","Ovoz bilan yozish va yordamchi"],["ntf","🔔","Bildirishnoma","Eslatmalar"]],W={};
-function LL(){return L0.concat(window.Android&&Android.ovOk?[["ovl","🪟","Boshqa ilova ustida","Yandex yo'lida do'kon va non soni"]]:[],window.Android&&Android.smsOk?[["sms","💳","SMS (karta savdosi)","Kartaga tushgan pulni sanash"]]:[])}
-function st(k){if(k=="ovl")try{return Android.ovOk()?"ok":"no"}catch(e){return"no"}if(nat())try{return JSON.parse(Android.permState())[k]?"ok":"no"}catch(e){return"no"}return W[k]||"?"}
+function LL(){return L0.concat(window.Android&&Android.ovOk?[["ovl","🪟","Boshqa ilova ustida","Yandex yo'lida do'kon va non soni"]]:[],window.Android&&Android.ntfOk?[["kn","📲","Xabarlarni o'qish (karta)","Telegram/bank: kartaga tushgan pul"]]:[],window.Android&&Android.smsOk?[["sms","💳","SMS (karta savdosi)","Kartaga tushgan pulni sanash"]]:[])}
+function st(k){if(k=="kn")try{return Android.ntfOk()?"ok":"no"}catch(e){return"no"}if(k=="ovl")try{return Android.ovOk()?"ok":"no"}catch(e){return"no"}if(nat())try{return JSON.parse(Android.permState())[k]?"ok":"no"}catch(e){return"no"}return W[k]||"?"}
 function web(){if(nat()||old())return;try{if("Notification"in window)W.ntf=Notification.permission=="granted"?"ok":Notification.permission=="denied"?"bl":"no"}catch(e){}
 try{[["geo","geolocation"],["mic","microphone"]].forEach(function(z){if(navigator.permissions)navigator.permissions.query({name:z[1]}).then(function(p){var v=p.state=="granted"?"ok":p.state=="denied"?"bl":"no";if(W[z[0]]!=v){W[z[0]]=v;paint()}},function(){})})}catch(e){}}
-function ask(k){if(k=="ovl"){try{Android.ovPerm()}catch(e){}return}if(k=="sms"){try{Android.smsAsk()}catch(e){}return}if(nat()){try{Android.permAsk(k||"")}catch(e){}return}
+function ask(k){if(k=="ovl"){try{Android.ovPerm()}catch(e){}return}if(k=="sms"){try{Android.smsAsk()}catch(e){}return}if(k=="kn"){try{Android.ntfAsk()}catch(e){}return}if(nat()){try{Android.permAsk(k||"")}catch(e){}return}
 if(k=="geo"||!k)try{navigator.geolocation.getCurrentPosition(function(){W.geo="ok";paint();toast("Joylashuvga ruxsat berildi")},function(e){if(e&&e.code==1){W.geo="bl";paint()}})}catch(e){}
 if(k=="ntf"||!k)try{Notification.requestPermission().then(function(){web();paint()})}catch(e){}
 if(k=="mic"||!k)try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){s.getTracks().forEach(function(t){t.stop()});W.mic="ok";paint()},function(e){if(e&&e.name=="NotAllowedError"){W.mic="bl";paint()}})}catch(e){}}
@@ -3812,11 +3812,13 @@ function dd(t){var d=new Date(t);return("0"+d.getDate()).slice(-2)+"."+("0"+(d.g
 function C(){try{return JSON.parse(localStorage.getItem("nv_kart")||"{}")||{}}catch(e){return{}}}
 function CS(c){try{localStorage.setItem("nv_kart",JSON.stringify(c))}catch(e){}}
 function A(){return window.Android||null}
-function has(){try{return!!(A()&&A().smsList)}catch(e){return false}}
-function ok(){try{return has()&&A().smsOk()}catch(e){return false}}
-function oldApk(){try{return!!(A()&&!A().smsList&&A().wrap&&A().wrap())}catch(e){return false}}
+function has(){try{return!!(A()&&(A().smsList||A().ntfList))}catch(e){return false}}
+function okS(){try{return!!(A()&&A().smsList&&A().smsOk())}catch(e){return false}}
+function okN(){try{return!!(A()&&A().ntfList&&A().ntfOk())}catch(e){return false}}
+function ok(){return okS()||okN()}
+function oldApk(){try{return!!(A()&&!A().smsList&&!A().ntfList&&A().wrap&&A().wrap())}catch(e){return false}}
 /* ---- SMS tahlili ---- */
-var IN=/(popoln|пополн|postup|поступ|zachisl|зачисл|kirim|tushdi|hisobingizga|kartangizga|perevod na|перевод на|o['‘’`]?tkazma keldi|qabul qilindi|credit|received|prixod|приход|kelib tushdi)/i;
+var IN=/(popoln|пополн|postup|поступ|zachisl|зачисл|kirim|tushdi|hisobingizga|kartangizga|perevod na|перевод на|o['‘’`]?tkazma keldi|qabul qilindi|credit|received|prixod|приход|kelib tushdi|keldi)/i;
 var OUT=/(pokupk|покупк|oplat|оплат|spisan|списан|snyat|сняти|xarid|chiqim|to['‘’`]?lov|perevod s |перевод с |debit|yechildi|platezh|платеж|platyozh|vozvrat|возврат|otmena|отмена)/i;
 var OTP=/(kod|код|code|parol|пароль)\s*[:\-]?\s*\d{4,6}/i;
 var AM=/([+\-−]?)\s*(\d{1,3}(?:[  .,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:UZS|so['‘’`]?m|sum|сум|сўм)/gi;
@@ -3835,12 +3837,15 @@ function all(){var g=gone(),off=C().off||{};return(S.srv||[]).filter(function(x)
 function sm(L){return L.reduce(function(a,x){return a+(+x.amt||0)},0)}
 var busy=0,last=0;
 window.nvKartSync=function(force){if(!ok()||busy)return 0;if(!force&&Date.now()-last<45e3)return 0;busy=1;last=Date.now();var n=0;
-try{var c=C(),d=new Date(),since=c.since||new Date(d.getFullYear(),d.getMonth(),1).getTime()-1,R=JSON.parse(A().smsList(String(since))||"[]"),ids={},mx=since,NW=[];
+try{var c=C(),d=new Date(),m0=new Date(d.getFullYear(),d.getMonth(),1).getTime()-1,since=c.since||m0,nsince=c.nsince||m0,R=[],ids={},mx=since,nmx=nsince,NW=[];
+if(okS())R=JSON.parse(A().smsList(String(since))||"[]");
+/* bildirishnomalar: Telegram/WhatsApp dan faqat karta raqami (*1234) bor xabar — oddiy suhbatdagi «+50 000 so'm» olinmasin */
+if(okN())JSON.parse(A().ntfList(String(nsince))||"[]").forEach(function(r){if(r.d>nmx)nmx=r.d;if(/^(org\.telegram|org\.thunderdog|com\.whatsapp|org\.vidogram)/.test(r.a)&&!/(?:\*|x{2,}|\d{4}[*x•]+)\s?\d{4}/i.test(r.b))return;r.n=1;R.push(r)});
 (S.srv||[]).forEach(function(x){if(x.k=="kart"||x.k=="del")ids[x.k=="del"?x.x:x.i]=x});var have=(S.srv||[]).filter(function(x){return x.k=="kart"});
-R.forEach(function(r){if(r.d>mx)mx=r.d;var p=parse(r.b);if(!p)return;var id="kc"+hs(r.d+"|"+r.b);if(ids[id])return;
+R.forEach(function(r){if(!r.n&&r.d>mx)mx=r.d;var p=parse(r.b);if(!p)return;var id=(r.n?"kn":"kc")+hs(r.d+"|"+r.b);if(ids[id])return;
 if(have.concat(NW).some(function(x){return x.amt==p.amt&&(x.c||"")==p.c&&Math.abs(x.t-r.d)<12e4}))return;
-NW.push({i:id,k:"kart",amt:p.amt,t:r.d,c:p.c,s:String(r.a||"").slice(0,20),d:String(r.b).slice(0,160)})});
-if(NW.length){postItems(NW);n=NW.length}c.since=mx;c.cards=c.cards||{};NW.forEach(function(x){if(x.c)c.cards[x.c]=1});CS(c)}catch(e){}
+NW.push({i:id,k:"kart",amt:p.amt,t:r.d,c:p.c,s:String(r.a||"").split("|").pop().slice(0,24),d:String(r.b).slice(0,160)})});
+if(NW.length){postItems(NW);n=NW.length}c.since=mx;c.nsince=nmx;c.cards=c.cards||{};NW.forEach(function(x){if(x.c)c.cards[x.c]=1});CS(c)}catch(e){}
 busy=0;return n};
 /* ---- oyna ---- */
 var P="d";
@@ -3848,8 +3853,9 @@ function per(p){var t=d0(Date.now()),d=new Date(t);return p=="d"?t:p=="w"?t-((d.
 var PN={d:"Bugun",w:"Hafta",m:"Oy",y:"Yil"};
 function head(){if(!A())return'<div class="tile" style="margin-bottom:10px"><b>📱 SMS faqat Android ilovada o\'qiladi</b><div class="hint" style="margin-top:4px">Bu yerda pastdagi «➕ Qo\'lda yozish» bilan kiritsangiz bo\'ladi.</div></div>';
 if(oldApk()||!has())return'<div class="tile" style="border:2px solid #d97706;margin-bottom:10px"><b>⬇️ Ilovaning yangi versiyasi kerak</b><div class="hint" style="margin:6px 0">Kartani ulash uchun ilovani yangilang (ustidan o\'rnating — ma\'lumotlar o\'chmaydi).</div><button class="b" onclick="nvApk()">⬇️ Yuklab olish va o\'rnatish</button></div>';
-if(!ok())return'<div class="tile" style="border:2px solid var(--ac);margin-bottom:10px"><b>🔗 Kartani ulash</b><div class="hint" style="margin:6px 0">Pul tushganda bank telefoningizga SMS yuboradi. Ilova shu SMS lardan faqat <b>kartaga tushgan</b> pulni oladi (xarid, to\'lov, balans hisoblanmaydi). Kartaga SMS-xabarnoma yoqilgan bo\'lsin.</div><button class="b" style="padding:14px" onclick="karAsk()">🔗 Ulash — SMS ga ruxsat berish</button><div class="hint" style="margin-top:8px">Ruxsat oynasi chiqmasa: ⚙️ tugmani bosing → tepada o\'ngdagi <b>⋮</b> → «Cheklangan sozlamalarga ruxsat berish» → keyin Ruxsatlar → <b>SMS</b> → Ruxsat berish.</div><button style="margin-top:6px" onclick="try{Android.permSet()}catch(e){}">⚙️ Telefon sozlamalarini ochish</button></div>';
-var c=C();return'<div class="hint" style="margin:0 0 8px">✅ Karta ulangan · SMS lar o\'zi o\'qiladi'+(c.since?' · oxirgi tekshiruv '+hm(Date.now()):'')+'</div>'}
+if(!ok())return'<div class="tile" style="border:2px solid var(--ac);margin-bottom:10px"><b>🔗 Kartani ulash</b><div class="hint" style="margin:6px 0">Ilova kartaga <b>tushgan</b> pul haqidagi xabarni o\'qib, shu yerga yozadi (xarid, to\'lov, balans hisoblanmaydi). Ma\'lumot serverga boradi — boshqa shahardagi rahbar ilovasida ham ko\'rinadi.</div>'+(A().ntfList?'<button class="b" style="padding:14px" onclick="karNtf()">📲 Telegram / bank ilovasi xabarlaridan (SMS shart emas)</button><div class="hint" style="margin:6px 0 10px">Kartaga Telegramdagi <b>@CardXabarBot</b> (Uzcard) yoki bank ilovasi (Click, Payme, bank) xabarlari yoqilgan bo\'lsin. Ochilgan ro\'yxatda shu ilovani toping → yoqing. Yoqib bo\'lmasa: ⚙️ Telefon sozlamalari → tepada o\'ngdagi <b>⋮</b> → «Cheklangan sozlamalarga ruxsat berish», keyin qayta urinib ko\'ring.</div>':'')+(A().smsList?'<button style="padding:12px" onclick="karAsk()">✉️ SMS dan (kartaga SMS-xabarnoma yoqilgan bo\'lsa)</button>':'')+'<button style="margin-top:6px" onclick="try{Android.permSet()}catch(e){}">⚙️ Telefon sozlamalarini ochish</button></div>';
+var c=C();return'<div class="hint" style="margin:0 0 8px">✅ Karta ulangan · '+(okN()?'xabarlar':'')+(okN()&&okS()?' va ':'')+(okS()?'SMS':'')+' o\'zi o\'qiladi'+(c.since?' · oxirgi tekshiruv '+hm(Date.now()):'')+'</div>'}
+window.karNtf=function(){try{A().ntfAsk()}catch(e){toast("Bo'lmadi")}};
 window.karAsk=function(){try{A().smsAsk()}catch(e){toast("Bo'lmadi")}};
 window.karOpen=function(p){if(p)P=p;nvKartSync();var a=per(P),L=all(),X=L.filter(function(x){return x.t>=a}),tot=sm(X);
 var h='<div data-re="karOpen()"></div>'+head()+'<div style="display:flex;gap:6px;margin-bottom:8px">'+["d","w","m","y"].map(function(k){return'<button onclick="karOpen(\''+k+'\')" style="flex:1;margin:0;padding:9px 2px;'+(P==k?"background:var(--ac);color:#fff;border-color:var(--ac)":"")+'">'+PN[k]+'</button>'}).join("")+'</div>';

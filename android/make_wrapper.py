@@ -13,9 +13,9 @@ HOST = 'muhtorxonaxrolxanov-alt.github.io'
 ND = r'C:\Loyihalar\nonvoyxona\dist'
 APPS = [
     # nomi (apk), manba, internetdagi manzil, versionCode, versionName, Android ko'prigi nomi
-    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 35, '4.5', 'Android'),
+    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 36, '4.6', 'Android'),
     ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 31, '4.1', 'Android'),
-    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 35, '4.5', 'Android'),
+    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 36, '4.6', 'Android'),
     ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 31, '4.1', 'Android'),
     ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 33, '33', 'AndroidBridge'),
     ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 32, '2.2', 'none'),
@@ -233,6 +233,19 @@ GEO_BRIDGE = r"""    @JavascriptInterface
                 } catch (Exception e) {} finally { if (c != null) c.close(); }
                 return a.toString();
             }
+            // Karta savdosi (2026-12-03): Telegram (CardXabarBot) / bank ilovasi bildirishnomalari — SMS pullik bo'lsa
+            @JavascriptInterface
+            public boolean ntfOk() { try { String e = android.provider.Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners"); return e != null && e.contains(getPackageName()); } catch (Exception x) { return false; } }
+            @JavascriptInterface
+            public void ntfAsk() { runOnUiThread(new Runnable() { @Override public void run() { try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); } catch (Exception e) { openAppSet(); } } }); }
+            @JavascriptInterface
+            public String ntfList(String since) {
+                long s0 = 0; try { s0 = Long.parseLong(since); } catch (Exception e) {}
+                org.json.JSONArray o = new org.json.JSONArray();
+                try { org.json.JSONArray a = new org.json.JSONArray(getSharedPreferences("nvntf", 0).getString("q", "[]"));
+                    for (int i = 0; i < a.length(); i++) { org.json.JSONObject x = a.getJSONObject(i); if (x.optLong("d") > s0) o.put(x); } } catch (Exception e) {}
+                return o.toString();
+            }
             @JavascriptInterface
             public void permSet() { runOnUiThread(new Runnable() { @Override public void run() { openAppSet(); } }); }
         """
@@ -281,7 +294,48 @@ def patch_geo(gdir):
     mf = os.path.join(gdir, 'app', 'src', 'main', 'AndroidManifest.xml')
     m = open(mf, encoding='utf-8').read()
     m = m.replace('<uses-permission android:name="android.permission.INTERNET"/>', '<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n    <uses-permission android:name="android.permission.READ_SMS"/>\n    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>\n    <uses-feature android:name="android.hardware.microphone" android:required="false"/>', 1)
+    m = m.replace('</application>', '    <service android:name=".NvNotif" android:exported="true" android:label="Karta savdosi" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">\n            <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>\n        </service>\n    </application>', 1)
     open(mf, 'w', encoding='utf-8').write(m)
+    pkg = re.search(r'^package\s+([\w.]+);', j, re.M).group(1)
+    open(os.path.join(os.path.dirname(main), 'NvNotif.java'), 'w', encoding='utf-8').write(NTF_JAVA.replace('PKG', pkg))
+
+
+# Karta savdosi (2026-12-03): pul TUSHGANI haqidagi bildirishnomalar (Telegram CardXabarBot, Click, Payme, bank ilovalari) navbatga yoziladi.
+# Faqat summa (UZS/so'm/сум) + kirim so'zi bor xabarlar saqlanadi; boshqa xabarlar o'qilmaydi va saqlanmaydi.
+NTF_JAVA = r"""package PKG;
+import android.app.Notification;
+import android.os.Bundle;
+import android.service.notification.NotificationListenerService;
+import android.service.notification.StatusBarNotification;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.regex.Pattern;
+public class NvNotif extends NotificationListenerService {
+    static final Pattern MON = Pattern.compile("(?i)(uzs|so['‘’`]?m|сум|сўм|\\bsum\\b)");
+    static final Pattern INC = Pattern.compile("(?i)(popoln|пополн|postup|поступ|zachisl|зачисл|kirim|tushdi|keldi|perevod na|перевод на|qabul qilindi|➕|\\+\\s?\\d)");
+    @Override public void onNotificationPosted(StatusBarNotification sbn) {
+        try {
+            if (sbn.getPackageName().equals(getPackageName())) return;
+            Bundle e = sbn.getNotification().extras; if (e == null) return;
+            CharSequence ti = e.getCharSequence(Notification.EXTRA_TITLE), tx = e.getCharSequence(Notification.EXTRA_BIG_TEXT);
+            if (tx == null) tx = e.getCharSequence(Notification.EXTRA_TEXT);
+            CharSequence[] ln = e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
+            String b = tx == null ? "" : tx.toString();
+            if (ln != null && ln.length > 0) { StringBuilder sb = new StringBuilder(); for (CharSequence c : ln) if (c != null) sb.append(c).append('\n'); if (sb.length() > b.length()) b = sb.toString(); }
+            if (b.length() < 6 || !MON.matcher(b).find() || !INC.matcher(b).find()) return;
+            String a = sbn.getPackageName() + "|" + (ti == null ? "" : ti.toString());
+            android.content.SharedPreferences sp = getSharedPreferences("nvntf", 0);
+            synchronized (NvNotif.class) {
+                JSONArray q = new JSONArray(sp.getString("q", "[]"));
+                for (int i = Math.max(0, q.length() - 40); i < q.length(); i++) if (b.equals(q.getJSONObject(i).optString("b"))) return;
+                JSONObject o = new JSONObject(); o.put("a", a); o.put("b", b.length() > 600 ? b.substring(0, 600) : b); o.put("d", sbn.getPostTime()); q.put(o);
+                JSONArray r = new JSONArray(); for (int i = Math.max(0, q.length() - 400); i < q.length(); i++) r.put(q.get(i));
+                sp.edit().putString("q", r.toString()).apply();
+            }
+        } catch (Exception x) {}
+    }
+}
+"""
 
 
 def patch_bio(gdir):
