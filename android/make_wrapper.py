@@ -13,9 +13,9 @@ HOST = 'muhtorxonaxrolxanov-alt.github.io'
 ND = r'C:\Loyihalar\nonvoyxona\dist'
 APPS = [
     # nomi (apk), manba, internetdagi manzil, versionCode, versionName, Android ko'prigi nomi
-    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 34, '4.4', 'Android'),
+    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 35, '4.5', 'Android'),
     ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 31, '4.1', 'Android'),
-    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 34, '4.4', 'Android'),
+    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 35, '4.5', 'Android'),
     ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 31, '4.1', 'Android'),
     ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 33, '33', 'AndroidBridge'),
     ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 32, '2.2', 'none'),
@@ -180,7 +180,7 @@ GEO_CHROME = r"""
             }
 """
 GEO_BRIDGE = r"""    @JavascriptInterface
-            public String permState() { return "{\"geo\":" + hasGeo() + ",\"mic\":" + has(Manifest.permission.RECORD_AUDIO) + ",\"ntf\":" + (Build.VERSION.SDK_INT < 33 || has("android.permission.POST_NOTIFICATIONS")) + "}"; }
+            public String permState() { return "{\"geo\":" + hasGeo() + ",\"mic\":" + has(Manifest.permission.RECORD_AUDIO) + ",\"ntf\":" + (Build.VERSION.SDK_INT < 33 || has("android.permission.POST_NOTIFICATIONS")) + ",\"sms\":" + has("android.permission.READ_SMS") + "}"; }
             @JavascriptInterface
             public void permAsk(final String k) {
                 runOnUiThread(new Runnable() { @Override public void run() {
@@ -204,6 +204,35 @@ GEO_BRIDGE = r"""    @JavascriptInterface
             public void openY(final String a, final String w) { runOnUiThread(new Runnable() { @Override public void run() {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(a))); } catch (Exception e) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(w))); } catch (Exception e2) {} }
             } }); }
+            // Karta savdosi (2026-12-03): bank SMS lari — shaxsiy telefon raqamlaridan kelganlari o'tkazib yuboriladi
+            @JavascriptInterface
+            public boolean smsOk() { return has("android.permission.READ_SMS"); }
+            @JavascriptInterface
+            public void smsAsk() { runOnUiThread(new Runnable() { @Override public void run() {
+                String p = "android.permission.READ_SMS";
+                android.content.SharedPreferences sp = getSharedPreferences("nvperm", 0);
+                if (!has(p) && sp.getBoolean("sms", false) && !shouldShowRequestPermissionRationale(p)) { openAppSet(); return; }
+                sp.edit().putBoolean("sms", true).apply();
+                requestPermissions(new String[]{p}, 20);
+            } }); }
+            @JavascriptInterface
+            public String smsList(String since) {
+                org.json.JSONArray a = new org.json.JSONArray();
+                if (!has("android.permission.READ_SMS")) return "[]";
+                long s0 = 0; try { s0 = Long.parseLong(since); } catch (Exception e) {}
+                android.database.Cursor c = null;
+                try {
+                    c = getContentResolver().query(Uri.parse("content://sms/inbox"), new String[]{"address", "body", "date"}, "date>?", new String[]{String.valueOf(s0)}, "date ASC");
+                    int n = 0;
+                    while (c != null && c.moveToNext() && n < 800) {
+                        String ad = c.getString(0), bd = c.getString(1); long d = c.getLong(2);
+                        if (ad == null || bd == null) continue;
+                        if (ad.replaceAll("[0-9+ ()-]", "").length() == 0 && ad.replaceAll("[^0-9]", "").length() >= 9) continue;
+                        org.json.JSONObject o = new org.json.JSONObject(); o.put("a", ad); o.put("b", bd); o.put("d", d); a.put(o); n++;
+                    }
+                } catch (Exception e) {} finally { if (c != null) c.close(); }
+                return a.toString();
+            }
             @JavascriptInterface
             public void permSet() { runOnUiThread(new Runnable() { @Override public void run() { openAppSet(); } }); }
         """
@@ -251,7 +280,7 @@ def patch_geo(gdir):
     open(main, 'w', encoding='utf-8').write(j)
     mf = os.path.join(gdir, 'app', 'src', 'main', 'AndroidManifest.xml')
     m = open(mf, encoding='utf-8').read()
-    m = m.replace('<uses-permission android:name="android.permission.INTERNET"/>', '<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>\n    <uses-feature android:name="android.hardware.microphone" android:required="false"/>', 1)
+    m = m.replace('<uses-permission android:name="android.permission.INTERNET"/>', '<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n    <uses-permission android:name="android.permission.READ_SMS"/>\n    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>\n    <uses-feature android:name="android.hardware.microphone" android:required="false"/>', 1)
     open(mf, 'w', encoding='utf-8').write(m)
 
 
