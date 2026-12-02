@@ -56,7 +56,7 @@ OFF = ("<html><head><meta name=viewport content='width=device-width,initial-scal
 CLIENT = r'''
             @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
                 android.net.Uri u = r.getUrl();
-                if ("https".equals(u.getScheme()) && NV_HOST.equals(u.getHost())) return false;
+                if ("https".equals(u.getScheme()) && NV_HOST.equals(u.getHost()) && !String.valueOf(u.getPath()).endsWith(".apk")) return false;
                 try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, u)); } catch (Exception e) {}
                 return true;
             }
