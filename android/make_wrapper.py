@@ -13,9 +13,9 @@ HOST = 'muhtorxonaxrolxanov-alt.github.io'
 ND = r'C:\Loyihalar\nonvoyxona\dist'
 APPS = [
     # nomi (apk), manba, internetdagi manzil, versionCode, versionName, Android ko'prigi nomi
-    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 37, '4.7', 'Android'),
+    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 38, '4.8', 'Android'),
     ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 31, '4.1', 'Android'),
-    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 37, '4.7', 'Android'),
+    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 38, '4.8', 'Android'),
     ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 31, '4.1', 'Android'),
     ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 33, '33', 'AndroidBridge'),
     ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 32, '2.2', 'none'),
@@ -213,7 +213,7 @@ GEO_BRIDGE = r"""    @JavascriptInterface
                 android.content.SharedPreferences sp = getSharedPreferences("nvperm", 0);
                 if (!has(p) && sp.getBoolean("sms", false) && !shouldShowRequestPermissionRationale(p)) { openAppSet(); return; }
                 sp.edit().putBoolean("sms", true).apply();
-                requestPermissions(new String[]{p}, 20);
+                requestPermissions(new String[]{p, "android.permission.RECEIVE_SMS"}, 20);
             } }); }
             @JavascriptInterface
             public String smsList(String since) {
@@ -238,6 +238,10 @@ GEO_BRIDGE = r"""    @JavascriptInterface
             public boolean ntfOk() { try { String e = android.provider.Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners"); return e != null && e.contains(getPackageName()); } catch (Exception x) { return false; } }
             @JavascriptInterface
             public void ntfAsk() { runOnUiThread(new Runnable() { @Override public void run() { try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); } catch (Exception e) { openAppSet(); } } }); }
+            @JavascriptInterface
+            public void ntfCfg(String u, String t) { getSharedPreferences("nvntf", 0).edit().putString("u", u == null ? "" : u).putString("t", t == null ? "" : t).apply(); }
+            @JavascriptInterface
+            public void ntfFlush() { NvQ.sched(getApplicationContext()); }
             @JavascriptInterface
             public String ntfList(String since) {
                 long s0 = 0; try { s0 = Long.parseLong(since); } catch (Exception e) {}
@@ -293,11 +297,12 @@ def patch_geo(gdir):
     open(main, 'w', encoding='utf-8').write(j)
     mf = os.path.join(gdir, 'app', 'src', 'main', 'AndroidManifest.xml')
     m = open(mf, encoding='utf-8').read()
-    m = m.replace('<uses-permission android:name="android.permission.INTERNET"/>', '<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n    <uses-permission android:name="android.permission.READ_SMS"/>\n    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>\n    <uses-feature android:name="android.hardware.microphone" android:required="false"/>', 1)
-    m = m.replace('</application>', '    <service android:name=".NvNotif" android:exported="true" android:label="Karta savdosi" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">\n            <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>\n        </service>\n    </application>', 1)
+    m = m.replace('<uses-permission android:name="android.permission.INTERNET"/>', '<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n    <uses-permission android:name="android.permission.READ_SMS"/>\n    <uses-permission android:name="android.permission.RECEIVE_SMS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>\n    <uses-feature android:name="android.hardware.microphone" android:required="false"/>', 1)
+    m = m.replace('</application>', '    <service android:name=".NvNotif" android:exported="true" android:label="Karta savdosi" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">\n            <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>\n        </service>\n        <service android:name=".NvJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>\n        <receiver android:name=".NvSms" android:exported="true" android:permission="android.permission.BROADCAST_SMS">\n            <intent-filter android:priority="999"><action android:name="android.provider.Telephony.SMS_RECEIVED"/></intent-filter>\n        </receiver>\n    </application>', 1)
     open(mf, 'w', encoding='utf-8').write(m)
     pkg = re.search(r'^package\s+([\w.]+);', j, re.M).group(1)
-    open(os.path.join(os.path.dirname(main), 'NvNotif.java'), 'w', encoding='utf-8').write(NTF_JAVA.replace('PKG', pkg))
+    for _n, _t in (('NvNotif', NTF_JAVA), ('NvQ', NVQ_JAVA), ('NvJob', JOB_JAVA), ('NvSms', SMSR_JAVA)):
+        open(os.path.join(os.path.dirname(main), _n + '.java'), 'w', encoding='utf-8').write(_t.replace('PKG', pkg))
 
 
 # Karta savdosi (2026-12-03): pul TUSHGANI haqidagi bildirishnomalar (Telegram CardXabarBot, Click, Payme, bank ilovalari) navbatga yoziladi.
@@ -307,33 +312,125 @@ import android.app.Notification;
 import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import java.util.regex.Pattern;
 public class NvNotif extends NotificationListenerService {
-    static final Pattern MON = Pattern.compile("(?i)(uzs|so['‘’`]?m|сум|сўм|\\bsum\\b)");
-    static final Pattern INC = Pattern.compile("(?i)(popoln|пополн|postup|поступ|zachisl|зачисл|kirim|tushdi|keldi|perevod na|перевод на|перевел|получ|o.tkazildi|qabul qilindi|➕|\\+\\s?\\d)");
     @Override public void onNotificationPosted(StatusBarNotification sbn) {
         try {
-            if (sbn.getPackageName().equals(getPackageName())) return;
+            String pk = sbn.getPackageName();
+            if (pk.equals(getPackageName())) return;
             Bundle e = sbn.getNotification().extras; if (e == null) return;
             CharSequence ti = e.getCharSequence(Notification.EXTRA_TITLE), tx = e.getCharSequence(Notification.EXTRA_BIG_TEXT);
             if (tx == null) tx = e.getCharSequence(Notification.EXTRA_TEXT);
             CharSequence[] ln = e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
             String b = tx == null ? "" : tx.toString();
             if (ln != null && ln.length > 0) { StringBuilder sb = new StringBuilder(); for (CharSequence c : ln) if (c != null) sb.append(c).append('\n'); if (sb.length() > b.length()) b = sb.toString(); }
-            String pk = sbn.getPackageName().toLowerCase(); boolean fin = pk.contains("click") || pk.contains("payme") || pk.contains("bank") || pk.contains("uzum") || pk.contains("paynet") || pk.contains("humo") || pk.contains("uzcard") || pk.contains("xalq") || pk.contains("anor") || pk.contains("tbc");
-            if (b.length() < 6 || !MON.matcher(b).find() || (!fin && !INC.matcher(b).find())) return;
-            String a = sbn.getPackageName() + "|" + (ti == null ? "" : ti.toString());
-            android.content.SharedPreferences sp = getSharedPreferences("nvntf", 0);
-            synchronized (NvNotif.class) {
-                JSONArray q = new JSONArray(sp.getString("q", "[]"));
-                for (int i = Math.max(0, q.length() - 40); i < q.length(); i++) if (b.equals(q.getJSONObject(i).optString("b"))) return;
-                JSONObject o = new JSONObject(); o.put("a", a); o.put("b", b.length() > 600 ? b.substring(0, 600) : b); o.put("d", sbn.getPostTime()); q.put(o);
-                JSONArray r = new JSONArray(); for (int i = Math.max(0, q.length() - 400); i < q.length(); i++) r.put(q.get(i));
-                sp.edit().putString("q", r.toString()).apply();
-            }
+            if (b.length() < 6 || !NvQ.MON.matcher(b).find() || (!NvQ.fin(pk) && !NvQ.INC.matcher(b).find())) return;
+            NvQ.add(getApplicationContext(), pk + "|" + (ti == null ? "" : ti.toString()), b, sbn.getPostTime());
         } catch (Exception x) {}
+    }
+}
+"""
+# Umumiy navbat: telefonda saqlanadi, internet bo'lganda (ilova yopiq bo'lsa ham) JobScheduler serverga yuboradi
+NVQ_JAVA = r"""package PKG;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.SharedPreferences;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.ArrayList;
+import java.util.regex.Pattern;
+public class NvQ {
+    static final Pattern MON = Pattern.compile("(?i)(uzs|so['‘’`]?m|сум|сўм|\\bsum\\b)");
+    static final Pattern INC = Pattern.compile("(?i)(popoln|пополн|postup|поступ|zachisl|зачисл|kirim|tushdi|keldi|perevod na|перевод на|перевел|получ|o.tkazildi|qabul qilindi|➕|\\+\\s?\\d)");
+    static boolean fin(String pk) { pk = pk.toLowerCase(); return pk.contains("click") || pk.contains("payme") || pk.contains("bank") || pk.contains("uzum") || pk.contains("paynet") || pk.contains("humo") || pk.contains("uzcard") || pk.contains("xalq") || pk.contains("anor") || pk.contains("tbc"); }
+    static synchronized void add(Context c, String a, String b, long d) {
+        SharedPreferences sp = c.getSharedPreferences("nvntf", 0);
+        try {
+            JSONArray q = new JSONArray(sp.getString("q", "[]"));
+            for (int i = Math.max(0, q.length() - 60); i < q.length(); i++) if (b.equals(q.getJSONObject(i).optString("b"))) return;
+            JSONObject o = new JSONObject(); o.put("i", "kq" + d + "_" + Integer.toHexString(b.hashCode())); o.put("a", a); o.put("b", b.length() > 600 ? b.substring(0, 600) : b); o.put("d", d); q.put(o);
+            JSONArray r = new JSONArray(); for (int i = Math.max(0, q.length() - 400); i < q.length(); i++) r.put(q.get(i));
+            sp.edit().putString("q", r.toString()).commit();
+        } catch (Exception e) {}
+        sched(c);
+    }
+    static void sched(Context c) {
+        try {
+            android.app.job.JobScheduler js = (android.app.job.JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            js.schedule(new android.app.job.JobInfo.Builder(7101, new ComponentName(c, NvJob.class)).setRequiredNetworkType(android.app.job.JobInfo.NETWORK_TYPE_ANY).setPersisted(true).setBackoffCriteria(30000, android.app.job.JobInfo.BACKOFF_POLICY_EXPONENTIAL).build());
+        } catch (Exception e) {}
+    }
+    static String post(String u, String body) throws Exception {
+        java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+        h.setInstanceFollowRedirects(false); h.setConnectTimeout(20000); h.setReadTimeout(40000); h.setDoOutput(true); h.setRequestMethod("POST");
+        h.setRequestProperty("Content-Type", "text/plain;charset=utf-8");
+        h.getOutputStream().write(body.getBytes("UTF-8"));
+        int code = h.getResponseCode();
+        if (code == 301 || code == 302 || code == 303 || code == 307) { String loc = h.getHeaderField("Location"); h.disconnect(); if (loc == null) return null; h = (java.net.HttpURLConnection) new java.net.URL(loc).openConnection(); h.setConnectTimeout(20000); h.setReadTimeout(40000); code = h.getResponseCode(); }
+        if (code != 200) return null;
+        java.io.InputStream in = h.getInputStream(); java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int n;
+        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        in.close(); return bo.toString("UTF-8");
+    }
+    /** true = yuboradigan narsa qolmadi */
+    static boolean flush(Context c) {
+        for (int round = 0; round < 10; round++) {
+            SharedPreferences sp = c.getSharedPreferences("nvntf", 0);
+            String u = sp.getString("u", ""), t = sp.getString("t", "");
+            if (u.length() == 0 || t.length() == 0) return true;
+            JSONArray items = new JSONArray(); ArrayList<String> ids = new ArrayList<String>();
+            synchronized (NvQ.class) {
+                try {
+                    JSONArray q = new JSONArray(sp.getString("q", "[]"));
+                    for (int i = 0; i < q.length() && items.length() < 40; i++) {
+                        JSONObject x = q.getJSONObject(i); if (x.optInt("s") == 1) continue;
+                        JSONObject it = new JSONObject(); it.put("i", x.getString("i")); it.put("k", "kraw"); it.put("a", x.optString("a")); it.put("b", x.optString("b")); it.put("d", x.optLong("d")); it.put("t", x.optLong("d"));
+                        items.put(it); ids.add(x.getString("i"));
+                    }
+                } catch (Exception e) { return true; }
+            }
+            if (items.length() == 0) return true;
+            try {
+                JSONObject body = new JSONObject(); body.put("a", "put"); body.put("tok", t); body.put("items", items);
+                String res = post(u, body.toString());
+                if (res == null || !res.contains("\"ok\"")) return false;
+                synchronized (NvQ.class) {
+                    JSONArray q = new JSONArray(sp.getString("q", "[]"));
+                    for (int i = 0; i < q.length(); i++) { JSONObject x = q.getJSONObject(i); if (ids.contains(x.optString("i"))) x.put("s", 1); }
+                    sp.edit().putString("q", q.toString()).commit();
+                }
+            } catch (Exception e) { return false; }
+        }
+        return false;
+    }
+}
+"""
+JOB_JAVA = r"""package PKG;
+import android.app.job.JobParameters;
+import android.app.job.JobService;
+public class NvJob extends JobService {
+    @Override public boolean onStartJob(final JobParameters p) {
+        new Thread(new Runnable() { @Override public void run() { boolean ok = false; try { ok = NvQ.flush(getApplicationContext()); } catch (Exception e) {} jobFinished(p, !ok); } }).start();
+        return true;
+    }
+    @Override public boolean onStopJob(JobParameters p) { return true; }
+}
+"""
+SMSR_JAVA = r"""package PKG;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.telephony.SmsMessage;
+public class NvSms extends BroadcastReceiver {
+    @Override public void onReceive(Context c, Intent in) {
+        try {
+            SmsMessage[] m = android.provider.Telephony.Sms.Intents.getMessagesFromIntent(in);
+            if (m == null || m.length == 0) return;
+            String a = m[0].getOriginatingAddress(); if (a == null) return;
+            if (a.replaceAll("[0-9+ ()-]", "").length() == 0 && a.replaceAll("[^0-9]", "").length() >= 9) return;
+            StringBuilder sb = new StringBuilder(); for (SmsMessage x : m) if (x != null && x.getMessageBody() != null) sb.append(x.getMessageBody());
+            String b = sb.toString(); if (!NvQ.MON.matcher(b).find()) return;
+            NvQ.add(c.getApplicationContext(), "sms|" + a, b, System.currentTimeMillis());
+        } catch (Exception e) {}
     }
 }
 """
