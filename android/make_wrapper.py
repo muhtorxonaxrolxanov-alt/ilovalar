@@ -26,15 +26,18 @@ APPS = [
     ('shogird', r'C:\Users\user\Downloads\loyiha\cap', 'shogird/', 1, '1.0', 'AndroidBridge'),
     # Jarvis (2026-11-26): SHAXSIY — ichida ulanish kaliti bor, shuning uchun out/ ga emas, shaxsiy/ ga (saytga chiqmaydi)
     ('jarvis', ND + r'\premium-nonvoyxona.caproj', 'jarvis/', 3, '1.2', 'Android'),
+    # Aqlcha (2026-12-04): aql va ilm o'yinlari (oyin/), egasining xotini uchun
+    ('aqlcha', ND + r'\premium-nonvoyxona.caproj', 'oyin/', 1, '1.0', 'Android'),
 ]
 # Telefondagi nomi va belgisi (bo'lmasa — asl nomi + " (yangi)", asl belgi)
-LABEL = {'dokon-mijoz': '222 Aksessuar', 'dokon-sotuvchi': '222 Aksessuar Sotuvchi', 'hamyon': 'Hamyon', 'shogird': 'Shogird', 'jarvis': 'Jarvis'}
+LABEL = {'dokon-mijoz': '222 Aksessuar', 'dokon-sotuvchi': '222 Aksessuar Sotuvchi', 'hamyon': 'Hamyon', 'shogird': 'Shogird', 'jarvis': 'Jarvis', 'aqlcha': 'Aqlcha'}
 ICON = {'dokon-mijoz': os.path.join(HERE, '..', 'dokon', 'mijoz', 'icon-512.png'),
         'dokon-sotuvchi': os.path.join(HERE, '..', 'dokon', 'sotuvchi', 'icon-512.png'),
         'hamyon': os.path.join(HERE, '..', 'hamyon', 'icon-512.png'),
         'shogird': os.path.join(HERE, '..', 'shogird', 'icon-512.png'),
-        'jarvis': os.path.join(HERE, '..', 'jarvis', 'icon-512.png')}
-APPID = {'hamyon': 'uz.hamyon.xarajat', 'shogird': 'uz.hisobkitob.shogird', 'jarvis': 'uz.muhtorxon.jarvis'}  # boshqa ilova Java kodidan foydalansa ham, alohida ilova bo'lib o'rnatilsin
+        'jarvis': os.path.join(HERE, '..', 'jarvis', 'icon-512.png'),
+        'aqlcha': os.path.join(HERE, '..', 'oyin', 'icon.png')}
+APPID = {'hamyon': 'uz.hamyon.xarajat', 'shogird': 'uz.hisobkitob.shogird', 'jarvis': 'uz.muhtorxon.jarvis', 'aqlcha': 'uz.muhtorxon.aqlcha'}  # boshqa ilova Java kodidan foydalansa ham, alohida ilova bo'lib o'rnatilsin
 
 
 def set_icon(gdir, png):
