@@ -89,6 +89,21 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 #toast.on{transform:translate(-50%,0)}
 #cf{position:fixed;inset:0;pointer-events:none;z-index:15}
 .name input{width:100%;font:inherit;font-size:20px;padding:14px;border-radius:14px;border:2px solid #d9ccff;margin:12px 0;text-align:center;-webkit-user-select:text;user-select:text}
+.sec{font-weight:900;font-size:18px;margin:16px 4px 10px}
+.card.wide{grid-column:1/-1;min-height:0;display:flex;align-items:center;gap:14px;padding:14px 16px}
+.card.wide .e{font-size:40px}.card.wide b{margin-top:0}
+.cat{display:inline-block;background:#f4efff;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:800;margin-bottom:8px}
+.qq{font-size:20px;font-weight:800;margin:8px 0 16px;line-height:1.35}
+.qq small{font-size:14px;color:#6b5a8a;font-weight:600}
+.sq2{font-size:30px;font-weight:900;margin-top:10px;letter-spacing:1px}
+.opts{display:grid;gap:10px}
+.ob{border:0;border-radius:16px;padding:14px 12px;font:inherit;font-size:17px;font-weight:700;background:#f4efff;color:#3b2a5a;cursor:pointer;box-shadow:0 3px 0 #d9ccff;text-align:center}
+.ob:disabled{cursor:default;color:#3b2a5a}
+.exp{margin-top:14px;border-radius:18px;padding:14px;text-align:left;font-size:16px;line-height:1.45;animation:pp .3s}
+.exp.eg{background:#e6fbe9}.exp.eb{background:#fff0f2}.exp .et{font-weight:900;font-size:18px;margin-bottom:6px}
+.spk{border:0;background:#fff;border-radius:10px;padding:4px 8px;font-size:18px;cursor:pointer;box-shadow:0 1px 4px #0002}
+.lgb{border:0;background:#f4efff;border-radius:10px;padding:4px 8px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;color:#3b2a5a}
+.new{margin-top:10px;font-size:13px;font-weight:800;color:#7a5cff}
 </style></head>
 <body><div id="app"></div><canvas id="cf"></canvas><div id="toast"></div>
 <script>
@@ -134,6 +149,9 @@ const TIPS=['🧠 Miya har kuni ozgina mashq qilsa, xotira kuchayadi — xuddi m
 
 /* ---------- o'yinlar ro'yxati ---------- */
 const G={
+ quiz:{e:'🌍',n:'Bilimdon',d:'Fan, tarix, sog‘liq — har javobga tushuntirish',c:'linear-gradient(135deg,#5ee7df,#3a8ef6)',f:quiz,u:'ball',ilm:1},
+ til:{e:'🗣️',n:'Til o‘rgan',d:'Ingliz va rus tili, talaffuzi bilan',c:'linear-gradient(135deg,#ff9a8b,#ff6a88)',f:til,u:'ball',ilm:1},
+ mant:{e:'🧩',n:'Mantiq',d:'Qatorlar va topishmoqlar',c:'linear-gradient(135deg,#a18cd1,#6a5cff)',f:mant,u:'ball',ilm:1},
  mem:{e:'🃏',n:'Juftini top',d:'Xotira',c:'linear-gradient(135deg,#ff9ebd,#ff5e8a)',f:mem,u:'daraja'},
  math:{e:'➕',n:'Tez hisob',d:'Hisob',c:'linear-gradient(135deg,#ffbf69,#ff7e5f)',f:math,u:'ball'},
  col:{e:'🎨',n:'Rang tuzog‘i',d:'Diqqat',c:'linear-gradient(135deg,#7ad7f0,#4a8cff)',f:col,u:'ball'},
@@ -148,14 +166,15 @@ function home(push){RUN++;stopT();if(!D.name)return askName();
  app.innerHTML=`<div class="top"><h1>🧠 Aqlcha</h1><span class="pill">⭐ ${D.st}</span></div>
  <div class="hello"><div class="h">Salom, ${esc(D.name)}! 🌸</div><div class="r">Darajangiz: <b>${r.n}</b>${r.nx?` · keyingisi ${r.nx[1]} (${r.nx[0]}⭐)`:''}</div><div class="bar"><i style="width:${r.p}%"></i></div>
  <div class="chips"><span class="chip">🎯 Bugun: ${Math.min(td,5)}/5 o‘yin${td>=5?' ✅':''}</span><span class="chip">🔥 ${s} kun ketma-ket</span></div></div>
- <div class="grid">${Object.keys(G).map(k=>{const g=G[k],b=D.best[k];return `<button class="card" style="background:${g.c}" onclick="play('${k}')">${b?`<span class="rec">🏆 ${b}</span>`:''}<span class="e">${g.e}</span><b>${g.n}</b><small>${g.d}</small></button>`}).join('')}</div>
+ <div class="sec">📚 Ilm o‘rgan</div><div class="grid">${Object.keys(G).filter(k=>G[k].ilm).map(k=>{const g=G[k],b=D.best[k];return `<button class="card wide" style="background:${g.c}" onclick="play('${k}')">${b?`<span class="rec">🏆 ${b}</span>`:''}<span class="e">${g.e}</span><span><b>${g.n}</b><small>${g.d}</small></span></button>`}).join('')}</div>
+ <div class="sec">🧠 Aqlni charxla</div><div class="grid">${Object.keys(G).filter(k=>!G[k].ilm).map(k=>{const g=G[k],b=D.best[k];return `<button class="card" style="background:${g.c}" onclick="play('${k}')">${b?`<span class="rec">🏆 ${b}</span>`:''}<span class="e">${g.e}</span><b>${g.n}</b><small>${g.d}</small></button>`}).join('')}</div>
  <div class="foot"><button onclick="D.mute=!D.mute;save();home()">${D.mute?'🔇 Ovoz o‘chiq':'🔊 Ovoz yoqiq'}</button><button onclick="D.name='';save();home()">✏️ Ism</button></div>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function askName(){app.innerHTML=`<div class="top"><h1>🧠 Aqlcha</h1></div><div class="stage name"><div style="font-size:64px">🌸</div><h2>Xush kelibsiz!</h2><p>Bu yerda 6 ta aql o‘yini bor. Har kuni o‘ynab, yulduz yig‘ing va darajangizni oshiring!</p><input id="nm" maxlength="20" placeholder="Ismingiz"><button class="btn" style="width:100%" onclick="const v=$('#nm').value.trim();if(v){D.name=v;save();home()}">Boshladik! 🚀</button></div>`;setTimeout(()=>$('#nm')&&$('#nm').focus(),100)}
+function askName(){app.innerHTML=`<div class="top"><h1>🧠 Aqlcha</h1></div><div class="stage name"><div style="font-size:64px">🌸</div><h2>Xush kelibsiz!</h2><p>Bu yerda ilm o‘rganasiz va aqlingizni charxlaysiz: fan, tarix, sog‘liq, ingliz va rus tili, mantiq, xotira. Har kuni o‘ynab, yulduz yig‘ing va darajangizni oshiring!</p><input id="nm" maxlength="20" placeholder="Ismingiz"><button class="btn" style="width:100%" onclick="const v=$('#nm').value.trim();if(v){D.name=v;save();home()}">Boshladik! 🚀</button></div>`;setTimeout(()=>$('#nm')&&$('#nm').focus(),100)}
 function play(k){RUN++;stopT();try{history.state&&history.state.g?history.replaceState({g:k},''):history.pushState({g:k},'')}catch(e){}G[k].f()}
 addEventListener('popstate',()=>home());
 function shell(k,hud){const g=G[k];app.innerHTML=`<div class="top"><button class="back" onclick="history.state&&history.state.g?history.back():home()">←</button><h1>${g.e} ${g.n}</h1><span class="pill">⭐ ${D.st}</span></div><div class="stage" id="st">${hud||''}</div>`;return $('#st')}
-function finish(k,score,stars,txt){stopT();RUN++;const g=G[k];D.st+=stars;const old=D.best[k]||0,rec=score>old&&score>0;if(rec)D.best[k]=score;
+function finish(k,score,stars,txt){stopT();RUN++;const g=G[k];D.st+=stars;const old=D.best[k]||0,rec=score>old&&stars>0;if(rec)D.best[k]=score;
  const d=dk();D.days[d]=(D.days[d]||0)+1;let bonus=D.days[d]===5;if(bonus)D.st+=5;save();
  if(stars>=2||rec){win();burst()}else if(stars===1)ok();
  $('#st').innerHTML=`<div class="end"><div class="big">${['😅','🙂','😊','🤩'][stars]}</div><h2>${rec?'Yangi rekord! 🏆':['Yana bir urinib ko‘ring!','Yaxshi!','Zo‘r!','Ajoyib!'][stars]}</h2><p>${txt}</p><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>🏆 Rekord: <b>${D.best[k]||0}</b> ${g.u}</p>
@@ -236,6 +255,243 @@ function odd(){const id=RUN;let sc=0;shell('odd',`<div class="hud"><span>✅ <b 
   const g=$('#og');g.style.gridTemplateColumns=`repeat(${n},1fr)`;g.innerHTML=Array.from({length:n*n},(_,i)=>`<button class="oc" data-o="${i===k?1:0}" style="font-size:${fs}px">${i===k?b:a}</button>`).join('');
   g.querySelectorAll('.oc').forEach(c=>c.onclick=()=>{if(c.dataset.o==='1'){sc++;$('#sc').textContent=sc;ok();tm.add(1000);c.classList.add('good','pop');setTimeout(nq,220)}else{bad();tm.add(-2000);c.classList.add('shake','badc')}})}
  nq()}
+
+/* ================= 📚 ILM O'RGAN ================= */
+function explain(good,html,next,last){const e=document.createElement('div');e.className='exp '+(good?'eg':'eb');
+ e.innerHTML=`<div class="et">${good?'✅ To‘g‘ri!':'❌ Noto‘g‘ri'}</div><div>${html}</div><button class="btn" style="width:100%;margin-top:12px">${last?'Natijani ko‘rish 🏁':'Keyingi ➡️'}</button>`;
+ $('#st').appendChild(e);e.scrollIntoView({behavior:'smooth',block:'nearest'});e.querySelector('.btn').onclick=next}
+function lockAns(sel,right,picked){document.querySelectorAll(sel).forEach((b,i)=>{b.disabled=true;if(i===right)b.classList.add('good');else if(i===picked)b.classList.add('badc')})}
+
+/* ---------- 7. Bilimdon (savol + tushuntirish) ---------- */
+const QZ=[
+['🌌 Fan','Quyosh sistemasidagi eng katta sayyora qaysi?',['Yer','Yupiter','Saturn','Mars'],1,'Yupiter shunchalik kattaki, uning ichiga 1300 dan ortiq Yer sig‘ib ketadi.'],
+['🌌 Fan','Yerga eng yaqin yulduz qaysi?',['Qutb yulduzi','Sirius','Quyosh','Oy'],2,'Quyosh ham yulduz! Uning nuri Yerga taxminan 8 daqiqada yetib keladi. Oy esa yulduz emas, Yerning yo‘ldoshi.'],
+['🌌 Fan','Suv (dengiz sathida) necha darajada qaynaydi?',['80 °C','90 °C','100 °C','120 °C'],2,'Baland tog‘da havo bosimi past bo‘lgani uchun suv 100 °C dan pastroqda qaynaydi — shu sabab tog‘da go‘sht sekin pishadi.'],
+['🌌 Fan','O‘simliklar havodan qaysi gazni yutadi?',['Kislorod','Karbonat angidrid (CO₂)','Azot','Vodorod'],1,'Bu jarayon fotosintez deyiladi: o‘simlik CO₂, suv va quyosh nuridan shakar yasaydi va bizga kislorod chiqarib beradi.'],
+['🌌 Fan','Havoning eng katta qismini qaysi gaz tashkil qiladi?',['Kislorod','Azot','CO₂','Vodorod'],1,'Havoning ~78% i azot, ~21% i kislorod. Qolgani boshqa gazlar.'],
+['🌌 Fan','Qaysi biri tezroq: tovush yoki yorug‘lik?',['Tovush','Yorug‘lik','Ikkalasi teng','Bilib bo‘lmaydi'],1,'Yorug‘lik tovushdan qariyb 1 million marta tez. Shuning uchun chaqmoq avval ko‘rinadi, momaqaldiroq keyin eshitiladi.'],
+['🌌 Fan','Kamalakda nechta rang bor?',['5','6','7','8'],2,'Qizil, to‘q sariq, sariq, yashil, havorang, ko‘k, binafsha — 7 ta. Kamalak quyosh nuri yomg‘ir tomchilarida sinishidan hosil bo‘ladi.'],
+['🌌 Fan','Yer Quyosh atrofini qancha vaqtda bir marta aylanib chiqadi?',['1 kun','1 oy','1 yil','10 yil'],2,'Taxminan 365 kun 6 soatda. Ortib qolgan 6 soatlar yig‘ilib, har 4 yilda 366 kunlik kabisa yili bo‘ladi.'],
+['🌌 Fan','Olmos qaysi moddadan tashkil topgan?',['Uglerod','Temir','Oltin','Shisha'],0,'Olmos ham, ko‘mir ham, qalam grafiti ham — uglerod! Faqat atomlari boshqacha joylashgan.'],
+['🌌 Fan','Oy Yer atrofini taxminan necha kunda aylanadi?',['7 kun','27 kun','100 kun','365 kun'],1,'Taxminan 27 kunda. Oy o‘z nurini chiqarmaydi — Quyosh nurini qaytaradi.'],
+['🐾 Tabiat','Quruqlikdagi eng tez yuguradigan hayvon qaysi?',['Sher','Ot','Gepard','Bo‘ri'],2,'Gepard qisqa masofada soatiga 100 km dan ham tez yuguradi — mashinadek!'],
+['🐾 Tabiat','Yer yuzidagi eng katta hayvon qaysi?',['Fil','Ko‘k kit','Akula','Jirafa'],1,'Ko‘k kit 30 metrgacha bo‘ladi, yuragi kichik mashinadek keladi.'],
+['🐾 Tabiat','Sakkizoyoqning nechta yuragi bor?',['1','2','3','8'],2,'Sakkizoyoqning 3 ta yuragi bor, qoni esa ko‘kish rangda!'],
+['🐾 Tabiat','Ko‘rshapalak qorong‘ida qanday yo‘l topadi?',['Ko‘zi bilan','Tovush aks-sadosi bilan','Hidlab','Tasodifan'],1,'U tovush chiqaradi va qaytgan aks-sadoni eshitib, oldidagi narsani «ko‘radi». Buni exolokatsiya deyishadi.'],
+['🐾 Tabiat','Tuyaning o‘rkachida nima saqlanadi?',['Suv','Yog‘','Havo','Qum'],1,'Ko‘pchilik suv deb o‘ylaydi, lekin u yerda yog‘ — energiya zaxirasi saqlanadi.'],
+['🐾 Tabiat','O‘rgimchakning nechta oyog‘i bor?',['6','8','10','4'],1,'8 ta. Hasharotlarning esa 6 ta oyog‘i bor — shuning uchun o‘rgimchak hasharot emas.'],
+['🐾 Tabiat','Qaysi qush ucha olmaydi?',['Burgut','Tuyaqush','Chumchuq','Laylak'],1,'Tuyaqush ucha olmaydi, lekin juda tez yuguradi — soatiga 70 km gacha.'],
+['🐾 Tabiat','Asalarilar asalni nimadan tayyorlaydi?',['Gul nektaridan','Bargdan','Suvdan','Shakardan'],0,'1 qoshiq asal uchun asalarilar minglab gulga qo‘nib chiqadi.'],
+['🐾 Tabiat','Tovuq tuxumidan jo‘ja taxminan necha kunda chiqadi?',['7','21','40','60'],1,'Taxminan 21 kunda.'],
+['🫀 Inson tanasi','Katta odam tanasida nechta suyak bor?',['106','206','306','500'],1,'206 ta. Chaqaloqda esa 300 ga yaqin — o‘sgan sari ba’zilari birlashib ketadi.'],
+['🫀 Inson tanasi','Inson tanasidagi eng katta a’zo qaysi?',['Jigar','Teri','Yurak','O‘pka'],1,'Teri — eng katta a’zo. U tanani himoya qiladi va issiqlikni boshqaradi.'],
+['🫀 Inson tanasi','Tanadagi eng kichik suyak qayerda?',['Barmoqda','Quloqda','Burunda','Oyoqda'],1,'O‘rta quloqdagi «uzangi» suyagi — atigi 3 mm atrofida.'],
+['🫀 Inson tanasi','Tinch holatda yurak bir daqiqada taxminan necha marta uradi?',['20–30','60–100','150–200','300'],1,'Kattalarda odatda 60–100 marta. Sport bilan shug‘ullanadiganlarda kamroq bo‘lishi mumkin.'],
+['🫀 Inson tanasi','Miya tana vaznining taxminan qancha qismini tashkil qiladi?',['2%','20%','50%','10%'],0,'Atigi ~2%, lekin tanadagi energiyaning ~20% ini miya sarflaydi!'],
+['🫀 Inson tanasi','Qaysi vitamin quyosh nuri ta’sirida terida hosil bo‘ladi?',['A','C','D','B12'],2,'D vitamini suyaklar uchun juda muhim. Kunduzi ozgina quyoshda yurish foydali.'],
+['🍎 Sog‘liq','Sabzi qaysi vitaminga boy?',['A','D','K','B1'],0,'Sabzidagi beta-karotin tanada A vitaminiga aylanadi — u ko‘z uchun foydali.'],
+['🍎 Sog‘liq','Limonda qaysi vitamin ko‘p?',['C','D','B12','K'],0,'C vitamini immunitetni qo‘llab-quvvatlaydi. Qalampir va kivi tarkibida ham ko‘p.'],
+['🍎 Sog‘liq','Kattalar uchun kuniga necha soat uyqu tavsiya etiladi?',['4–5','7–9','11–12','3'],1,'7–9 soat. Uyqu paytida miya kun davomida o‘rganganlarni «saqlaydi».'],
+['🍎 Sog‘liq','Qo‘lni kamida necha soniya sovunlab yuvish tavsiya etiladi?',['3','20','60','120'],1,'Kamida 20 soniya — taxminan «Tug‘ilgan kuning bilan» qo‘shig‘ini 2 marta aytguncha.'],
+['🍎 Sog‘liq','Kuyganda birinchi nima qilish kerak?',['Yog‘ surtish','Sovuq oqar suvda 10–20 daqiqa tutish','Muz qo‘yish','Tuz sepish'],1,'Salqin oqar suv eng to‘g‘ri yordam. Yog‘ va muz terini yana ko‘proq shikastlaydi.'],
+['🌍 Geografiya','Dunyodagi eng baland tog‘ cho‘qqisi qaysi?',['Everest','Elbrus','Kilimanjaro','Mont Blan'],0,'Everest — 8849 metr. U Nepal va Xitoy chegarasida joylashgan.'],
+['🌍 Geografiya','Eng katta okean qaysi?',['Atlantika','Hind','Tinch','Shimoliy Muz'],2,'Tinch okeani shunchalik kattaki, barcha qit’alar uning ichiga sig‘ib ketadi.'],
+['🌍 Geografiya','Maydoni bo‘yicha eng katta mamlakat qaysi?',['Xitoy','AQSh','Rossiya','Kanada'],2,'Rossiya — 17 million km² dan ortiq. Unda 11 ta vaqt mintaqasi bor.'],
+['🌍 Geografiya','Yer yuzida nechta qit’a bor?',['5','6','7','8'],2,'Yevropa, Osiyo, Afrika, Shimoliy Amerika, Janubiy Amerika, Avstraliya va Antarktida.'],
+['🌍 Geografiya','Turkiyaning poytaxti qaysi shahar?',['Istanbul','Anqara','Izmir','Antaliya'],1,'Istanbul eng katta shahar, lekin poytaxt — Anqara.'],
+['🌍 Geografiya','Yaponiyaning poytaxti qaysi?',['Pekin','Seul','Tokio','Bangkok'],2,'Tokio — dunyodagi eng katta shaharlardan biri.'],
+['🌍 Geografiya','Eng katta issiq cho‘l qaysi?',['Sahroi Kabir','Qizilqum','Gobi','Qoraqum'],0,'Sahroi Kabir (Sahara) Afrikada joylashgan, maydoni deyarli AQShnikidek.'],
+['🌍 Geografiya','Dunyodagi eng uzun daryolardan biri — Afrikadagi qaysi daryo?',['Nil','Volga','Amudaryo','Dunay'],0,'Nil — 6600 km dan ortiq. Uning Amazonka bilan qaysi biri uzunroq ekani haqida olimlar hali ham bahslashadi.'],
+['🇺🇿 O‘zbekiston','O‘zbekistonda nechta viloyat bor?',['10','12','14','7'],1,'12 ta viloyat, Qoraqalpog‘iston Respublikasi va Toshkent shahri.'],
+['🇺🇿 O‘zbekiston','O‘zbekiston Mustaqillik kuni qachon nishonlanadi?',['1-sentabr','9-may','8-dekabr','21-mart'],0,'1991-yil 1-sentabrda O‘zbekiston mustaqil deb e’lon qilingan.'],
+['🇺🇿 O‘zbekiston','O‘zbek tili bayrami (Ona tili kuni) qachon?',['21-oktabr','1-iyun','8-mart','9-may'],0,'1989-yil 21-oktabrda o‘zbek tiliga davlat tili maqomi berilgan.'],
+['🇺🇿 O‘zbekiston','Al-Xorazmiy qaysi fanning asoschilaridan biri?',['Algebra','Kimyo','Biologiya','Musiqa'],0,'«Algebra» so‘zi uning kitobi nomidan, «algoritm» so‘zi esa uning ismidan kelib chiqqan!'],
+['🇺🇿 O‘zbekiston','Ibn Sino qaysi asari bilan dunyoga mashhur?',['«Tib qonunlari»','«Boburnoma»','«Xamsa»','«Devonu lug‘otit turk»'],0,'«Tib qonunlari» Yevropada 500 yildan ortiq tibbiyot darsligi bo‘lib kelgan.'],
+['🇺🇿 O‘zbekiston','«Boburnoma»ni kim yozgan?',['Alisher Navoiy','Zahiriddin Muhammad Bobur','Mirzo Ulug‘bek','Abu Rayhon Beruniy'],1,'Bobur Hindistonda Boburiylar saltanatiga asos solgan va hayotini shu kitobda yozib qoldirgan.'],
+['🇺🇿 O‘zbekiston','Mirzo Ulug‘bek nima bilan mashhur?',['Astronomiya — rasadxona','She’riyat','Savdo','Harbiy yurishlar'],0,'U Samarqandda rasadxona qurdirib, 1000 dan ortiq yulduzning jadvalini tuzgan.'],
+['🇺🇿 O‘zbekiston','Alisher Navoiyning «Xamsa»si nechta dostondan iborat?',['3','5','7','10'],1,'«Xamsa» — «beshlik» degani. 5 ta doston, ular orasida «Farhod va Shirin», «Layli va Majnun».'],
+['🇺🇿 O‘zbekiston','«Alpomish» nima?',['Xalq dostoni','Tog‘','Shahar','Taom'],0,'O‘zbek xalqining qahramonlik dostoni — vatan va sadoqat haqida.'],
+['🇺🇿 O‘zbekiston','Orol dengiziga qaysi daryolar quyilgan?',['Amudaryo va Sirdaryo','Volga va Ural','Nil','Zarafshon va Chirchiq'],0,'Bu daryolar suvi ekinlarga ko‘p olingani sababli Orol dengizi qurib qoldi.'],
+['🔢 Matematika','Uchburchak burchaklarining yig‘indisi necha daraja?',['90','180','270','360'],1,'Har qanday uchburchakda 180°. To‘rtburchakda esa 360°.'],
+['🔢 Matematika','1 soatda necha soniya bor?',['60','360','3600','600'],2,'60 daqiqa × 60 soniya = 3600 soniya.'],
+['🔢 Matematika','Rim raqamida X nechani bildiradi?',['5','10','50','100'],1,'I=1, V=5, X=10, L=50, C=100, D=500, M=1000.'],
+['🔢 Matematika','Qaysi biri tub son?',['9','15','17','21'],2,'Tub son faqat 1 ga va o‘ziga bo‘linadi. 17 — tub son.'],
+['🔢 Matematika','25% — bu qancha qism?',['Yarmi','Choragi','Uchdan biri','Beshdan biri'],1,'25% = 1/4, ya’ni choragi. 50% = yarmi.'],
+['🔢 Matematika','Kvadratning nechta simmetriya o‘qi bor?',['1','2','4','8'],2,'4 ta: 2 tasi tomonlar o‘rtasidan, 2 tasi diagonal bo‘yicha.'],
+['🛡 Foydali','O‘zbekistonda tez yordam raqami qaysi?',['101','102','103','104'],2,'101 — yong‘in xizmati, 102 — militsiya, 103 — tez yordam, 104 — gaz xizmati.'],
+['🛡 Foydali','Uyda gaz hidi kelsa, birinchi nima qilish kerak?',['Chiroqni yoqish','Derazani ochib, gazni berkitish','Gugurt yoqib tekshirish','E’tibor bermaslik'],1,'Chiroq tugmasi ham uchqun chiqarishi mumkin! Avval derazani ochib, gazni berkiting va 104 ga qo‘ng‘iroq qiling.'],
+['🛡 Foydali','Kimdir telefoningizga kelgan SMS kodni so‘rasa, nima qilasiz?',['Aytaman','Hech kimga aytmayman','Ijtimoiy tarmoqqa yozaman','Do‘stimga yuboraman'],1,'Bank yoki «operator» xodimi hech qachon SMS kodni so‘ramaydi. Firibgarlar shu yo‘l bilan kartadagi pulni o‘g‘irlaydi.'],
+['🛡 Foydali','Qaysi parol eng xavfsiz?',['12345678','Tug‘ilgan sana','Harf, raqam va belgilardan iborat uzun parol','Ismingiz'],2,'Masalan: «Gul#Bahor2024!» — uzun va aralash parolni topish juda qiyin.'],
+['🛡 Foydali','Kompyuterning «miyasi» qaysi qism?',['Monitor','Protsessor','Sichqoncha','Karnay'],1,'Protsessor barcha hisob-kitoblarni bajaradi — sekundiga milliardlab amal!'],
+['📖 Til','Ona tili sifatida eng ko‘p odam gapiradigan til qaysi?',['Ingliz','Xitoy (mandarin)','Ispan','Arab'],1,'Xitoy tilida 900 milliondan ortiq odam ona tili sifatida gapiradi. Lekin umumiy hisobda ingliz tili eng keng tarqalgan.'],
+];
+
+function quiz(){const id=RUN,Q=D.qz=D.qz||{s:{},k:{}},N=10;
+ const ix=QZ.map((_,i)=>i),un=mix(ix.filter(i=>!Q.s[i])),wr=mix(ix.filter(i=>Q.s[i]&&!Q.k[i])),rest=mix(ix.filter(i=>Q.k[i]));
+ const L=un.concat(wr,rest).slice(0,N);let n=0,sc=0;
+ shell('quiz','');
+ function show(){const q=QZ[L[n]];$('#st').innerHTML=`<div class="hud"><span>Savol ${n+1}/${N}</span><span>✅ <b>${sc}</b></span></div><div class="cat">${q[0]}</div><div class="qq">${q[1]}</div><div class="opts">${q[2].map((o,i)=>`<button class="ob" data-i="${i}">${o}</button>`).join('')}</div>`;
+  document.querySelectorAll('.ob').forEach(b=>b.onclick=()=>{const p=+b.dataset.i,g=p===q[3];Q.s[L[n]]=1;if(g){Q.k[L[n]]=1;sc++;ok()}else bad();save();lockAns('.ob',q[3],p);
+   explain(g,(g?'':`To‘g‘ri javob: <b>${q[2][q[3]]}</b><br>`)+'📚 '+q[4],()=>{if(id!==RUN)return;n++;if(n<N)show();else{const kn=Object.keys(Q.k).length;finish('quiz',sc,sc>=9?3:sc>=7?2:sc>=4?1:0,`To‘g‘ri: <b>${sc}/${N}</b><br>📚 O‘rganilgan bilimlar: <b>${kn}/${QZ.length}</b>`)}},n===N-1)})}
+ show()}
+
+/* ---------- 8. Til o'rgan (ingliz / rus) ---------- */
+const VOC=`🍎|olma|apple|яблоко
+🍞|non|bread|хлеб
+💧|suv|water|вода
+🥛|sut|milk|молоко
+🍵|choy|tea|чай
+🥚|tuxum|egg|яйцо
+🍯|asal|honey|мёд
+🧀|pishloq|cheese|сыр
+🍇|uzum|grapes|виноград
+🍉|tarvuz|watermelon|арбуз
+🍋|limon|lemon|лимон
+🥕|sabzi|carrot|морковь
+🧅|piyoz|onion|лук
+🥔|kartoshka|potato|картошка
+🍅|pomidor|tomato|помидор
+🥒|bodring|cucumber|огурец
+🍚|guruch|rice|рис
+🍖|go‘sht|meat|мясо
+🐟|baliq|fish|рыба
+🍬|konfet|candy|конфета
+🐱|mushuk|cat|кошка
+🐶|it|dog|собака
+🐴|ot|horse|лошадь
+🐄|sigir|cow|корова
+🐔|tovuq|chicken|курица
+🐑|qo‘y|sheep|овца
+🐰|quyon|rabbit|кролик
+🐦|qush|bird|птица
+🦋|kapalak|butterfly|бабочка
+🐝|ari|bee|пчела
+🦁|sher|lion|лев
+🐘|fil|elephant|слон
+🐻|ayiq|bear|медведь
+🦊|tulki|fox|лиса
+🐺|bo‘ri|wolf|волк
+🐢|toshbaqa|turtle|черепаха
+🏠|uy|house|дом
+🚪|eshik|door|дверь
+🛏️|karavot|bed|кровать
+🪑|stul|chair|стул
+📖|kitob|book|книга
+✏️|qalam|pencil|карандаш
+⏰|soat|clock|часы
+📱|telefon|phone|телефон
+🔑|kalit|key|ключ
+👜|sumka|bag|сумка
+👗|ko‘ylak|dress|платье
+👟|poyabzal|shoes|обувь
+🎁|sovg‘a|gift|подарок
+🚗|mashina|car|машина
+✈️|samolyot|plane|самолёт
+🚆|poyezd|train|поезд
+🚲|velosiped|bicycle|велосипед
+🚢|kema|ship|корабль
+☀️|quyosh|sun|солнце
+🌙|oy|moon|луна
+⭐|yulduz|star|звезда
+☁️|bulut|cloud|облако
+🌧️|yomg‘ir|rain|дождь
+❄️|qor|snow|снег
+🌸|gul|flower|цветок
+🌳|daraxt|tree|дерево
+🌊|dengiz|sea|море
+⛰️|tog‘|mountain|гора
+🔥|olov|fire|огонь
+❤️|yurak|heart|сердце
+👁️|ko‘z|eye|глаз
+👂|quloq|ear|ухо
+👃|burun|nose|нос
+👄|og‘iz|mouth|рот
+✋|qo‘l|hand|рука
+🦶|oyoq|foot|нога
+👩|ayol|woman|женщина
+👨|erkak|man|мужчина
+👶|chaqaloq|baby|малыш
+👪|oila|family|семья
+🧑‍🏫|o‘qituvchi|teacher|учитель
+🧑‍⚕️|shifokor|doctor|врач
+🏫|maktab|school|школа
+🏥|kasalxona|hospital|больница
+🏪|do‘kon|shop|магазин
+💰|pul|money|деньги
+🕐|vaqt|time|время
+🌅|ertalab|morning|утро
+🌃|tun|night|ночь
+😊|xursand|happy|весёлый
+😢|xafa|sad|грустный
+🔴|qizil|red|красный
+🟢|yashil|green|зелёный
+🔵|ko‘k|blue|синий
+🟡|sariq|yellow|жёлтый
+⚫|qora|black|чёрный
+⚪|oq|white|белый
+1️⃣|bir|one|один
+2️⃣|ikki|two|два
+3️⃣|uch|three|три
+5️⃣|besh|five|пять
+🔟|o‘n|ten|десять
+🍽️|ovqat|food|еда
+🧼|sovun|soap|мыло
+🪞|oyna|mirror|зеркало
+🎂|tort|cake|торт
+⚽|to‘p|ball|мяч
+🎵|musiqa|music|музыка
+👋|salom|hello|привет
+🙏|rahmat|thank you|спасибо`.split('\n').map(s=>s.split('|'));
+function say(t,lang){try{const u=new SpeechSynthesisUtterance(t);u.lang=lang==='ru'?'ru-RU':'en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function til(){const V=D.voc=D.voc||{lang:'en',b:{}},lg=V.lang,B=V.b[lg]=V.b[lg]||{},LI=lg==='en'?2:3,N=10,id=RUN;
+ const lvl=w=>B[w[1]]||0,learning=mix(VOC.filter(w=>lvl(w)>0&&lvl(w)<3)),fresh=VOC.filter(w=>!lvl(w)),known=mix(VOC.filter(w=>lvl(w)>=3));
+ const L=mix(learning.slice(0,6).concat(fresh,known).slice(0,N));let n=0,sc=0;
+ shell('til','');
+ function show(){const w=L[n],rev=lvl(w)>=1&&Math.random()<.5,ask=rev?w[LI]:w[1],ai=rev?1:LI;
+  const opts=mix([w].concat(mix(VOC.filter(x=>x!==w)).slice(0,3))),right=opts.indexOf(w);
+  $('#st').innerHTML=`<div class="hud"><span>${n+1}/${N}</span><span><button class="lgb" onclick="D.voc.lang='${lg==='en'?'ru':'en'}';save();play('til')">${lg==='en'?'🇬🇧 Ingliz':'🇷🇺 Rus'} ⇄</button></span><span>✅ <b>${sc}</b></span></div>
+  <div class="emo">${w[0]}</div><div class="qq">${rev?`<b>${ask}</b> <button class="spk" id="sp">🔊</button><br><small>o‘zbekchasi qaysi?</small>`:`<b>${ask}</b><br><small>${lg==='en'?'inglizchasi':'ruschasi'} qaysi?</small>`}</div>
+  <div class="opts">${opts.map((o,i)=>`<button class="ob" data-i="${i}">${o[ai]}</button>`).join('')}</div>${lvl(w)===0?'<div class="new">✨ Yangi so‘z</div>':''}`;
+  if(rev){say(w[LI],lg);$('#sp').onclick=()=>say(w[LI],lg)}
+  document.querySelectorAll('.ob').forEach(b=>b.onclick=()=>{const p=+b.dataset.i,g=p===right;if(g){sc++;B[w[1]]=Math.min(3,lvl(w)+1);ok()}else{B[w[1]]=Math.max(0,lvl(w)-1);bad()}save();lockAns('.ob',right,p);say(w[LI],lg);
+   explain(g,`${w[0]} <b>${w[1]}</b> = <b>${w[LI]}</b> <button class="spk" data-w="${w[LI]}">🔊</button><br><small>${'🟩'.repeat(lvl(w))}${'⬜'.repeat(3-lvl(w))} — 3 marta to‘g‘ri topsangiz, so‘z «o‘rganildi»</small>`,
+   ()=>{if(id!==RUN)return;n++;if(n<N)show();else{const kn=VOC.filter(x=>(B[x[1]]||0)>=3).length;finish('til',sc,sc>=9?3:sc>=7?2:sc>=4?1:0,`To‘g‘ri: <b>${sc}/${N}</b><br>📗 O‘rganilgan so‘zlar (${lg==='en'?'ingliz':'rus'}): <b>${kn}/${VOC.length}</b>`)}},n===N-1);
+   const sb=document.querySelector('.exp .spk');if(sb)sb.onclick=()=>say(sb.dataset.w,lg)})}
+ show()}
+
+/* ---------- 9. Mantiq ---------- */
+const RID=[
+['Sizda 3 ta olma bor edi. 2 tasini oldingiz. Sizda nechta olma bor?',['1','2','3','5'],1,'Siz olgan 2 ta olma — sizda! Savolni diqqat bilan o‘qish muhim.'],
+['Xonaning 4 burchagida bittadan mushuk o‘tiribdi. Har mushuk qarshisida 3 ta mushukni ko‘radi. Xonada jami nechta mushuk bor?',['4','12','16','8'],0,'Har bir mushuk qolgan 3 tasini ko‘radi — jami 4 ta.'],
+['5 ta mashina 5 daqiqada 5 ta detal yasaydi. 100 ta mashina 100 ta detalni necha daqiqada yasaydi?',['100','5','20','1'],1,'Har bir mashina 5 daqiqada 1 ta detal yasaydi. 100 ta mashina birga ishlasa ham 5 daqiqa.'],
+['Qaysi biri og‘irroq: 1 kg paxtami yoki 1 kg temirmi?',['Paxta','Temir','Ikkalasi teng'],2,'Ikkalasi ham 1 kg! Temir faqat kichikroq joy egallaydi.'],
+['Ko‘ldagi nilufar har kuni 2 baravar kattalashadi va 30 kunda butun ko‘lni qoplaydi. Ko‘lning yarmini necha kunda qoplagan?',['15','29','20','10'],1,'29-kuni yarmi bo‘ladi, ertasiga 2 baravar oshib, 30-kuni to‘ladi.'],
+['Yugurishda 2-o‘rindagi odamni quvib o‘tdingiz. Endi nechanchi o‘rindasiz?',['1','2','3'],1,'Siz 2-o‘rindagining o‘rnini oldingiz — endi siz 2-o‘rindasiz.'],
+['Yilning nechta oyida 28 kun bor?',['1','2','6','12'],3,'Hamma 12 oyda 28 kun bor! Ko‘pchilik faqat fevralni o‘ylaydi.'],
+['Bitta tuxum 4 daqiqada pishadi. 3 ta tuxumni bitta qozonda birga solsangiz, necha daqiqada pishadi?',['12','4','8','3'],1,'Birga qaynaydi — baribir 4 daqiqa.'],
+['1 dan 100 gacha sonlarni yozganda «9» raqami necha marta yoziladi?',['10','11','19','20'],3,'Birliklarda: 9, 19, …, 99 — 10 marta. O‘nliklarda: 90…99 — yana 10 marta. Jami 20.'],
+['Otaning 5 qizi bor, har qizining bittadan akasi bor. Oilada jami nechta farzand?',['10','6','5','11'],1,'Akasi hammasiga bitta — 5 qiz + 1 o‘g‘il = 6 farzand.'],
+['Doktor 3 ta tabletka berib, har yarim soatda bittadan iching dedi. Hammasi necha daqiqada tugaydi?',['90','60','30','120'],1,'1-sini darhol, 2-sini 30 daqiqada, 3-sini 60 daqiqada ichasiz.'],
+['Bir qavatli uyning hammasi pushti: devor, eshik, stol. Zinasi qanday rangda?',['Pushti','Oq','Zinasi yo‘q'],2,'Uy bir qavatli — zina yo‘q! Savolning hammasini o‘qish kerak.'],
+];
+function seqGen(lv){const t=R(Math.min(7,3+lv)),a=1+R(9);let s=[],ex;
+ if(t===0){const d=2+R(4+lv);for(let i=0;i<6;i++)s.push(a+d*i);ex=`Har safar <b>+${d}</b> qo‘shiladi.`}
+ else if(t===1){const d=2+R(3+lv),st=a+d*7;for(let i=0;i<6;i++)s.push(st-d*i);ex=`Har safar <b>−${d}</b> ayriladi.`}
+ else if(t===2){const k=2+R(2),b=1+R(3);for(let i=0;i<6;i++)s.push(b*Math.pow(k,i));ex=`Har safar <b>×${k}</b> ko‘paytiriladi.`}
+ else if(t===3){let v=a;for(let i=0;i<6;i++){s.push(v);v+=i+1}ex='Qo‘shiladigan son har safar 1 taga oshadi: +1, +2, +3, +4, +5.'}
+ else if(t===4){const b=1+R(3);for(let i=0;i<6;i++)s.push((b+i)*(b+i));ex=`Bular kvadratlar: ${b}×${b}, ${b+1}×${b+1}, ${b+2}×${b+2}…`}
+ else if(t===5){const x=1+R(3),y=x+R(3);s=[x,y];while(s.length<6)s.push(s[s.length-1]+s[s.length-2]);ex='Har son oldingi <b>ikkitasining yig‘indisi</b> (Fibonachchi qatori).'}
+ else{const p=3+R(5),m=1+R(p-1);let v=a+5;for(let i=0;i<6;i++){s.push(v);v+=i%2?-m:p}ex=`Navbatma-navbat <b>+${p}</b> va <b>−${m}</b>.`}
+ const ans=s.pop(),o=new Set([ans]);while(o.size<4){const d=ans+(R(2)?1:-1)*(1+R(Math.max(3,Math.round(ans*.2))));if(d>=0)o.add(d)}
+ const opts=mix([...o]);return{q:`Qatorni davom ettiring:<div class="sq2">${s.join(', ')}, <b>?</b></div>`,opts,r:opts.indexOf(ans),ex:ex+` Javob: <b>${ans}</b>`}}
+function mant(){const id=RUN,M=D.mt=D.mt||{},N=10;let n=0,sc=0,ri=0;
+ const rid=mix(RID.map((_,i)=>i)).sort((a,b)=>(M[a]||0)-(M[b]||0)).slice(0,3),pos=mix([1,2,3,4,5,6,7,8,9]).slice(0,3);
+ shell('mant','');
+ function show(){let q;if(pos.includes(n)&&ri<rid.length){const k=rid[ri++],r=RID[k];M[k]=(M[k]||0)+1;q={q:'🤔 '+r[0],opts:r[1],r:r[2],ex:r[3]}}else q=seqGen(Math.floor(n/3));
+  $('#st').innerHTML=`<div class="hud"><span>${n+1}/${N}</span><span>✅ <b>${sc}</b></span></div><div class="qq">${q.q}</div><div class="opts">${q.opts.map((o,i)=>`<button class="ob" data-i="${i}">${o}</button>`).join('')}</div>`;
+  document.querySelectorAll('.ob').forEach(b=>b.onclick=()=>{const p=+b.dataset.i,g=p===q.r;if(g){sc++;ok()}else bad();save();lockAns('.ob',q.r,p);
+   explain(g,'💡 '+q.ex,()=>{if(id!==RUN)return;n++;if(n<N)show();else finish('mant',sc,sc>=9?3:sc>=7?2:sc>=4?1:0,`To‘g‘ri: <b>${sc}/${N}</b>`)},n===N-1)})}
+ show()}
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 home();
