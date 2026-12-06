@@ -532,6 +532,7 @@ function workView(){
   if(!S.workers.length)return h+'<div class="empty">Hali shogird yo\'q.<br>Pastdagi tugma bilan qo\'shing.</div>';
   return h+S.workers.map(w=>{const s=ws(w);
     return'<div class="card"><h3>'+esc(w.name)+'</h3>'+(w.phone?row('Telefon',esc(w.phone)):'')+row('Kunlik haqi',w.rate?f(w.rate):'Sozlamadan belgilang')+(w.sid?row('Ilova','<span class="ok">вњ… ulangan</span>'):'')+row('Ishlagan kunlar',s.days)+row('Hisoblangan',f(s.earned))+row('To\'langan',f(s.paid),'ok')+'<div class="row"><b>Qarz</b><b class="'+(s.debt>0?'bad':'ok')+'">'+f(s.debt)+'</b></div>'+
+    ((w.req||[]).length?'<div class="card" style="border:2px solid #f59e0b;margin:8px 0"><b>💸 '+esc(w.name)+' «pul oldim» deb yozdi. Tasdiqlaysizmi?</b>'+w.req.map(q=>'<div class="row"><span>'+esc(q.date)+' · <b>'+f(q.a)+'</b></span><span><button class="b p" data-rq="'+w.id+'" data-q="'+q.id+'">✅ Ha</button> <button class="b d" data-rqx="'+w.id+'" data-q="'+q.id+'">❌ Yo\'q</button></span></div>').join('')+'</div>':'')+
     '<div class="acts"><button class="b p" data-day="'+w.id+'">+ Ish kuni</button><button class="b" data-pay="'+w.id+'">+ To\'lov berdim</button><button class="b d" data-delw="'+w.id+'">O\'chirish</button></div>'+(w.phone&&!w.sid?'<div class="acts"><button class="b p" data-cinv="'+w.id+'" style="flex:1">рџ“¤ Ilovaga taklif yuborish</button></div>':'')+
     ((w.entries||[]).length?'<details><summary>Ishlagan kunlar</summary>'+w.entries.slice().sort(byDate).map(e=>tx(esc(e.date)+' · '+esc(e.place)+' · '+e.days+' kun',f((+e.days||0)*(e.r!=null?+e.r:(+w.rate||0))),xb('data-de="'+w.id+'" data-e="'+e.id+'"',e.date))).join('')+'</details>':'')+
     ((w.pays||[]).length?'<details><summary>Berilgan pullar</summary>'+w.pays.slice().sort(byDate).map(p=>tx(esc(p.date),f(p.a),xb('data-dp="'+w.id+'" data-p="'+p.id+'"',p.date))).join('')+'</details>':'')+'</div>'}).join('');
@@ -618,7 +619,7 @@ $('addBtn').onclick=()=>tab==5?rmAdd():tab==2?
   ask('Yangi shogird',[{k:'n',l:'Shogird ismi',req:1},{k:'p',l:'Telefon raqami (ilovaga taklif yuboriladi)',t:'tel',v:'+998'},{k:'k',l:'Kunlik haqi (so\'m)',t:'number'},{k:'r',l:'Lavozimi (Shogird, Usta, Yordamchi...)',v:'Shogird'}],v=>{const w={id:uid(),name:v.n,role:v.r||'Shogird',phone:v.p.length>5?v.p:'',rate:+v.k||0,entries:[],pays:[]};S.workers.push(w);if(w.phone)setTimeout(()=>crewInvite(w),300)}):
   ask('Yangi obyekt',[{k:'n',l:'Obyekt nomi',req:1},{k:'c',l:'Mijoz ismi (ixtiyoriy)'},{k:'p',l:'Mijoz telefon raqami (hisobni yuborish uchun)',t:'tel',v:'+998'}],v=>{const o={id:uid(),name:v.n,client:v.c,phone:v.p.length>5?v.p:'',items:[],recv:[]};S.objects.push(o);NAVSTACK.push(getState());cur=o.id;cl=false});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-a],[data-open],[data-rep],[data-ri],[data-rr],[data-day],[data-pay],[data-delw],[data-de],[data-dp],[data-rate],[data-phone],[data-role],[data-invite],[data-sec],[data-cinv],[data-eo],[data-ecat],[data-ex],[data-bz],[data-bzdel]');
+  const t=e.target.closest('[data-a],[data-open],[data-rep],[data-ri],[data-rr],[data-day],[data-rq],[data-rqx],[data-pay],[data-delw],[data-de],[data-dp],[data-rate],[data-phone],[data-role],[data-invite],[data-sec],[data-cinv],[data-eo],[data-ecat],[data-ex],[data-bz],[data-bzdel]');
   if(!t)return;const d=t.dataset,o=S.objects.find(x=>x.id===cur);
   const W=id=>S.workers.find(x=>x.id===id);
   if(d.cinv){const w=W(d.cinv);if(w)crewInvite(w);return}
@@ -671,6 +672,7 @@ document.addEventListener('click',e=>{
   else if(d.a==='import')ask('Xabarni kiritish',[{k:'t',l:'Botdan yoki shogirddan kelgan satrlarni shu yerga qo\'ying (BOT| yoki HISOB| bilan boshlanadi)',area:1,req:1}],v=>{const r=processImport(v.t);setTimeout(()=>note('Natija',importMsg(r)),50)},'Qo\'shish');
   else if(d.a==='botimp'){const v=($('botTxt')||{}).value||'';if(!v.trim()){toast('Avval satrlarni qo\'ying');return}const r=processImport(v);render();note('Natija',importMsg(r))}
   else if(d.day){const w=W(d.day),on=S.objects.map(x=>x.name);ask('Ish kuni: '+esc(w.name),[on.length?{k:'p',l:'Qaysi obyektda ishladi',opts:on.concat(['Boshqa joy']),v:on[0]}:{k:'p',l:'Qayerda ishladi',req:1},{k:'n',l:'Necha kun',opts:['0.5','0.75','1','1.5','2'],v:'1'},{k:'d',l:'Sana',t:'date',v:today()}],v=>{const ob=S.objects.find(x=>x.name===v.p);(w.entries=w.entries||[]).push({id:uid(),date:v.d,place:v.p,days:+v.n,oid:ob?ob.id:undefined})})}
+  else if(d.rq||d.rqx){const w=W(d.rq||d.rqx),id=t.dataset.q,q=(w.req||[]).filter(x=>x.id===id)[0];if(q){if(d.rq)(w.pays=w.pays||[]).push({id:uid(),a:q.a,date:q.date,r:q.id});else tomb(q.id);w.req=w.req.filter(x=>x.id!==id);save();render();toast(d.rq?'✅ To\'lovga qo\'shildi':'❌ Rad etildi');crewSync().catch(()=>{})}}
   else if(d.pay){const w=W(d.pay);ask('To\'lov: '+esc(w.name),[{k:'a',l:'Berilgan summa (so\'m)',t:'number',req:1},{k:'d',l:'Sana',t:'date',v:today()}],v=>{(w.pays=w.pays||[]).push({id:uid(),a:+v.a||0,date:v.d})})}
   else if(d.delw){const w=W(d.delw);delAsk('Shogird «'+esc(w.name)+'» va uning hamma yozuvlari o\'chadi.',()=>{tomb(d.delw);S.workers=S.workers.filter(x=>x.id!==d.delw)})}
   else if(d.de){const w=W(d.de),id=t.dataset.e,e=w.entries.filter(x=>x.id===id)[0]||{};delAsk(esc(w.name)+': '+esc(e.date)+' · '+esc(e.place)+' · '+e.days+' kun',()=>{tomb(id);w.entries=w.entries.filter(x=>x.id!==id)})}
@@ -793,11 +795,12 @@ async function crewSync(){
     let ch=false;
     S.workers.forEach(w=>{const x=W[w.id];if(x&&x.sid&&w.sid!==x.sid){w.sid=x.sid;ch=true}});
     for(const w of S.workers){if(!w.sid)continue;
-      let L=null;try{const j=await jf(U+'/log/'+w.sid,H);L=JSON.parse(((j.fields||{}).e||{}).stringValue||'[]')}catch(e){if(e.code===404)L=[]}
+      let L=null,RQ=null;try{const j=await jf(U+'/log/'+w.sid,H);L=JSON.parse(((j.fields||{}).e||{}).stringValue||'[]');RQ=JSON.parse(((j.fields||{}).r||{}).stringValue||'[]')}catch(e){if(e.code===404){L=[];RQ=[]}}
+      /*PULOLDIM shogird «pul oldim» — usta tasdiqlaydi*/if(RQ){const has=id=>(S.del||{})[id]||(w.pays||[]).some(p=>p.r===id||String(p.id)===id);const nq=RQ.map(c=>({id:'sgr'+c.id,a:+c.a||0,date:c.date})).filter(c=>c.a>0&&!has(c.id));if(JSON.stringify(nq)!==JSON.stringify(w.req||[])){w.req=nq;ch=true}}
       if(L){w.entries=w.entries||[];const ids=new Set(L.map(e=>'sg'+e.id)),n0=w.entries.length;
         w.entries=w.entries.filter(e=>!String(e.id).startsWith('sg')||ids.has(String(e.id)));if(w.entries.length!==n0)ch=true;
         for(const e of L){const id='sg'+e.id;if((S.del||{})[id]||w.entries.some(x=>x.id===id))continue;const ob=S.objects.find(o=>o.id===e.oid);w.entries.push({id,date:e.date,place:ob?ob.name:(e.on||'—'),days:+e.days||0,oid:e.oid,sg:1});ch=true}}
-      const P=JSON.stringify({rate:+w.rate||0,pays:(w.pays||[]).map(p=>({a:+p.a||0,date:p.date})),name:w.name,un:(S.prof&&S.prof.name)||S.title||''});
+      const P=JSON.stringify({rate:+w.rate||0,pays:(w.pays||[]).map(p=>({a:+p.a||0,date:p.date,r:p.r||''})),name:w.name,un:(S.prof&&S.prof.name)||S.title||''});
       if(localStorage.getItem('crew_p_'+w.sid)!==P){try{await jf(U+'/pay/'+w.sid,{method:'PATCH',headers:PH,body:JSON.stringify({fields:{p:{stringValue:P}}})});localStorage.setItem('crew_p_'+w.sid,P)}catch(e){}}
     }
     if(ch){save();const d=$('dlg');if(!(d&&d.open)&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()}
@@ -1088,6 +1091,7 @@ setInterval(()=>{const now=Date.now();let seen={};try{seen=JSON.parse(localStora
     'hk-sg': { t: '👷 Shogird', i: 'Ustangizning obyektlarida ishlagan kunlaringizni yozasiz. Ustangiz ham ko\'radi. ↔ Barmoq bilan yonga suring: o‘ngdan chapga — keyingi bo‘lim, chapdan o‘ngga — oldingi bo‘lim; bo‘limi yo‘q ichki oynada — bir qadam orqaga. «Orqaga» tugmasi ham har safar bitta qadam qaytaradi. ⟳ Tepadan pastga tortsangiz — ma‘lumot serverdan yangilanadi, turgan joyingiz o‘zgarmaydi. ✕ Yarim ekran oynani yopsangiz («Yopish», «✕» yoki tashqarisini bosish) — bitta qadam orqaga: oldingi oyna qaytadi, bosh menyuga chiqib ketmaydi.', s: [
       { sel: '.obj', h: '🏗 Obyekt', d: 'Qaysi obyektda ishlagan bo\'lsangiz, shuni bosing → necha kun → «Yozish».' },
       { sel: '#tM', h: '💰 Hisobim', d: 'Kunlik haqingiz, ishlagan kunlaringiz, olgan va olishingiz kerak bo\'lgan pul.' },
+      { sel: '#pulb', h: '💸 Pul oldim', d: 'Ustangizdan pul olsangiz shu tugmani bosing va summani yozing. Usta «✅ Ha» desa hisobingizga qo‘shiladi, shungacha «⏳ ustada» turadi. Botga ovoz bilan «30 ming pul oldim» deb aytsangiz ham bo‘ladi — bot «To‘g‘rimi?» deb so‘raydi.' },
       { sel: '#tS', h: '⚙ Sozlamalar', d: 'Yangilash va ilovadan chiqish.' }] },
     gate: { t: '🔐 Kirish', i: 'Birinchi marta «Ro\'yxatdan o\'tish», keyingi safar «Kirish» (raqam va parol). ↔ Barmoq bilan yonga suring: o‘ngdan chapga — keyingi bo‘lim, chapdan o‘ngga — oldingi bo‘lim; bo‘limi yo‘q ichki oynada — bir qadam orqaga. «Orqaga» tugmasi ham har safar bitta qadam qaytaradi. ⟳ Tepadan pastga tortsangiz — ma‘lumot serverdan yangilanadi, turgan joyingiz o‘zgarmaydi. ✕ Yarim ekran oynani yopsangiz («Yopish», «✕» yoki tashqarisini bosish) — bitta qadam orqaga: oldingi oyna qaytadi, bosh menyuga chiqib ketmaydi.', s: [
       { sel: '#tL', h: 'Kirish', d: 'Oldin ro\'yxatdan o\'tgan bo\'lsangiz: telefon raqam va parol.' },
