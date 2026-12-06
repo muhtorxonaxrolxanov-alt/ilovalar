@@ -305,8 +305,8 @@ function blkX0(top,k,it){const n=it?blkN(it):[3,4],W=(it?it[2]:2)*MW-1.5,c=top?n
 function tpos(ref,oth){
  if(ref[0]==='d'){const [i,pk]=ref.slice(1).split(':');const d=dev(+i);if(!d)return null;const it=IT(d);const k=+pk.slice(1);const top=pk[0]==='t';
   if(isBlk(it)){const fl=!!d.flip,bx=blkX(top,k,it),x=X0()+d.slot*MW+(fl?(it[2]*MW-1.5)-bx:bx)+.75,oy=y0=>rowTop(d.row)+(fl?BH-y0:y0);
-   if(top){const y=oy(is207(it)?26:2);return{x,y,ch:fl?d.row+1:d.row,dir:fl?1:-1}}
-   const y=oy(is207(it)?BH-28:BH-4);return{x,y,ch:fl?d.row:d.row+1,dir:fl?-1:1}}
+   if(top){const y=oy(blkY(it)[0]);return{x,y,ch:fl?d.row+1:d.row,dir:fl?1:-1}}
+   const y=oy(blkY(it)[1]);return{x,y,ch:fl?d.row:d.row+1,dir:fl?-1:1}}
   const fl=!!d.flip,kk=fl?it[2]-1-k:k,pt=fl?!top:top;
   return{x:X0()+(d.slot+kk)*MW+MW/2,y:rowTop(d.row)+(pt?0:BH),ch:pt?d.row:d.row+1,dir:pt?-1:1}}
  if(ref[0]==='I'){const nm=ref.slice(2);const idx=['L1','L2','L3','N','PE'].indexOf(nm);const w=S.cols*MW/5;return{x:X0()+w*idx+w/2,y:IH-10,ch:0,dir:1}}
@@ -362,7 +362,7 @@ function fireSvg(it,opt){const W=MW-1.5,fx=!!opt.fx;let s=`<rect x="2.2" y="3.5"
 /* SXREAL3 2026-12-06: rasmlar bo'yicha, brendsiz */
 function is207(it){return isBlk(it)&&/2[xх×]\d+/i.test(String(it[9]))}
 function isUKK(it){return isBlk(it)&&!is207(it)&&!/^N/.test(String(it[11]))}
-function blkX(top,k,it){const n=it?blkN(it):[3,4],W=(it?it[2]:2)*MW-1.5,c=top?n[0]:n[1];if(it&&isUKK(it)){const a=W*.16,b=W*.84;return a+(b-a)*(2*k+1)/(2*c)}return W*(2*k+1)/(2*c)}
+function blkX(top,k,it){const n=it?blkN(it):[3,4],W=(it?it[2]:2)*MW-1.5,c=top?n[0]:n[1];if(it&&isUKK(it))return W/2+(k-(c-1)/2)*(top?11:9.2);return W*(2*k+1)/(2*c)}
 function lvXs(it){const w=it[2],t=it[0],ks=[];for(let k=0;k<w;k++)ks.push(k*MW+MW/2);if(t==='rcd')return[w>=4?ks[1]:ks[0]];if(t==='rcbo')return w===1?[ks[0]]:ks.slice(0,w===2?2:w-1);return ks}
 function tbX(it){if(it[0]==='rcd'){const L=lvXs(it);return L[0]-10}return it[2]*MW-23}
 function lvSvg(xs,opt,wide){const on=opt.on!==false,sy=68,sh=37,pv=sy+sh/2,q=(opt.lp!=null?opt.lp:(on?1:0))*2-1,ln=Math.abs(q)*14.5+3.5,up=q>=0,tip=up?pv-ln:pv+ln,tw=wide?11:8.4,bw=wide?8.4:6.2,gw=wide?13.6:11.2;let s='';
@@ -395,38 +395,57 @@ function rcdFace(it,W,opt){const on=opt.on!==false,t=it[0],L=lvXs(it),lc=L.reduc
  else if(w===1){s+=tb(W/2-9.25,29)+txt(W/2+.75,54,7.4,esc(it[4]+it[3]),{a:'middle',b:800,c:'#16191d'})+txt(W/2+.75,59.5,3.2,ma+'mA',{a:'middle'})+ind(W/2-1.95,61.5)}
  else{s+=tb(W-23,29.5)+txt(6,38.5,9,esc(it[4]+it[3]),{b:800,c:'#16191d'})+txt(6,44,3.2,'IΔn '+ma+'mA')+txt(6,48.5,3.2,(w>=4?'400V~':'230V~')+' 6000A')+ind(6,51)+txt(6,60,2.9,'IEC/EN61009-1')+txt(6,64.4,2.9,'↕ I ON  O OFF',{c:'#555'})}
  return s+lvSvg(L,opt,t==='rcd')}
-function vrelFace(it,W,opt){const v=opt.v||230,okv=v>=170&&v<=270,cx=W/2+.75,pl=poleLabels(it);let s='';
- const lb=(k,y)=>txt(k*MW+MW/2,y,3.8,esc(pl[k]||(k?'L':'N')),{a:'middle',b:800,c:'#2c3036'});
- s+=`<rect x="${cx-6.5}" y="7" width="13" height="12" rx="1.2" fill="#fff" stroke="#6d737a" stroke-width=".6"/>`+txt(cx,12,3.3,'IN',{a:'middle',b:700})+txt(cx,17.6,4.4,'↓',{a:'middle',b:700})+lb(0,25)+lb(1,25);
- s+=`<rect x="${cx-7.5}" y="${BH-19}" width="15" height="12" rx="1.2" fill="#fff" stroke="#6d737a" stroke-width=".6"/>`+txt(cx,BH-14,3.1,'OUT',{a:'middle',b:700})+txt(cx,BH-8.4,4.4,'↓',{a:'middle',b:700})+lb(0,BH-21.2)+lb(1,BH-21.2);
- s+=`<rect x="3" y="27" width="${W-4}" height="77" rx="3" fill="#f7f8f9" stroke="#b9bec4" stroke-width=".7"/><rect x="5.5" y="30" width="${W-9}" height="71" rx="2.5" fill="#0b0d10" stroke="#000" stroke-width=".6"/><rect x="6.5" y="31" width="${(W-9)/2}" height="69" rx="2" fill="url(#gGloss)" opacity=".18"/>`;
- [['&gt;V V~',v>270],['&lt;V',v<170],['&gt;A A~',false],['POWER',true]].forEach((r,i)=>{const y=39+i*6.6;s+=txt(8.5,y,3.1,r[0],{c:'#e9ecef'})+`<circle cx="7" cy="${y-1.1}" r=".9" fill="${r[1]?(i===3?'#3ddc6a':'#ff3b30'):'#333'}"/>`});
- s+=txt(W-6,52,12,v,{a:'end',b:700,c:'#ff3b30'}).replace('Arial,sans-serif','Consolas,monospace')+txt(W-6,58.5,4,'V',{a:'end',c:'#ff6b60'})+txt(W-6,64.5,3.2,okv?'NORMA':(v>270?'YUQORI':'PAST'),{a:'end',b:700,c:okv?'#3ddc6a':'#ff3b30'});
- [['#2fa84f','M'],['#8d9399','▲'],['#8d9399','▼'],['#d8342b','⏻']].forEach((b,i)=>{const bx=5.5+(W-9)*(i+.5)/4;s+=`<rect x="${bx-4.2}" y="72" width="8.4" height="8.4" rx="1.8" fill="${b[0]}" stroke="#000" stroke-width=".5"/><rect x="${bx-3.4}" y="72.8" width="6.8" height="2" rx="1" fill="#fff" opacity=".3"/>`+(i===3?`<path d="M${bx-1.6} 74.9a2.5 2.5 0 1 0 3.2 0M${bx} 74v2.6" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round"/>`:txt(bx,78.4,4.2,b[1],{a:'middle',b:800,c:'#fff'}))});
- s+=txt(cx,91,2.6,'ADJUSTABLE V/A PROTECTOR',{a:'middle',c:'#cfd3d8'})+txt(cx,96,2.8,it[3]?it[3]+'A':'40A',{a:'middle',c:'#9aa0a7'});
+function vrelFace(it,W,opt){const v=opt.v||230,okv=v>=170&&v<=270,m=W/2+.75,pl=poleLabels(it),on=opt.on!==false;let s='';
+ const g=(x,y,f,t,o)=>txt(x,y,f,t,Object.assign({c:'#5d636a'},o||{}));
+ const arr=(y,t)=>`<path d="M${m-6} ${y}h12v5.6l-6 4.6l-6-4.6Z" fill="none" stroke="#a3a9b0" stroke-width=".7" stroke-linejoin="round"/>`+g(m,y+4.6,3.1,t,{a:'middle',b:700});
+ s+=g(2.6,8.5,4.4,esc(pl[0]||'N'),{b:700})+g(W-1.3,8.5,4.4,esc(pl[1]||'L'),{a:'end',b:700})+arr(7,'IN');
+ s+=g(2.6,BH-3.5,4.4,esc(pl[0]||'N'),{b:700})+g(W-1.3,BH-3.5,4.4,esc(pl[1]||'L'),{a:'end',b:700})+arr(BH-20.5,'OUT');
+ /* oq ramka va qora ekran */
+ s+=`<rect x="1.4" y="27.5" width="${W-.6}" height="77" rx="5.5" fill="#000" opacity=".25" filter="url(#fSh)"/><rect x=".4" y="26" width="${W+.7}" height="77" rx="5.5" fill="#fbfbfc" stroke="#b9bec4" stroke-width=".7"/>`;
+ s+=`<rect x="3.6" y="29.2" width="${W-5.7}" height="70.6" rx="4" fill="#0a0b0d"/><rect x="4.6" y="30.2" width="${W-7.7}" height="20" rx="3.5" fill="url(#gGloss)" opacity=".13"/>`;
+ const L=(y,t,hi)=>txt(8,y,4.4,t,{c:hi?'#ff4a40':'#e6e8ea'});
+ s+=L(42,'&gt;V  V<tspan font-size="3.6" dx="-3.1" dy="2.6">~</tspan>',v>270)+L(52.5,'&lt;V',v<170)+L(63,'&gt;A  A<tspan font-size="3.6" dx="-3.1" dy="2.6">~</tspan>')+txt(6.2,73.5,3.6,'POWER',{c:'#e6e8ea'});
+ if(on)s+=txt(W-5,58,11,v,{a:'end',b:700,c:'#ff3b30'}).replace('Arial,sans-serif','Consolas,monospace');
+ const bw=(W-10.5)/4;[['#22b14c','M'],['#7d848c','▲'],['#7d848c','▼'],['#e5332a','']].forEach((b,i)=>{const bx=6+i*(bw+.85),cx=bx+bw/2;
+  s+=`<rect x="${bx}" y="77.5" width="${bw}" height="10.5" rx="2" fill="${b[0]}" stroke="#000" stroke-width=".5"/><rect x="${bx+.8}" y="78.2" width="${bw-1.6}" height="2.4" rx="1.2" fill="#fff" opacity=".3"/>`+
+   (i===3?`<path d="M${cx-2} 80.6a2.9 2.9 0 1 0 4 0M${cx} 79.4v3.2" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`:txt(cx,85.8,i?6:6.4,b[1],{a:'middle',b:800,c:'#fff'}))});
+ s+=txt(m,94.8,2.75,'ADJUSTABLE V/A PROTECTOR',{a:'middle',c:'#c9cdd2'});
  return s}
 function realDev(it,id,opt){opt=opt||{};const t=it[0];
  if(t==='mcb'||t==='rcd'||t==='rcbo'){const W=it[2]*MW-1.5;let s=realBase(it,opt,'');if(t!=='mcb')s=s.split('url(#gWhite)').join('url(#gLG)');return s+(t==='mcb'?mcbFace(it,W,opt):rcdFace(it,W,opt))+realFinish(it,W)}
  if(t==='gen'&&it[10]==='vrel'){const W=it[2]*MW-1.5;return realBase(it,opt,'')+vrelFace(it,W,opt)+realFinish(it,W)}
  return realDev0(it,id,opt)}
 function hexScr(x,y,r){let p='';for(let i=0;i<6;i++){const an=Math.PI/3*i+Math.PI/6;p+=(i?'L':'M')+(x+r*.48*Math.cos(an)).toFixed(2)+' '+(y+r*.48*Math.sin(an)).toFixed(2)}return `<circle cx="${x}" cy="${y+.6}" r="${r+.7}" fill="#000" opacity=".3"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gScrew)" stroke="#555b62" stroke-width=".6"/><circle cx="${x}" cy="${y}" r="${r-1.2}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".5"/><path d="${p}Z" fill="#1d2024"/>`}
+/* SXREAL4 */
+function blkY(it){return is207(it)?[26,BH-28]:isUKK(it)?[32,103]:[2,BH-4]}
 function blkFront(it,W,opt){if(is207(it))return bus207(it,W,opt);if(!isUKK(it))return blkFront0(it,W,opt);
- const nm=String(it[9]),q=blkN(it),C={y:['#f2cf2a','#a88a05'],r:['#e5403a','#9c1b17'],b:['#3f86ea','#1a4ea6'],g:['#2fbf5e','#14803a']};
- const ck=opt.col||(/красн/i.test(nm)?'r':/желт/i.test(nm)?'y':/син|голуб/i.test(nm)?'b':'g'),cc=C[ck]||C.g,dk=ck==='y';
- const am=(nm.match(/UKK-?(\d+)/i)||[0,80])[1],a=W*.1+.75,b=W*.9+.75,bw=b-a,m=(a+b)/2;let s='';
- s+=`<rect x="${m-6}" y="-4.5" width="12" height="9" rx="2" fill="#eef0f2" stroke="#9aa0a7" stroke-width=".7"/><rect x="${m-2.4}" y="-2.6" width="4.8" height="3" rx="1.5" fill="#3a3e44"/>`;
- s+=`<rect x="${m-6.5}" y="${BH-4.5}" width="13" height="8.5" rx="1.6" fill="#f2cf2a" stroke="#8a7205" stroke-width=".7"/><rect x="${m-2.6}" y="${BH}" width="5.2" height="2.2" rx="1.1" fill="#5a4a05"/>`;
- s+=`<rect x="${a+1.5}" y="4" width="${bw}" height="${BH-6}" rx="4" fill="#000" opacity=".25" filter="url(#fSh)"/><rect x="${a}" y="1.5" width="${bw}" height="${BH-4}" rx="4" fill="url(#gWhite)" stroke="#8b9096" stroke-width=".9"/>`;
- for(let k=0;k<q[0];k++){const x=blkX(true,k,it)+.75;s+=`<rect x="${x-4.4}" y="1.9" width="8.8" height="4.2" rx="2" fill="#111316"/>`}
- for(let k=0;k<q[1];k++){const x=blkX(false,k,it)+.75;s+=`<rect x="${x-3.4}" y="${BH-7.4}" width="6.8" height="3.8" rx="1.8" fill="#111316"/>`}
- const bar=(y,h)=>`<rect x="${a+3.5}" y="${y}" width="${bw-7}" height="${h}" rx="2" fill="url(#gNick)" stroke="#6e747b" stroke-width=".7"/><rect x="${a+4.5}" y="${y+1}" width="${bw-9}" height="1.8" rx=".9" fill="#fff" opacity=".55"/>`;
- s+=bar(19,24)+bar(BH-46,22);
- for(let k=0;k<q[0];k++)s+=hexScr(blkX(true,k,it)+.75,31,q[0]>4?4:5.2);
- for(let k=0;k<q[1];k++)s+=hexScr(blkX(false,k,it)+.75,BH-35,q[1]>5?3.3:3.9);
- s+=`<rect x="${a+1.8}" y="9" width="${bw-3.6}" height="${BH-24}" rx="3.5" fill="${cc[0]}" opacity=".46" stroke="${cc[1]}" stroke-width="1"/><rect x="${a+1.8}" y="9" width="${bw-3.6}" height="4" rx="2" fill="${cc[1]}" opacity=".55"/><rect x="${a+3}" y="13" width="${bw/2-2}" height="${BH-30}" rx="3" fill="url(#gGloss)" opacity=".45"/>`;
- const tc=dk?'#1b1e22':'#fff';
- s+=txt(m,57,bw>40?7.6:6.2,'UKK'+am,{a:'middle',b:800,c:tc})+txt(m,63.5,3.5,'In:'+am+'A',{a:'middle',b:700,c:tc})+txt(m,68,3.3,'Ui:690V~',{a:'middle',c:tc})+txt(m,72.5,3.2,'1000V AC/DC',{a:'middle',c:tc})+txt(m,78,3.6,'CE ⚠',{a:'middle',b:700,c:tc});
- s+=`<rect x="${m-5.5}" y="${BH-19}" width="11" height="4" rx="2" fill="${cc[1]}" opacity=".85"/>`;
+ const nm=String(it[9]),q=blkN(it),C={y:['#f4c414','#a37f00','#ffe46b'],r:['#e3242b','#8e1014','#ff6a6e'],b:['#2f7de1','#15468f','#7fb3ff'],g:['#27b04f','#0f6a2c','#79e39a']};
+ const ck=opt.col||(/красн/i.test(nm)?'r':/желт/i.test(nm)?'y':/син|голуб/i.test(nm)?'b':'g'),cc=C[ck]||C.g,am=(nm.match(/UKK-?(\d+)/i)||[0,80])[1],m=W/2+.75;
+ const y0=32,y1=91.3,yb=103.2;let s='';
+ /* tepadagi oq quloq (oval teshik) */
+ if(!opt.t3)s+=`<path d="M${m-19.5} 31.5V19a3 3 0 0 1 3-3H${m+16.5}a3 3 0 0 1 3 3V31.5Z" fill="#f4f5f6" stroke="#a7adb4" stroke-width=".7"/><rect x="${m-2.4}" y="19.6" width="4.8" height="6.6" rx="2.4" fill="#3b3f45"/><path d="M${m-19.5} 27.5h2M${m+17.5} 27.5h2" stroke="#a7adb4" stroke-width=".7"/>`;
+ /* sariq DIN ilgak */
+ if(!opt.t3)s+=`<rect x="${m-10.5}" y="${yb-1}" width="21" height="12" rx="1.6" fill="#f2c81c" stroke="#8a7205" stroke-width=".7"/><rect x="${m-6}" y="${yb+3.6}" width="12" height="3.6" rx="1.8" fill="#5a4a05"/>`;
+ /* oq korpus (qopqoq ortida) va pastki oq tasma */
+ s+=`<rect x="${m-18}" y="${y0-1}" width="36" height="${(opt.t3?y1:yb)-y0+1}" rx="2.5" fill="#f1f2f3" stroke="#a7adb4" stroke-width=".7"/><rect x="${m-18}" y="${y1+5}" width="36" height="1" fill="#000" opacity=".08"/>`;
+ s+=`<rect x="${m-24.2}" y="${y0+18}" width="3" height="7" rx="1" fill="#f1f2f3" stroke="#a7adb4" stroke-width=".5"/><rect x="${m+21.2}" y="${y0+18}" width="3" height="7" rx="1" fill="#f1f2f3" stroke="#a7adb4" stroke-width=".5"/>`;
+ /* rangli qopqoq */
+ s+=`<rect x="${m-23.5}" y="${y0+1.5}" width="47" height="${y1-y0}" rx="3" fill="#000" opacity=".22" filter="url(#fSh)"/>`;
+ s+=`<rect x="${m-23}" y="${y0}" width="46" height="${y1-y0}" rx="2.6" fill="${cc[0]}" stroke="${cc[1]}" stroke-width=".8"/>`;
+ s+=`<rect x="${m-22}" y="${y0+.8}" width="44" height="2.2" rx="1.1" fill="#fff" opacity=".3"/><rect x="${m-22.2}" y="${y0+1}" width="2" height="${y1-y0-2}" rx="1" fill="#fff" opacity=".22"/>`;
+ /* pog'ona: pastki qism oldinga chiqqan */
+ s+=`<rect x="${m-22.4}" y="68.3" width="44.8" height="${y1-68.8}" rx="2" fill="${cc[2]}" opacity=".28"/><path d="M${m-22.4} 68.3H${m+22.4}" stroke="${cc[1]}" stroke-width=".9"/><path d="M${m-22.4} 69.3H${m+22.4}" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>`;
+ s+=`<path d="M${m-5} ${y1}h10l-1 4.6h-8Z" fill="${cc[0]}" stroke="${cc[1]}" stroke-width=".6"/>`;
+ /* yozuvlar (oq) */
+ const T=(x,y,f,t,a)=>`<text x="${x}" y="${y}" font-size="${f}" font-family="Arial,sans-serif"${a?' text-anchor="'+a+'"':''} fill="#fff" fill-opacity=".95">${t}</text>`;
+ s+=T(m-19.5,41,4.6,'UKK'+am)+T(m-19.5,45.6,2.7,'In:'+am+'A')+T(m-19.5,49,2.7,'Ui:690V~')+T(m-19.5,52.6,2.5,'1000V AC/DC');
+ s+=T(m+3,41,4,'CE')+`<path d="M${m+15} 37.2l3.6 6.2h-7.2Z" fill="none" stroke="#fff" stroke-width=".55"/><path d="M${m+15.2} 38.8l-.9 1.9h1.1l-.7 1.7" fill="none" stroke="#fff" stroke-width=".45"/>`;
+ s+=`<circle cx="${m+.5}" cy="45" r="1.4" fill="none" stroke="#fff" stroke-width=".45"/>`+T(m+3.2,46,2.5,'1×16 mm²')+`<path d="M${m-.2} 49.8a1.4 1.4 0 1 1 1.6 1.4h1.6" fill="none" stroke="#fff" stroke-width=".45"/>`+T(m+3.8,50,2.4,'4×6mm²')+T(m+3.8,53,2.4,'2×16mm²');
+ /* teshiklar: yuqorida 3 katta, pastda 4 kichik (ichida olti qirrali vint) */
+ const hole=(x,y,r)=>{let p='';for(let i=0;i<6;i++){const an=Math.PI/3*i;p+=(i?'L':'M')+(x+r*.42*Math.cos(an)).toFixed(2)+' '+(y+r*.42*Math.sin(an)).toFixed(2)}
+  return `<circle cx="${x}" cy="${y+.5}" r="${r+.5}" fill="#000" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${cc[0]}" stroke="${cc[1]}" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="${cc[1]}"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="url(#gScrew)" opacity=".35"/><path d="${p}Z" fill="#000" opacity=".55"/><path d="M${x-r*.7} ${y-r*.55}a${r} ${r} 0 0 1 ${r*1.1} -${r*.3}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".55"/>`};
+ for(let k=0;k<q[0];k++)s+=hole(blkX(true,k,it)+.75,61.2,4.6);
+ for(let k=0;k<q[1];k++)s+=hole(blkX(false,k,it)+.75,77.6,3.6);
  return s}
 function bus207(it,W,opt){const q=blkN(it),y0=26,y1=BH-28,Hh=y1-y0,cp=9.5,R=W+.75;let s='';
  s+=`<rect x="2.2" y="${y0+2.5}" width="${W}" height="${Hh}" rx="4" fill="#000" opacity=".25" filter="url(#fSh)"/><rect x="${cp}" y="${y0+1}" width="${R-2*cp}" height="${Hh-2}" fill="#173b6c"/>`;

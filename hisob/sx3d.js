@@ -50,7 +50,7 @@ function start(){
  function texFor(d){const it=IT(d),w=it[2]*MW-1.5,key=[d.ci,d.ai,JSON.stringify(d.cu||0),d.on!==false,d.lp,d.col,d.v,d.fx,!!d.flip,d.tag].join('|');
   if(TX.has(key))return TX.get(key);
   const im=new Image(),t=new T3.Texture(im);t.encoding=T3.sRGBEncoding;t.anisotropy=4;TX.set(key,t);
-  let inner=drawDev(it,d.id,{id:d.id,on:d.on!==false,lp:d.lp,col:d.col,v:d.v,fx:d.fx,nolv:LV(it)});
+  let inner=drawDev(it,d.id,{id:d.id,on:d.on!==false,lp:d.lp,col:d.col,v:d.v,fx:d.fx,nolv:LV(it),t3:1})/*SXREAL4*/;
   if(d.flip)inner='<g transform="rotate(180 '+(it[2]*MW/2)+' '+(BH/2)+')">'+inner+'</g>';
   im.onload=()=>{t.needsUpdate=true;need()};
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(w*4)+'" height="'+(BH*4)+'" viewBox="0 0 '+w+' '+BH+'"><defs>'+defs()+'</defs>'+inner+'</svg>');
@@ -90,10 +90,10 @@ function start(){
   /* qurilmalar */
   S.devs.forEach(d=>{const it=IT(d),w=it[2]*MW-1.5,x=X0()+d.slot*MW+.75,y=rowTop(d.row),fire=isFire(it),blk=isBlk(it);
    const t=texFor(d);
-   if(blk||fire){const dp=blk?60:58;const m=dmat(fire?'#b8322a':'#eef0f2');const u=blk&&isUKK(it)?w*.1:0,v2=blk&&is207(it)?24:0;box(G.dev,x+u,y+(blk?2+v2:4),ZB,x+w-u,y+BH-(blk?4+v2:4),ZB+dp,m);
+   if(blk||fire){const dp=blk?60:58;const m=dmat(fire?'#b8322a':'#eef0f2');const uk=blk&&isUKK(it),u=uk?w/2-18:0,yy=blk?blkY(it):[4,BH-4],v2=blk&&is207(it);box(G.dev,x+u,y+yy[0],ZB,x+w-u,y+yy[1],ZB+(uk?34:dp),m);if(uk){const mm=x+w/2;box(G.dev,mm-23,y+32,ZB+34,mm+23,y+91.3,ZB+dp,dmat('#ffffff'));box(G.dev,mm-19.5,y+16,ZB,mm+19.5,y+32,ZB+5,m)}
     texPlane(G.dev,t,x,y,x+w,y+BH,ZB+dp+.9,0,1);
-    if(blk){const q=blkN(it),hm=mat('#101214');[[true,y+2+v2,1],[false,y+BH-4-v2,-1]].forEach(([tp,ey,s])=>{for(let k=0;k<q[tp?0:1];k++){const bx=blkX(tp,k,it),cx=x+(d.flip?w-bx:bx);box(G.dev,cx-4.6,ey-1.1*s,ZB+24,cx+4.6,ey+.9*s,ZB+38,hm,{ns:1})}})}
-    if(!v2)latch(x,y,w,blk?'#f2cf2a':0);return}
+    if(blk){const q=blkN(it),hm=mat('#101214');[[true,y+yy[0],1],[false,y+yy[1],-1]].forEach(([tp,ey,s])=>{for(let k=0;k<q[tp?0:1];k++){const bx=blkX(tp,k,it),cx=x+(d.flip?w-bx:bx);box(G.dev,cx-4.6,ey-1.1*s,ZB+24,cx+4.6,ey+.9*s,ZB+38,hm,{ns:1})}})}
+    if(!v2)latch(x,uk?y+106-BH:y,w,blk?'#f2cf2a':0);return}
    const body=dmat(darkKind(it)?'#7d838b':'#eef0f2');const me=new T3.Mesh(prof(w),body);me.position.copy(P(x,y,ZB));me.castShadow=me.receiveShadow=true;G.dev.add(me);
    /* old oyna — tekstura (2D chizmaning o'rta qismi) */
    texPlane(G.dev,t,x+1,y+FY0+5,x+w-1,y+FY1-5,ZB+DF+.9,(FY0+5)/BH,(FY1-5)/BH);/* old yuz: qirra (bevel) ustida */
