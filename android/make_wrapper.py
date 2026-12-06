@@ -13,21 +13,21 @@ HOST = 'muhtorxonaxrolxanov-alt.github.io'
 ND = r'C:\Loyihalar\nonvoyxona\dist'
 APPS = [
     # nomi (apk), manba, internetdagi manzil, versionCode, versionName, Android ko'prigi nomi
-    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 38, '4.8', 'Android'),
-    ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 31, '4.1', 'Android'),
-    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 38, '4.8', 'Android'),
-    ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 31, '4.1', 'Android'),
-    ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 33, '33', 'AndroidBridge'),
-    ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 32, '2.2', 'none'),
-    ('dokon-sotuvchi', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Dokon-Sotuvchi.caproj', 'dokon/sotuvchi/', 33, '2.3', 'none'),
+    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 39, '4.9', 'Android'),
+    ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 32, '4.2', 'Android'),
+    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 39, '4.9', 'Android'),
+    ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 32, '4.2', 'Android'),
+    ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 34, '34', 'AndroidBridge'),
+    ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 33, '2.3', 'none'),
+    ('dokon-sotuvchi', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Dokon-Sotuvchi.caproj', 'dokon/sotuvchi/', 34, '2.4', 'none'),
     # Hamyon: ovozni telefonning o'zi taniydi (Android.listen) — shuning uchun nonvoyxona Java kodi asosida
-    ('hamyon', ND + r'\premium-nonvoyxona.caproj', 'hamyon/', 4, '1.3', 'Android'),
+    ('hamyon', ND + r'\premium-nonvoyxona.caproj', 'hamyon/', 5, '1.4', 'Android'),
     # Shogird (2026-11-18): Hisob-kitob Java kodi, lekin shogird/ sahifasini ochadi — alohida ilova
-    ('shogird', r'C:\Users\user\Downloads\loyiha\cap', 'shogird/', 1, '1.0', 'AndroidBridge'),
+    ('shogird', r'C:\Users\user\Downloads\loyiha\cap', 'shogird/', 2, '1.1', 'AndroidBridge'),
     # Jarvis (2026-11-26): SHAXSIY — ichida ulanish kaliti bor, shuning uchun out/ ga emas, shaxsiy/ ga (saytga chiqmaydi)
     ('jarvis', ND + r'\premium-nonvoyxona.caproj', 'jarvis/', 3, '1.2', 'Android'),
     # Aqlcha (2026-12-04): aql va ilm o'yinlari (oyin/), egasining xotini uchun
-    ('aqlcha', ND + r'\premium-nonvoyxona.caproj', 'oyin/', 1, '1.0', 'Android'),
+    ('aqlcha', ND + r'\premium-nonvoyxona.caproj', 'oyin/', 2, '1.1', 'Android'),
 ]
 # Telefondagi nomi va belgisi (bo'lmasa — asl nomi + " (yangi)", asl belgi)
 LABEL = {'dokon-mijoz': '222 Aksessuar', 'dokon-sotuvchi': '222 Aksessuar Sotuvchi', 'hamyon': 'Hamyon', 'shogird': 'Shogird', 'jarvis': 'Jarvis', 'aqlcha': 'Aqlcha'}
@@ -68,6 +68,32 @@ CLIENT = r'''
             }
 '''
 
+# 2026-12-06: pastdagi ortiqcha polosa — telefon tugmalari joyi endi sahifaning pastki rangida (ko'rinmaydi)
+NVBAR = r"""
+    static final String NV_BJS = "(function(){try{var e=document.elementFromPoint(innerWidth/2,innerHeight-2);while(e){var c=getComputedStyle(e).backgroundColor;if(c&&c!='transparent'&&!/,\\s*0\\)$/.test(c))return c;e=e.parentElement}return getComputedStyle(document.body).backgroundColor}catch(x){return ''}})()";
+    android.view.View nvBar; android.webkit.WebView nvW; int nvBc = 1; final android.os.Handler nvH = new android.os.Handler(android.os.Looper.getMainLooper());
+    void nvBarInit(android.webkit.WebView w) { nvW = w; nvH.post(new Runnable() { public void run() {
+        try {
+            android.widget.FrameLayout cf = (android.widget.FrameLayout) findViewById(android.R.id.content);
+            nvBar = new android.view.View(MainActivity.this);
+            cf.addView(nvBar, new android.widget.FrameLayout.LayoutParams(-1, 0, android.view.Gravity.BOTTOM));
+            nvBar.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
+                public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets i) {
+                    int b = android.os.Build.VERSION.SDK_INT >= 30 ? i.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom : i.getSystemWindowInsetBottom();
+                    android.view.ViewGroup.LayoutParams lp = v.getLayoutParams(); if (lp.height != b) { lp.height = b; v.setLayoutParams(lp); }
+                    return i; } });
+            cf.requestApplyInsets();
+            nvH.postDelayed(nvTick, 300);
+        } catch (Exception e) {} } }); }
+    final Runnable nvTick = new Runnable() { public void run() {
+        try { if (nvW != null && nvBar != null) nvW.evaluateJavascript(NV_BJS, new android.webkit.ValueCallback<String>() { public void onReceiveValue(String v) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)\\D+(\\d+)\\D+(\\d+)").matcher(String.valueOf(v));
+            if (m.find()) { int c = 0xFF000000 | (Integer.parseInt(m.group(1)) << 16) | (Integer.parseInt(m.group(2)) << 8) | Integer.parseInt(m.group(3));
+                if (c != nvBc) { nvBc = c; nvBar.setBackgroundColor(c);
+                    if (android.os.Build.VERSION.SDK_INT >= 26) { android.view.View d = getWindow().getDecorView(); int f = d.getSystemUiVisibility(); if (android.graphics.Color.luminance(c) > .5f) f |= 0x10; else f &= ~0x10; d.setSystemUiVisibility(f); } } } } }); } catch (Exception e) {}
+        nvH.postDelayed(this, 700); } };
+"""
+
 
 def jstr(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
@@ -88,7 +114,7 @@ def patch(gdir, url, bridge, label_suffix=' (yangi)'):
     j = re.sub(r'(public class MainActivity[^{]*\{)', r'\1\n    static final String NV_START = %s, NV_HOST = %s, NV_OFF = %s;\n'
                % (jstr(start).replace('\\', '\\\\'), jstr(HOST), jstr(OFF % start).replace('\\', '\\\\')), j, count=1)
     li = j.index('web.loadUrl("file:///android_asset/index.html");')
-    j = j[:li] + 'web.loadUrl(NV_START);' + j[li + len('web.loadUrl("file:///android_asset/index.html");'):]
+    j = j[:li] + 'web.loadUrl(NV_START); nvBarInit(web);' + j[li + len('web.loadUrl("file:///android_asset/index.html");'):]
     # loadUrl dan oldingi oxirgi WebViewClient ga tashqi havolalar va internet yo'qligini qo'shamiz
     ci = j.rfind('setWebViewClient(new WebViewClient()', 0, li)
     after = ci + len('setWebViewClient(new WebViewClient()')
@@ -100,6 +126,7 @@ def patch(gdir, url, bridge, label_suffix=' (yangi)'):
     if bridge == 'Android':
         k = j.index('}, "Android");')
         j = j[:k] + '    @JavascriptInterface\n            public boolean wrap() { return true; }\n        ' + j[k:]
+    j = re.sub(r'(public class MainActivity[^{]*\{)', lambda m: m.group(1) + NVBAR, j, count=1)
     open(main, 'w', encoding='utf-8').write(j)
     # Yangi ilova eski ilova yonida o'rnatiladi (imzo boshqa): applicationId + ".web"
     bg = os.path.join(gdir, 'app', 'build.gradle')
