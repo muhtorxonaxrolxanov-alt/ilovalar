@@ -90,9 +90,9 @@ function start(){
   /* qurilmalar */
   S.devs.forEach(d=>{const it=IT(d),w=it[2]*MW-1.5,x=X0()+d.slot*MW+.75,y=rowTop(d.row),fire=isFire(it),blk=isBlk(it);
    const t=texFor(d);
-   if(blk||fire){const dp=blk?60:58;const m=dmat(fire?'#b8322a':'#eef0f2');const uk=blk&&isUKK(it),u=uk?w/2-18:0,yy=blk?blkY(it):[4,BH-4],v2=blk&&is207(it);box(G.dev,x+u,y+yy[0],ZB,x+w-u,y+yy[1],ZB+(uk?34:dp),m);if(uk){const mm=x+w/2;box(G.dev,mm-23,y+32,ZB+34,mm+23,y+91.3,ZB+dp,dmat('#ffffff'));box(G.dev,mm-19.5,y+16,ZB,mm+19.5,y+32,ZB+5,m)}
+   if(blk||fire){const dp=blk?60:58;const m=dmat(fire?'#b8322a':'#eef0f2');const uk=blk&&isUKK(it),u=uk?w/2-18:0,yy=blk?blkY(it):[4,BH-4],v2=blk&&is207(it);box(G.dev,x+u,y+yy[0],ZB,x+w-u,y+yy[1],ZB+(uk?34:dp),m);if(uk){const mm=x+w/2;box(G.dev,mm-23,y+32,ZB+34,mm+23,y+91.3,ZB+dp,mat(({y:'#f4c414',r:'#e3242b',b:'#2f7de1',g:'#27b04f'})[d.col||(/красн/i.test(it[9])?'r':/желт/i.test(it[9])?'y':/син|голуб/i.test(it[9])?'b':'g')],{roughness:.25}))/*SXREAL8*/;box(G.dev,mm-19.5,y+16,ZB,mm+19.5,y+32,ZB+5,m)}
     texPlane(G.dev,t,x,y,x+w,y+BH,ZB+dp+.9,0,1);
-    if(blk){const q=blkN(it),hm=mat('#101214');[[true,y+yy[0],1],[false,y+yy[1],-1]].forEach(([tp,ey,s])=>{for(let k=0;k<q[tp?0:1];k++){const bx=blkX(tp,k,it),cx=x+(d.flip?w-bx:bx);{const hw=uk?(tp?3.6:2.9):3.6,z0=uk?ZB+14:ZB+24,z1=uk?ZB+28:ZB+38;box(G.dev,cx-hw,ey-1.1*s,z0,cx+hw,ey+.9*s,z1,hm,{ns:1})}}})}
+    if(uk){/*SXREAL7*/const hm=mat('#15171a'),cl=mat('#c9ccd0'),fl=!!d.flip,X=bx=>x+(fl?w-bx:bx),T=y+yy[0],B=y+yy[1];const dsk=(cx,fy,z,r,s,m)=>add(G.dev,new T3.CylinderGeometry(r,r,1.2,22),m,cx,fy+.5*s,z,{ns:1});const faceIn=(fy,s)=>{for(let k=0;k<3;k++)dsk(X(blkX(true,k,it)),fy,ZB+24,3.4,s,hm)};const faceOut=(fy,s)=>{for(let k=0;k<3;k++){const cx=X(blkX(true,k,it));dsk(cx,fy,ZB+16,4.7,s,cl);dsk(cx,fy+.5*s,ZB+16,3.4,s,hm);box(G.dev,cx-1.4,fy,ZB+9.5,cx+1.4,fy+1.3*s,ZB+11.5,hm,{ns:1})}for(let k=0;k<4;k++)dsk(X(blkX(false,k,it)),fy,ZB+29,2.6,s,hm)};if(fl){faceOut(T,-1);faceIn(B,1)}else{faceIn(T,-1);faceOut(B,1)}}else if(blk){const q=blkN(it),hm=mat('#101214');[[true,y+yy[0],1],[false,y+yy[1],-1]].forEach(([tp,ey,s])=>{for(let k=0;k<q[tp?0:1];k++){const bx=blkX(tp,k,it),cx=x+(d.flip?w-bx:bx);{const hw=uk?(tp?3.6:2.9):3.6,z0=uk?ZB+14:ZB+24,z1=uk?ZB+28:ZB+38;box(G.dev,cx-hw,ey-1.1*s,z0,cx+hw,ey+.9*s,z1,hm,{ns:1})}}})}
     if(!v2)latch(x,uk?y+106-BH:y,w,blk?'#f2cf2a':0);return}
    const body=dmat(darkKind(it)?'#7d838b':'#eef0f2');const fy=LV(it)?[19,95]:[FY0,FY1];const me=new T3.Mesh(prof(w,fy[0],fy[1]),body);me.position.copy(P(x,y,ZB));me.castShadow=me.receiveShadow=true;G.dev.add(me);
    /* old oyna — tekstura (2D chizmaning o'rta qismi) */
@@ -137,7 +137,7 @@ function start(){
   applyOpt()}
  /* sim uchi: qayerdan va qanday kiradi */
  function endOf(ref,q0){if(ref[0]==='d'){const [i,pk]=ref.slice(1).split(':');const d=dev(+i);if(!d)return null;const it=IT(d);const tp=tpos(ref);if(!tp)return null;
-   if(isBlk(it))return{k:'e',x:q0.x,y:tp.y,dir:tp.dir,z:ZB+31};
+   if(isBlk(it))return{k:'e',x:q0.x,y:tp.y,dir:tp.dir,z:isUKK(it)?(pk[0]==='t'?ZB+24:ZB+29):ZB+31};
    return{k:'e',x:q0.x,y:tp.y,dir:tp.dir,z:ZH}}
   if(ref[0]==='N'||ref[0]==='P')return{k:'e',x:q0.x,y:busTop(),dir:-1,z:ZB+13};
   if(ref[0]==='I')return{k:'e',x:q0.x,y:IH-16,dir:1,z:ZB+20};
