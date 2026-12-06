@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aqlbek — IELTS Speaking</title>
+<meta name="theme-color" content="#0f1630">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* 2026-12-06: egasi uchun GoPrep'ga o'xshash IELTS Speaking imtihonchisi. Sun'iy intellekt — o'zimizniki (AQL dvigateli, pastda), Gemini/boshqa API yo'q. */
+:root{--bg:#0f1630;--bg2:#18214a;--card:#1d2858;--tx:#eef1ff;--mu:#9aa6d6;--ac:#ffcf3f;--ok:#3ddc97;--er:#ff6b81;--bl:#5b8cff;--ln:#2c3a78}
+body.light{--bg:#f4f6ff;--bg2:#e8ecff;--card:#fff;--tx:#1a2050;--mu:#5d6796;--ln:#d5dbf5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%}
+body{padding:env(safe-area-inset-top) 0 calc(20px + env(safe-area-inset-bottom))}
+.wrap{max-width:620px;margin:0 auto;padding:12px 14px}
+header{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+header h1{font-size:19px;margin:0;flex:1}header h1 small{display:block;font-size:12px;color:var(--mu);font-weight:500}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--ln);background:var(--bg2);color:var(--tx);font-size:18px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px;margin:10px 0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px;cursor:pointer;text-align:left;color:var(--tx);font:inherit}
+.mode b{display:block;font-size:16px}.mode span{font-size:13px;color:var(--mu)}.mode i{font-style:normal;font-size:26px}
+.mode.full{grid-column:1/-1;background:linear-gradient(135deg,#3b4fd6,#7a4ee0);border:0;color:#fff}.mode.full span{color:#e3e6ff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 18px;font:700 15px inherit;cursor:pointer;background:var(--bl);color:#fff}
+.btn.g{background:var(--bg2);color:var(--tx);border:1px solid var(--ln)}.btn.y{background:var(--ac);color:#222}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mu{color:var(--mu);font-size:13px}
+/* ---------- Aqlbek yuzi ---------- */
+#stage{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+#face{position:relative;width:170px;height:120px;border-radius:50px;background:#fff;border:5px solid var(--bl);box-shadow:0 10px 40px #5b8cff44;transition:border-color .3s,box-shadow .3s;animation:fl 3.4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-5px)}}
+#face .e{position:absolute;top:30px;width:20px;height:26px;border-radius:50%;background:#1b1f3b;transition:all .2s}
+#face .e.l{left:40px}#face .e.r{right:40px}
+#face .e::after{content:'';position:absolute;left:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#fff}
+#face .m{position:absolute;left:50%;top:72px;width:34px;height:14px;margin-left:-17px;border:5px solid #1b1f3b;border-top:0;border-radius:0 0 30px 30px;transition:all .18s}
+#face .c{position:absolute;top:58px;width:18px;height:8px;border-radius:50%;background:#ff9ebd;opacity:.7}#face .c.l{left:18px}#face .c.r{right:18px}
+#face .br{position:absolute;top:18px;width:24px;height:5px;border-radius:4px;background:#1b1f3b;opacity:0;transition:all .2s}#face .br.l{left:38px}#face .br.r{right:38px}
+#face.blink .e{transform:scaleY(.12)}
+#face.idle .e{animation:look 7s ease-in-out infinite}@keyframes look{0%,45%,100%{margin-left:0}55%,65%{margin-left:6px}75%,85%{margin-left:-6px}}
+#face.talk{border-color:var(--ac);box-shadow:0 10px 44px #ffcf3f66}
+#face.talk .m{height:20px;width:26px;margin-left:-13px;border-radius:50%;background:#1b1f3b;border:0;animation:tk .16s ease-in-out infinite alternate}
+@keyframes tk{from{transform:scaleY(.3)}to{transform:scaleY(1.05)}}
+#face.listen{border-color:var(--ok);box-shadow:0 0 0 0 #3ddc9788;animation:pl 1.4s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 #3ddc9788}70%{box-shadow:0 0 0 22px #3ddc9700}100%{box-shadow:0 0 0 0 #3ddc9700}}
+#face.listen .e{height:30px;width:22px;top:27px}#face.listen .m{width:20px;margin-left:-10px;height:8px}
+#face.think{border-color:#b18cff}#face.think .e{top:24px;margin-left:8px}#face.think .m{width:18px;margin-left:-4px;height:0;border-top:5px solid #1b1f3b;border-radius:0}
+#face.think .br.l{opacity:1;transform:rotate(-12deg) translateY(-3px)}
+#face.happy{border-color:var(--ac);box-shadow:0 0 40px 8px #ffcf3f77}
+#face.happy .e{height:14px;top:36px;border-radius:14px 14px 0 0;background:none;border:5px solid #1b1f3b;border-bottom:0}#face.happy .e::after{display:none}
+#face.happy .m{height:24px;width:44px;margin-left:-22px;background:#ff6a88;border-color:#1b1f3b}
+#face.hmm{border-color:var(--er)}#face.hmm .br.l{opacity:1;transform:rotate(14deg)}#face.hmm .br.r{opacity:1;transform:rotate(-14deg)}#face.hmm .m{border:5px solid #1b1f3b;border-bottom:0;border-radius:30px 30px 0 0;top:78px;width:26px;margin-left:-13px;height:10px}
+#say{min-height:52px;margin-top:14px;text-align:center;font-size:18px;font-weight:600;max-width:520px}
+#say.hid{filter:blur(6px)}
+#sub{font-size:13px;color:var(--mu);text-align:center;margin-top:4px}
+#live{min-height:60px;background:var(--bg2);border-radius:14px;padding:10px 12px;margin:12px 0;font-size:15px;color:var(--tx)}
+#live i{color:var(--mu)}
+#mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--ok);color:#06331f;font-size:34px;cursor:pointer;box-shadow:0 8px 24px #3ddc9755}
+#mic.on{background:var(--er);color:#fff;animation:pl 1.4s infinite}
+#mic:disabled{opacity:.4}
+.tm{font:800 22px ui-monospace,monospace;text-align:center;margin:6px 0}
+.cue{background:var(--bg2);border-left:4px solid var(--ac);border-radius:12px;padding:12px;margin:10px 0;text-align:left;font-size:15px}
+.cue b{display:block;margin-bottom:6px}.cue ul{margin:4px 0 0 18px;padding:0}
+/* natija */
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.bd{background:var(--bg2);border-radius:14px;padding:10px 4px;text-align:center}.bd b{display:block;font-size:24px}.bd span{font-size:11px;color:var(--mu)}
+.big{font-size:54px;font-weight:900;text-align:center;color:var(--ac);line-height:1}
+.tip{padding:8px 0;border-bottom:1px dashed var(--ln);font-size:14px}.tip:last-child{border:0}
+.er{background:#ff6b8133;border-bottom:2px solid var(--er);border-radius:4px}.gd{background:#3ddc9733;border-radius:4px}.fl{color:var(--er);text-decoration:line-through}
+.ans{font-size:14px;padding:8px 0;border-bottom:1px solid var(--ln)}.ans q{display:block;color:var(--mu);font-size:13px;quotes:none}
+.chart{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:8px}.chart div{flex:1;background:var(--bl);border-radius:6px 6px 0 0;position:relative;min-height:4px}.chart div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px}
+textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid var(--ln);background:var(--bg2);color:var(--tx);padding:10px;font:inherit}
+.chat{max-height:46vh;overflow:auto;padding:4px}.mg{padding:9px 12px;border-radius:16px;margin:6px 0;max-width:86%;font-size:15px}.mg.a{background:var(--bg2)}.mg.u{background:var(--bl);color:#fff;margin-left:auto}.mg .fx{display:block;font-size:12px;margin-top:4px;opacity:.9}
+.sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:50}.sheet.on{display:flex}
+.sheet>div{background:var(--card);width:100%;max-width:620px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:4px 0 10px}
+.seg{display:flex;gap:6px;margin:6px 0 12px}.seg button{flex:1;padding:9px;border-radius:12px;border:1px solid var(--ln);background:var(--bg2);color:var(--tx);font:inherit;cursor:pointer}.seg button.on{background:var(--bl);color:#fff;border-color:var(--bl)}
+.hide{display:none!important}
+</style></head><body>
+<div class="wrap">
+<header><h1>🎓 Aqlbek<small>IELTS Speaking — shaxsiy imtihonchi</small></h1><button class="ib" id="hlp">❓</button><button class="ib" id="cfg">⚙</button></header>
+
+<div id="vHome">
+ <div id="stage"><div id="face" class="idle"><i class="br l"></i><i class="br r"></i><i class="e l"></i><i class="e r"></i><i class="c l"></i><i class="c r"></i><i class="m"></i></div>
+  <div id="say">Hello! I'm Aqlbek, your speaking examiner.</div><div id="sub">Salom! Men bilan ingliz tilida gaplashing — men baholab, xatolarni ko'rsataman.</div></div>
+ <div id="homeBody">
+ <div class="modes">
+  <button class="mode full" data-m="full"><i>🏁</i><b>To'liq imtihon</b><span>Part 1 + 2 + 3 · ~12 daqiqa · Band ball</span></button>
+  <button class="mode" data-m="p1"><i>💬</i><b>Part 1</b><span>Qisqa savollar · 4 daq</span></button>
+  <button class="mode" data-m="p2"><i>🗂</i><b>Part 2</b><span>Cue card · 1+2 daq</span></button>
+  <button class="mode" data-m="p3"><i>🧠</i><b>Part 3</b><span>Muhokama · 4 daq</span></button>
+  <button class="mode" data-m="chat"><i>🗣</i><b>Erkin suhbat</b><span>Gaplashing, xatoni tuzatadi</span></button>
+ </div>
+ <div class="card" id="stats"></div>
+ </div>
+</div>
+
+<div id="vRun" class="hide">
+ <div id="runTop" class="row" style="justify-content:space-between"><span class="mu" id="prog"></span><button class="btn g" id="quit" style="padding:7px 12px">✕ Tugatish</button></div>
+ <div id="cueBox"></div>
+ <div class="tm" id="tmr"></div>
+ <div id="chatBox" class="chat hide"></div>
+ <div id="live"><i>Mikrofonni bosing va javob bering…</i></div>
+ <div class="row" style="justify-content:center;gap:16px">
+  <button class="btn g" id="rep" title="Savolni qayta eshitish">🔁</button>
+  <button id="mic">🎤</button>
+  <button class="btn g" id="skip" title="Keyingi">⏭</button>
+ </div>
+ <div class="row" style="justify-content:center;margin-top:10px"><button class="btn g" id="typeT" style="padding:7px 12px;font-size:13px">⌨️ Yozib javob berish</button></div>
+ <div id="typeBox" class="hide" style="margin-top:8px"><textarea id="ta" placeholder="Javobni inglizcha yozing…"></textarea><button class="btn" id="taGo" style="margin-top:6px;width:100%">Yuborish</button></div>
+</div>
+
+<div id="vRes" class="hide"></div>
+</div>
+
+<div class="sheet" id="shHelp"><div>
+ <h3>❓ Qanday ishlaydi</h3>
+ <div class="tip">1️⃣ <b>Rejim tanlang.</b> «To'liq imtihon» — haqiqiy IELTS Speaking kabi: Part 1 (o'zingiz haqingizda), Part 2 (kartochka: 1 daqiqa tayyorlanib, 2 daqiqa gapirasiz), Part 3 (muhokama).</div>
+ <div class="tip">2️⃣ <b>Aqlbek savol beradi</b> (ovoz bilan). Savol matni xira turadi — haqiqiy imtihondagidek quloq bilan tinglang. Ustiga bossangiz ko'rinadi. 🔁 — qayta eshitish.</div>
+ <div class="tip">3️⃣ <b>🎤 ni bosing va gapiring.</b> Tugatgach yana bosing. Mikrofon ishlamasa — «⌨️ Yozib javob berish».</div>
+ <div class="tip">4️⃣ <b>Natija:</b> 4 mezon bo'yicha Band (Fluency, Vocabulary, Grammar, Pronunciation), xatolaringiz qizil, yaxshi so'zlar yashil, har xato uchun o'zbekcha izoh va kuchliroq so'z takliflari.</div>
+ <div class="tip">5️⃣ <b>Erkin suhbat</b> — oddiy gaplashish; Aqlbek javob beradi va xatoingizni darhol tuzatadi.</div>
+ <div class="tip">🧠 <b>Sun'iy intellekt — o'zimizniki.</b> Gemini yoki boshqa pullik xizmat yo'q: baholash, xatolarni topish va suhbat shu sahifa ichida, telefoningizning o'zida ishlaydi. Ovozni so'zga aylantirish — telefon/brauzerning o'z funksiyasi (Chrome tavsiya).</div>
+ <div class="tip">📈 Natijalar telefoningizda saqlanadi, bosh sahifada o'sish grafigi.</div>
+ <button class="btn" style="width:100%;margin-top:10px" data-close>Tushunarli</button></div></div>
+
+<div class="sheet" id="shCfg"><div>
+ <h3>⚙ Sozlamalar</h3>
+ <div class="mu">Ko'rinish</div><div class="seg" id="sTheme"><button data-v="dark">🌙 Tungi</button><button data-v="light">☀️ Kunduzgi</button><button data-v="auto">🔄 Avto</button></div>
+ <div class="mu">Aqlbek talaffuzi</div><div class="seg" id="sAcc"><button data-v="en-GB">🇬🇧 British</button><button data-v="en-US">🇺🇸 American</button></div>
+ <div class="mu">Gapirish tezligi</div><div class="seg" id="sRate"><button data-v="0.8">Sekin</button><button data-v="0.95">O'rtacha</button><button data-v="1.08">Tez</button></div>
+ <div class="mu">Savol matni</div><div class="seg" id="sBlur"><button data-v="1">Xira (imtihondek)</button><button data-v="0">Ochiq</button></div>
+ <button class="btn g" id="clr" style="width:100%;margin-top:6px">🗑 Natijalar tarixini tozalash</button>
+ <button class="btn" style="width:100%;margin-top:10px" data-close>Yopish</button></div></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   AQL — o'zimizning IELTS Speaking sun'iy intellekti (2026-12-06, noldan).
+   Hech qanday tashqi AI yo'q: savollar banki, nutq tahlili (tezlik, to'xtalish,
+   so'z boyligi, grammatika qoidalari, bog'lovchilar, mavzuga moslik), Band hisobi,
+   kuchliroq so'z takliflari va suhbat dvigateli.
+   ===================================================================== */
+const AQL=(()=>{
+const P1={
+ 'Work or study':['Do you work or are you a student?','What do you like most about your job or studies?','Is there anything you would like to change about it?','What do you plan to do in the future?'],
+ 'Hometown':['Where is your hometown?','What do you like about your hometown?','Has your hometown changed much since you were a child?','Would you like to live there in the future?'],
+ 'Home':['Do you live in a house or an apartment?','Which room do you like the most in your home?','What would you change about your home?','Do you plan to live there for a long time?'],
+ 'Food':['What kind of food do you like?','Do you prefer eating at home or in restaurants?','Can you cook? What can you make?','Is there any food you disliked as a child?'],
+ 'Free time':['What do you usually do in your free time?','Do you prefer spending free time alone or with others?','Did you have the same hobbies when you were younger?','Is there a new hobby you would like to try?'],
+ 'Weather':['What is the weather like in your country?','What kind of weather do you like best?','Does the weather affect your mood?','Do you check the weather forecast every day?'],
+ 'Technology':['How often do you use your mobile phone?','Which app do you use the most?','Do you think people spend too much time on their phones?','What technology would you like to have in the future?'],
+ 'Friends':['Do you have many friends?','How often do you meet your friends?','What do you usually do together?','Is it easy to make new friends as an adult?'],
+ 'Travel':['Do you like travelling?','Where did you go on your last trip?','Do you prefer travelling alone or with family?','Which country would you like to visit?'],
+ 'Shopping':['Do you enjoy shopping?','Do you prefer shopping online or in stores?','What was the last thing you bought?','Do you think people buy too many things nowadays?'],
+ 'Sport':['Do you like sport?','What sport is popular in your country?','Did you do any sport at school?','Do you think children should do more sport?'],
+ 'Music':['What kind of music do you like?','When do you usually listen to music?','Have you ever learnt to play an instrument?','Has your taste in music changed over the years?']
+};
+const P2=[
+ {t:'Describe a person who has influenced you.',b:['who this person is','how you know them','what they have done','and explain why they influenced you'],p3:['What qualities make a good role model?','Do famous people have a responsibility to behave well?','Who has more influence on children, parents or teachers?','How has social media changed who young people admire?'],k:['person','influence','father','mother','teacher','friend','admire','respect','role','model']},
+ {t:'Describe a place you visited that you would like to go back to.',b:['where it is','when you went there','what you did there','and explain why you want to return'],p3:['Why do people like to travel?','How does tourism affect local people?','Is it better to travel in your own country or abroad?','How will travel change in the future?'],k:['place','visit','city','trip','travel','beautiful','mountain','sea','return']},
+ {t:'Describe a skill you would like to learn.',b:['what the skill is','why you want to learn it','how you would learn it','and explain how it would help you'],p3:['What skills are important for young people today?','Is it better to learn from a teacher or online?','Why do some people stop learning new things?','Should schools teach more practical skills?'],k:['skill','learn','practice','course','teacher','online','improve']},
+ {t:'Describe an important decision you made.',b:['what the decision was','when you made it','how you made it','and explain why it was important'],p3:['What decisions do young people find difficult?','Should parents make decisions for their children?','Do people make better decisions with age?','How can people make better decisions?'],k:['decision','decide','choose','choice','important','future','career']},
+ {t:'Describe a piece of technology you find useful.',b:['what it is','how you use it','how long you have had it','and explain why it is useful'],p3:['How has technology changed communication?','Do older people find technology difficult?','Can technology make people lazy?','What jobs will disappear because of technology?'],k:['phone','computer','laptop','app','technology','internet','device','useful']},
+ {t:'Describe a book or film that you enjoyed.',b:['what it was','when you read or watched it','what it was about','and explain why you enjoyed it'],p3:['Do people read less than before?','Are films better than books for learning?','Should children read more classic books?','How do films influence society?'],k:['book','film','movie','story','character','read','watch','author']},
+ {t:'Describe a time you helped someone.',b:['who you helped','when it was','how you helped them','and explain how you felt about it'],p3:['Why do people help strangers?','Should helping others be taught at school?','Do people help each other less in big cities?','What can governments do to help poor people?'],k:['help','helped','someone','neighbour','friend','problem','support','felt']},
+ {t:'Describe a celebration you enjoyed.',b:['what it was','where it took place','who was there','and explain why you enjoyed it'],p3:['Why are celebrations important in a culture?','Are traditional celebrations changing?','Do people spend too much money on weddings?','How do young and old people celebrate differently?'],k:['celebration','wedding','birthday','holiday','party','family','navruz','eid','festival']},
+ {t:'Describe a goal you want to achieve.',b:['what the goal is','when you set it','what you are doing to achieve it','and explain why it matters to you'],p3:['Is it important to have goals?','Do young people have realistic goals?','What stops people from reaching their goals?','Should companies set goals for workers?'],k:['goal','achieve','plan','dream','future','work','business']},
+ {t:'Describe a job you would like to do.',b:['what the job is','what skills it needs','how you could get it','and explain why you would like it'],p3:['What makes a job satisfying?','Is salary the most important thing?','Will robots take many jobs?','Should people stay in one job all their life?'],k:['job','work','career','salary','company','skills','engineer','business']},
+ {t:'Describe your favourite season.',b:['which season it is','what the weather is like','what you do then','and explain why you like it'],p3:['How does weather affect people\'s lives?','Is climate change noticeable in your country?','Do people prefer hot or cold countries?','How can we protect the environment?'],k:['season','summer','winter','spring','autumn','weather','warm','cold','snow']},
+ {t:'Describe a useful website or app.',b:['what it is','how you found it','what you use it for','and explain why it is useful'],p3:['Should children use apps for learning?','Are people too dependent on the internet?','How can people check if information online is true?','Will online learning replace schools?'],k:['app','website','internet','online','use','useful','learn','telegram','youtube']}
+];
+const STOP=new Set('i me my we our you your he she it its they them their a an the and or but so of to in on at for with is am are was were be been being have has had do does did this that these those there here what which who whom how why when where can could would should will shall may might must very really just also not no yes if then than too as by from about into out up down over again more most some any all each other such only own same few lot lots like think because im dont its thats'.split(' '));
+const FILL=['um','uh','erm','er','ah','hmm','like','you know','i mean','actually','basically','sort of','kind of'];
+const LINK=['however','moreover','furthermore','in addition','although','even though','whereas','on the other hand','for example','for instance','such as','as a result','therefore','that is why','because of','due to','in my opinion','personally','to be honest','first of all','firstly','secondly','finally','in conclusion','overall','instead','apart from','not only','as well as','while','unless','otherwise','nevertheless','consequently','in fact','as far as i know','i would say','what i mean is','to sum up','especially','particularly'];
+const ADV='absolutely abundant accomplish acquire adequate advantageous affordable anticipate apparent appreciate approach appropriate aspect assume attain beneficial broaden burden capable challenging circumstances commitment competitive comprehensive considerable consistent contemporary convenient crucial cuisine curious decline dedicated demanding determined diverse dramatically efficient eliminate emphasize encounter enhance enormous enthusiastic essential evaluate eventually evident exceptional exhausting expand expertise exposure fascinating feasible flexible flourish fortunate fundamental generous genuine gradually hectic hospitable ideal immense impressive incredibly indispensable inevitable influential innovative insight inspiring intense invaluable lifestyle magnificent maintain memorable meaningful minimal moderate motivated nostalgic notable numerous obligation obvious occasionally outstanding overwhelming particularly perspective phenomenon picturesque pleasant potential precious predominantly prestigious primarily priority profound prosperous pursue rapidly reasonable recommend relevant reliable remarkable remote reputation resilient rewarding significant sophisticated spectacular stimulating straightforward substantial sufficient sustainable thrilling tremendous typically ultimately unforgettable unique valuable variety vibrant vital widespread worthwhile acknowledge adapt alternatively beneficial cherish compelling cosy crowded delighted devoted distinctive eager elderly encourage engaging enrich exaggerate frustrating fulfilling heritage humble hustle ingredients interact landscape leisure linger mesmerising multicultural opportunity peaceful perceive preserve rural urban spacious tranquil virtual'.split(' ');
+const IDM=['piece of cake','once in a blue moon','over the moon','hit the books','a breath of fresh air','in the long run','at the end of the day','the best of both worlds','under the weather','up to date','keep in touch','make ends meet','time flies','on the go','cost an arm and a leg','second to none','a big fan of','broaden my horizons','step out of my comfort zone','from time to time','by and large','when it comes to','on a regular basis','to a certain extent','be keen on','can\'t stand','look forward to','get the hang of','run in the family','learn by heart'];
+const BASIC={good:['beneficial','excellent','valuable','rewarding'],bad:['harmful','unpleasant','terrible','disappointing'],big:['enormous','huge','spacious','massive'],nice:['pleasant','lovely','delightful','charming'],very:['extremely','incredibly','remarkably'],important:['crucial','essential','vital','significant'],interesting:['fascinating','engaging','intriguing'],happy:['delighted','thrilled','content'],like:['be keen on','be fond of','enjoy','adore'],beautiful:['stunning','picturesque','breathtaking'],many:['numerous','a great number of','countless'],'a lot of':['a great deal of','plenty of','a wide range of'],think:['believe','reckon','I\'d say'],small:['tiny','compact','modest'],help:['assist','support'],get:['obtain','receive','acquire'],thing:['aspect','issue','item'],difficult:['challenging','demanding','tough'],easy:['straightforward','effortless'],tired:['exhausted','worn out'],busy:['hectic','swamped'],famous:['well-known','renowned'],old:['elderly','ancient','traditional'],funny:['hilarious','amusing'],boring:['dull','monotonous'],delicious:['mouth-watering','tasty']};
+const SUB=['because','which','who','that','when','if','although','while','since','unless','whereas','so that','in order to','would','could','might','have been','has been','had','used to','will be','going to','being','to be honest','what i'];
+/* Grammatika qoidalari: [regex, to'g'risi(fn yoki matn), o'zbekcha izoh] */
+const AUX=/\b(does|did|doesn't|didn't|can|can't|could|will|won't|would|should|may|might|must|to|let|make|makes|help|helps|does not|did not|cannot|will not|i)\s*$/;
+const G=[
+ [/\b(he|she|it|my (?:father|mother|brother|sister|friend|son|daughter|wife|husband|teacher|boss))\s+(don't|dont)\b/g,(m,a)=>a+' doesn\'t','He/she/it bilan «doesn\'t» ishlatiladi.'],
+ [/\b(he|she|it|my (?:father|mother|brother|sister|friend|son|daughter|wife|husband|teacher|boss))\s+have\b/g,(m,a)=>a+' has','He/she/it bilan «has».'],
+ [/\bi\s+is\b/g,'I am','«I» bilan «am».'],
+ [/\b(you|we|they)\s+is\b/g,(m,a)=>a+' are','You/we/they bilan «are».'],
+ [/\b(you|we|they)\s+was\b/g,(m,a)=>a+' were','You/we/they bilan «were».'],
+ [/\b(people|children|my parents|they)\s+is\b/g,(m,a)=>a+' are','Ko\'plik ot bilan «are» ishlatiladi.'],
+ [/\b(i|you|we|they)\s+(has)\b/g,(m,a)=>a+' have','I/you/we/they bilan «have».'],
+ [/\b(i|you|we|they)\s+(am|are)\s+agree\b/g,(m,a)=>a+' agree','«Agree» — fe\'l: «I agree», «I am agree» emas.'],
+ [/\bmore\s+(better|worse|bigger|smaller|easier|happier|cheaper|faster|harder|older|younger)\b/g,(m,a)=>a,'Ikki marta qiyoslash: faqat «'+'better» (more siz).'],
+ [/\bmost\s+(best|biggest|easiest|worst|happiest)\b/g,(m,a)=>'the '+a,'«Most best» emas — «the best».'],
+ [/\ba\s+(?!uni|use|usu|euro|one|once)([aeiou]\w+)/g,(m,a)=>'an '+a,'Unli tovushdan oldin «an».'],
+ [/\ban\s+(?!hour|honest|honour|heir|mba|mp3|x)([bcdfgjklmnpqrstvwxyz]\w+)/g,(m,a)=>'a '+a,'Undosh tovushdan oldin «a».'],
+ [/\bdid(n't| not)?\s+(went|saw|came|ate|took|made|got|bought|was|had|did|gave|wrote|told)\b/g,(m,a,b)=>'did'+(a||'')+' '+({went:'go',saw:'see',came:'come',ate:'eat',took:'take',made:'make',got:'get',bought:'buy',was:'be',had:'have',did:'do',gave:'give',wrote:'write',told:'tell'})[b],'«Did» dan keyin fe\'lning 1-shakli keladi.'],
+ [/\b(i|you|we|they)\s+(am|are|'m)\s+(work|live|study|like|go|have|want|know|think|need|play)\b/g,(m,a,b,c)=>a+' '+c,'«Am/are» + fe\'l emas: «I work» yoki «I am working».'],
+ [/\bpeoples\b/g,'people','«People» o\'zi ko\'plik.'],
+ [/\bmuch\s+(people|friends|things|books|cars|problems|places|countries|children|students)\b/g,(m,a)=>'many '+a,'Sanaladigan otlar bilan «many».'],
+ [/\bmany\s+(money|time|information|advice|water|work|traffic|food|furniture)\b/g,(m,a)=>'much '+a,'Sanalmaydigan otlar bilan «much».'],
+ [/\b(informations|advices|furnitures|homeworks|equipments|knowledges|luggages)\b/g,m=>m.slice(0,-1),'Bu so\'z sanalmaydi — oxiriga -s qo\'shilmaydi.'],
+ [/\bexplain me\b/g,'explain to me','«Explain to me».'],
+ [/\bdiscuss about\b/g,'discuss','«Discuss» dan keyin «about» kerak emas.'],
+ [/\bsince\s+(\d+|two|three|four|five|six|ten|many|several|a few)\s+(years|months|weeks|days)\b/g,(m,a,b)=>'for '+a+' '+b,'Muddat uchun «for», boshlanish nuqtasi uchun «since».'],
+ [/\bi\s+(am|'m)\s+(living|working|studying)\s+(here\s+)?(since|for)\b/g,(m,a,b,c,d)=>'I have been '+b+' '+(c||'')+d,'«…dan beri» — Present Perfect: «I have been living».'],
+ [/\bon\s+(the\s+)?(morning|evening|afternoon)\b(?!\s+of)/g,(m,a,b)=>'in the '+b,'«In the morning/evening».'],
+ [/\bin\s+(the\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g,(m,a,b)=>'on '+b,'Hafta kunlari bilan «on».'],
+ [/\bvery\s+(enjoy|like|love|want|hate)\b/g,(m,a)=>'really '+a,'Fe\'l oldidan «very» emas — «really».'],
+ [/\bmake\s+(homework|sport|sports|exercise|research)\b/g,(m,a)=>'do '+a,'Bu so\'zlar bilan «do».'],
+ [/\bdo\s+(a mistake|mistakes|a decision|decisions|friends|a noise|money)\b/g,(m,a)=>'make '+a,'Bu so\'zlar bilan «make».'],
+ [/\bi\s+(am|'m)\s+born\b/g,'I was born','Tug\'ilish — o\'tgan zamon: «I was born».'],
+ [/\beveryone\s+(have|are|were|like|want)\b/g,(m,a)=>'everyone '+({have:'has',are:'is',were:'was',like:'likes',want:'wants'})[a],'«Everyone» birlikda: has/is.'],
+ [/\b(can|must|should|could|will|would)\s+to\s+(\w+)/g,(m,a,b)=>a+' '+b,'Modal fe\'ldan keyin «to» kerak emas.'],
+ [/\b(want|need|plan|decided|hope|try|tried)\s+(go|eat|buy|see|visit|study|work|learn|become|live|travel)\b/g,(m,a,b)=>a+' to '+b,'Bu fe\'ldan keyin «to» kerak.'],
+ [/\b(enjoy|enjoys|avoid|finish|mind|suggest|keep|consider)\s+to\s+(\w+)/g,(m,a,b)=>a+' '+(b.endsWith('e')&&!b.endsWith('ee')?b.slice(0,-1):b)+'ing','Bu fe\'ldan keyin -ing: «enjoy reading».'],
+ [/\bdepends?\s+of\b/g,m=>m.replace('of','on'),'«Depend on».'],
+ [/\bmarried\s+with\b/g,'married to','«Married to».'],
+ [/\blisten\s+(music|songs|the radio|podcasts)\b/g,(m,a)=>'listen to '+a,'«Listen to».'],
+ [/\bborn\s+on\s+(\d{4})\b/g,(m,a)=>'born in '+a,'Yil bilan «in».'],
+ [/\b(i|we|they)\s+(didn't|don't|did not|do not|can't)\s+(\w+)\s+nothing\b/g,(m,a,b,c)=>a+' '+b+' '+c+' anything','Ingliz tilida ikki inkor bo\'lmaydi: «didn\'t … anything».'],
+ [/\bhow\s+it\s+(is|was)\s+called\b/g,(m,a)=>'what '+a+' it called','«What is it called?».'],
+ [/\bthe\s+(nature|society|life)\s+is\b/g,(m,a)=>a+' is','Umumiy ma\'noda «the» kerak emas.'],
+ [/\bi\s+(go|went|come|came)\s+to\s+(home)\b/g,(m,a)=>'I '+a+' home','«Go home» — «to» kerak emas.']
+];
+/* uchinchi shaxs -s tushib qolishi: he like → he likes (oldida does/can/... bo'lmasa) */
+const V3=['like','live','work','go','want','need','think','play','study','love','have','watch','enjoy','know','say','make','take','help','use','read','teach','speak','come','get','prefer'];
+const s3=v=>v==='have'?'has':v==='go'?'goes':/(ch|sh|s|x|o)$/.test(v)?v+'es':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ies':v+'s';
+const toks=t=>t.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function grammar(text){
+ const low=' '+text.toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ')+' ';const out=[];
+ G.forEach(([re,fix,why])=>{re.lastIndex=0;let m;while((m=re.exec(low))){const wrong=m[0].trim();const right=typeof fix==='function'?fix(...m):fix;if(wrong!==right.trim())out.push({wrong,right:right.trim(),why})}});
+ const r3=new RegExp('\\b(he|she|it|my (?:father|mother|brother|sister|friend|teacher)|everybody|nobody)\\s+('+V3.join('|')+')\\b','g');let m;
+ while((m=r3.exec(low))){const pre=low.slice(0,m.index);if(AUX.test(pre)||/\b(does|did|can|will|would|should|could|may|might|must|let|make|help|to|doesn't|didn't)\s+$/.test(pre))continue;if(/\b(when|if|that|what)\s+$/.test(pre)&&m[1]==='it')continue;out.push({wrong:m[0],right:m[1]+' '+s3(m[2]),why:'He/she/it bilan hozirgi zamonda fe\'lga -s qo\'shiladi.'})}
+ const seen=new Set();return out.filter(e=>!seen.has(e.wrong)&&seen.add(e.wrong));
+}
+const cnt=(low,arr)=>arr.reduce((n,w)=>n+(low.match(new RegExp('\\b'+w.replace(/'/g,"'")+'\\b','g'))||[]).length,0);
+const r5=x=>Math.max(3,Math.min(9,Math.round(x*2)/2));
+/* Bitta javob tahlili */
+function analyze(text,secs,conf,q,kw){
+ const t=toks(text),n=t.length,low=' '+t.join(' ')+' ';
+ const fil=cnt(low,FILL),lk=LINK.filter(w=>low.includes(' '+w+' ')),adv=[...new Set(t.filter(w=>ADV.includes(w)))],idm=IDM.filter(w=>low.includes(w));
+ const sub=cnt(low,SUB),uniq=new Set(t.slice(0,160).filter(w=>!STOP.has(w))).size/Math.max(1,Math.min(160,t.filter(w=>!STOP.has(w)).length));
+ const errs=grammar(text);const basic={};Object.keys(BASIC).forEach(b=>{const c=(low.match(new RegExp('\\b'+b+'\\b','g'))||[]).length;if(c)basic[b]=c});
+ let rep=0;for(let i=1;i<n;i++)if(t[i]===t[i-1]&&!['very','so','that','had'].includes(t[i]))rep++;
+ const qk=toks(q||'').filter(w=>!STOP.has(w)&&w.length>3).concat(kw||[]);const rel=qk.length?t.filter(w=>qk.some(k=>w.startsWith(k.slice(0,5)))).length:1;
+ const wpm=secs>3?n/(secs/60):0;
+ return {text,n,secs,wpm,fil,lk,adv,idm,sub,uniq,errs,basic,rep,rel,conf};
+}
+/* Butun sessiya → Band */
+function score(list,mode){
+ const A=list.filter(x=>x.n>0);if(!A.length)return null;
+ const N=A.reduce((s,x)=>s+x.n,0),S=A.reduce((s,x)=>s+x.secs,0),fil=A.reduce((s,x)=>s+x.fil,0),rep=A.reduce((s,x)=>s+x.rep,0);
+ const lk=new Set(A.flatMap(x=>x.lk)),adv=new Set(A.flatMap(x=>x.adv)),idm=new Set(A.flatMap(x=>x.idm)),sub=A.reduce((s,x)=>s+x.sub,0),errs=A.flatMap(x=>x.errs);
+ const avgLen=N/A.length,wpm=S>5?N/(S/60):0,typed=A.every(x=>x.typed);
+ // Fluency & Coherence
+ let fc=wpm?(wpm<55?4.5:wpm<75?5.5:wpm<95?6:wpm<120?6.5:wpm<150?7:7):6;
+ fc+=lk.size>=8?1.5:lk.size>=5?1:lk.size>=3?0.5:lk.size===0?-0.5:0;
+ const fr=fil/Math.max(1,N)*100;fc-=fr>8?1:fr>4?0.5:0;fc-=rep/Math.max(1,N)*100>3?0.5:0;
+ fc-=avgLen<12?1.5:avgLen<25?0.5:0;if(avgLen>45)fc+=0.5;
+ // Lexical Resource
+ const u=A.reduce((s,x)=>s+x.uniq*x.n,0)/N;let lr=u<0.45?4.5:u<0.55?5.5:u<0.65?6:u<0.75?6.5:7;
+ const ad100=adv.size/Math.max(1,N)*100;lr+=ad100>=5?1.5:ad100>=3?1:ad100>=1.5?0.5:-0.5;lr+=idm.size>=2?0.5:idm.size?0.25:0;
+ const bs=Object.values(A.reduce((o,x)=>{for(const k in x.basic)o[k]=(o[k]||0)+x.basic[k];return o},{}));if(bs.some(c=>c>=4))lr-=0.5;if(N<60)lr-=0.5;
+ // Grammar
+ const e100=errs.length/Math.max(1,N)*100;let gr=e100===0?7.5:e100<1?7:e100<2?6.5:e100<3.5?6:e100<5?5.5:e100<8?5:4.5;
+ const s100=sub/Math.max(1,N)*100;gr+=s100>=6?1:s100>=3.5?0.5:s100<1?-1:0;if(N<40)gr-=0.5;
+ // Pronunciation (taxminiy: tanish ishonchliligi + tezlik)
+ const cs=A.filter(x=>x.conf>0).map(x=>x.conf);let pr,prN='';
+ if(typed){pr=null;prN='Yozib javob berildi — talaffuz baholanmadi.'}
+ else if(cs.length){const c=cs.reduce((a,b)=>a+b)/cs.length;pr=c>0.92?7.5:c>0.86?7:c>0.8?6.5:c>0.72?6:c>0.62?5.5:5;if(wpm&&wpm<60)pr-=0.5}
+ else{pr=r5((fc+gr)/2);prN='Bu brauzer aniqlik ko\'rsatkichini bermadi — talaffuz taxminiy.'}
+ fc=r5(fc);lr=r5(lr);gr=r5(gr);if(pr!=null)pr=r5(pr);
+ const arr=[fc,lr,gr].concat(pr==null?[]:[pr]),av=arr.reduce((a,b)=>a+b)/arr.length;const ov=Math.floor(av*4)/4,fr2=ov-Math.floor(ov);
+ const overall=Math.floor(ov)+(fr2>=0.75?1:fr2>=0.25?0.5:0);
+ return {fc,lr,gr,pr,prN,overall:Math.max(3,Math.min(9,overall)),N,S,wpm:Math.round(wpm),fil,lk:[...lk],adv:[...adv],idm:[...idm],errs,sub,avgLen:Math.round(avgLen)};
+}
+/* Maslahatlar (o'zbekcha) */
+function tips(R,A){
+ const T=[];
+ if(R.wpm&&R.wpm<80)T.push('🐢 Tezlik: daqiqasiga '+R.wpm+' so\'z. 7+ uchun ~110–140 kerak. Har kuni 2 daqiqa ovoz chiqarib o\'qing.');
+ if(R.fil>3)T.push('🔇 «um, uh, like» '+R.fil+' marta. O\'ylash uchun to\'xtalish o\'rniga: «Well, let me think…», «That\'s an interesting question…».');
+ if(R.avgLen<25)T.push('📏 Javoblar qisqa (o\'rtacha '+R.avgLen+' so\'z). Formula: javob + sabab + misol. Masalan: «Yes, I do, because… For example, last week…».');
+ if(R.lk.length<4)T.push('🔗 Bog\'lovchilar kam. Ishlating: however, for example, on the other hand, as a result, personally.');
+ if(R.adv.length<4)T.push('📚 Kuchli so\'zlar kam. Oddiy so\'zlarni almashtiring (pastdagi «Kuchliroq so\'zlar»).');
+ if(R.sub<3)T.push('🧩 Murakkab gaplar kam. Qo\'shing: «which…», «although…», «If I had…, I would…», «I used to…».');
+ if(R.errs.length)T.push('✏️ '+R.errs.length+' ta grammatik xato — pastda har biri izohi bilan.');
+ if(!T.length)T.push('🌟 Ajoyib! Endi idioma va murakkab zamonlar bilan 8+ ga intiling.');
+ const up={};A.forEach(x=>{for(const k in x.basic)up[k]=(up[k]||0)+x.basic[k]});
+ return {T,up:Object.entries(up).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,c])=>({k,c,s:BASIC[k]}))};
+}
+/* Javobni ranglab ko'rsatish */
+function mark(text,a){
+ let h=esc(text);a.errs.forEach(e=>{const re=new RegExp('\\b('+e.wrong.split(' ').map(w=>w.replace(/[.*+?^${}()|[\]\\']/g,'\\$&')).join('\\s+')+')\\b','i');h=h.replace(re,'<span class="er" title="'+esc(e.right)+'">$1</span>')});
+ a.adv.concat(a.lk).forEach(w=>{h=h.replace(new RegExp('\\b('+w+')\\b(?![^<]*>)','i'),'<span class="gd">$1</span>')});return h;
+}
+/* Imtihonchi reaksiyalari va savolni chuqurlashtirish */
+const REACT=['Thank you.','Okay.','I see.','Right.','Alright.','Thanks.'];
+const FOLLOW=['Why is that?','Could you tell me a little more about that?','Can you give me an example?','Why do you think so?'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function followUp(a){return a.n<14?pick(FOLLOW):null}
+/* ---------- Erkin suhbat dvigateli ---------- */
+const ME={name:'I\'m Aqlbek, your speaking partner. I was built from scratch for you, right here in Uzbekistan.',age:'I\'m quite young — I was created in December 2026!',from:'I live inside this app, but my heart is in Uzbekistan.',like:'I love listening to people talk about their lives. Every story teaches me new words.',food:'I can\'t eat, but people tell me plov is the king of Uzbek food. Do you agree?',hobby:'My hobby is collecting good English sentences — like the ones you say!',weather:'I don\'t feel the weather, but I hear December in Uzbekistan is pretty cold.',how:'I\'m doing great, thank you for asking! How about you?'};
+const TOPW={family:['family','mother','father','brother','sister','parents','son','daughter','wife','children'],work:['work','job','business','shop','office','company','boss','customer','electrician','electric'],study:['study','university','school','english','ielts','exam','teacher','lesson'],food:['food','eat','plov','cook','restaurant','meal','breakfast','dinner'],travel:['travel','trip','country','city','visit','tashkent','namangan','samarkand'],sport:['sport','football','gym','run','swim','team'],tech:['phone','computer','app','internet','telegram','youtube','instagram','ai','video'],free:['hobby','free','weekend','music','film','movie','book','game']};
+const TQ={family:['How many people are there in your family?','Who are you closest to in your family?','What do you usually do together as a family?'],work:['What do you enjoy most about your work?','What is the most challenging part of your job?','How did you start doing this work?'],study:['Why are you learning English?','What band score are you aiming for?','What is the hardest part of English for you?'],food:['What is your favourite dish?','Who is the best cook in your family?','Do you prefer home-made food or eating out?'],travel:['Which place in Uzbekistan would you recommend to a tourist?','Where would you like to travel next?','What was your most memorable trip?'],sport:['How often do you do sport?','Which team do you support?','Why do you think sport is important?'],tech:['Which app do you use the most?','How has technology changed your work?','Do you think AI will change our lives?'],free:['What do you do to relax?','What was the last film you watched?','Is there a hobby you would like to start?']};
+function chat(text,st){
+ const low=text.toLowerCase(),t=toks(text);st.turn=(st.turn||0)+1;
+ const fix=grammar(text);let r='';
+ if(/\b(your name|who are you)\b/.test(low))r=ME.name;else if(/how old are you/.test(low))r=ME.age;else if(/where are you from|where do you live/.test(low))r=ME.from;
+ else if(/how are you/.test(low))r=ME.how;else if(/\byou like\b|\byour hobby\b/.test(low))r=ME.hobby;else if(/\b(you|your)\b.*\b(food|eat)\b/.test(low))r=ME.food;
+ else if(/^(hi|hello|hey|good (morning|afternoon|evening)|assalomu)/.test(low))r=pick(['Hello! Nice to talk to you.','Hi there! How is your day going?','Good to see you!']);
+ else if(/\b(bye|goodbye|see you)\b/.test(low))r='It was lovely talking to you. See you next time — keep practising!';
+ let topic=Object.keys(TOPW).find(k=>TOPW[k].some(w=>t.includes(w)));
+ const kw=t.filter(w=>!STOP.has(w)&&w.length>3).sort((a,b)=>b.length-a.length)[0];
+ if(!r){
+  const ack=t.length<4?pick(['Hmm, could you say a bit more?','Tell me more!','Go on, I\'m listening.']):
+   /\b(sad|tired|bad|ill|sick|problem|difficult|hard)\b/.test(low)?pick(['Oh, I\'m sorry to hear that.','That sounds tough.','I hope things get better soon.']):
+   /\b(happy|great|good|love|enjoy|amazing|excited)\b/.test(low)?pick(['That\'s wonderful!','How lovely!','That sounds great!']):
+   pick(['That\'s interesting.','I see.','Really? That\'s nice.','Oh, I didn\'t know that.']);
+  let q;if(topic&&TQ[topic]){const left=TQ[topic].filter(x=>!(st.asked||[]).includes(x));q=left.length?left[0]:null}
+  if(!q&&kw)q=pick(['What do you like most about '+kw+'?','Why is '+kw+' important to you?','How long have you been interested in '+kw+'?','Can you tell me more about '+kw+'?']);
+  if(!q){const all=Object.values(TQ).flat().filter(x=>!(st.asked||[]).includes(x));q=pick(all.length?all:['What else would you like to talk about?'])}
+  (st.asked=st.asked||[]).push(q);r=ack+' '+q;
+ }
+ return {r,fix,a:analyze(text,0,0,'',[])};
+}
+return {P1,P2,analyze,score,tips,mark,followUp,REACT,pick,chat,esc};
+})();
+
+/* =========================== Ilova =========================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('ielts_'+k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem('ielts_'+k,JSON.stringify(v))};
+const CFG=Object.assign({theme:'dark',acc:'en-GB',rate:'0.95',blur:'1'},LS.get('cfg',{}));
+function applyTheme(){const l=CFG.theme==='light'||(CFG.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);document.body.classList.toggle('light',l)}
+applyTheme();
+/* ---- yuz ---- */
+const F=$('#face');let fst='idle';
+const face=s=>{fst=s;F.className=s};
+(function bl(){if(fst==='idle'||fst==='listen'){F.classList.add('blink');setTimeout(()=>F.classList.remove('blink'),130)}setTimeout(bl,2200+Math.random()*2800)})();
+/* ---- ovoz (TTS) ---- */
+let VO=[];const loadV=()=>{VO=speechSynthesis.getVoices()};if('speechSynthesis'in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function speak(t){return new Promise(res=>{if(!('speechSynthesis'in window)){res();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=CFG.acc;u.rate=+CFG.rate;
+ const v=VO.filter(v=>v.lang.replace('_','-').startsWith(CFG.acc));u.voice=v.find(v=>/natural|neural|google|daniel|serena|libby|sonia|aria|jenny/i.test(v.name))||v[0]||VO.find(v=>/^en/.test(v.lang))||null;
+ face('talk');let done=false;const end=()=>{if(done)return;done=true;if(fst==='talk')face('idle');res()};u.onend=end;u.onerror=end;setTimeout(end,600+t.length*95);speechSynthesis.speak(u)})}
+/* ---- nutqni tanish ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recOn=false,finals=[],interim='',tStart=0,onStop=null;
+function recStart(){
+ if(!SR){$('#typeBox').classList.remove('hide');$('#live').innerHTML='<i>Bu brauzerda mikrofon tanish yo\'q — yozib javob bering (Chrome tavsiya).</i>';return false}
+ finals=[];interim='';tStart=Date.now();recOn=true;$('#mic').classList.add('on');$('#mic').textContent='⏹';face('listen');
+ const go=()=>{rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finals.push({t:r[0].transcript.trim(),c:r[0].confidence||0});else interim+=r[0].transcript}showLive()};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){recOn=false;$('#live').innerHTML='<i>Mikrofonga ruxsat berilmadi. Brauzer sozlamasidan ruxsat bering yoki yozib javob bering.</i>';$('#typeBox').classList.remove('hide');resetMic()}};
+  rec.onend=()=>{if(recOn)try{go()}catch(x){}};
+  try{rec.start()}catch(x){}};
+ go();return true}
+function showLive(){const t=finals.map(f=>f.t).join(' ');$('#live').innerHTML=(t?AQL.esc(t):'')+(interim?' <i>'+AQL.esc(interim)+'</i>':'')||'<i>Tinglayapman…</i>'}
+function resetMic(){$('#mic').classList.remove('on');$('#mic').textContent='🎤'}
+function recStop(){if(!recOn)return null;recOn=false;try{rec.stop()}catch(x){}resetMic();
+ const text=(finals.map(f=>f.t).join(' ')+' '+interim).trim();const cs=finals.filter(f=>f.c>0).map(f=>f.c);
+ return {text,secs:(Date.now()-tStart)/1000,conf:cs.length?cs.reduce((a,b)=>a+b)/cs.length:0}}
+/* ---- taymer ---- */
+let TM=null;function timer(sec,label,onEnd){clearInterval(TM);let s=sec;const show=()=>$('#tmr').textContent=label+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');show();
+ TM=setInterval(()=>{s--;show();if(s<=0){clearInterval(TM);$('#tmr').textContent='';onEnd&&onEnd()}},1000)}
+const stopTimer=()=>{clearInterval(TM);$('#tmr').textContent=''};
+/* ---- ko'rinishlar ---- */
+const view=v=>{['vHome','vRun','vRes'].forEach(x=>$('#'+x).classList.toggle('hide',x!==v));if(v==='vRun'||v==='vHome')$('#vRun').prepend||0;
+ if(v==='vRun')$('#vRun').insertBefore($('#stage'),$('#vRun').children[1]);if(v==='vHome'){$('#vHome').insertBefore($('#stage'),$('#homeBody'));face('idle')}scrollTo(0,0)};
+const sayTxt=(t,sub)=>{const s=$('#say');s.textContent=t;s.classList.toggle('hid',CFG.blur==='1'&&SES&&SES.mode!=='chat');$('#sub').textContent=sub||''};
+$('#say').onclick=()=>$('#say').classList.remove('hid');
+/* ---- sessiya ---- */
+let SES=null;
+function plan(mode){
+ const Q=[],tp=Object.keys(AQL.P1).sort(()=>Math.random()-.5),card=AQL.pick(AQL.P2);
+ if(mode==='p1'||mode==='full'){Q.push({p:1,q:'Good '+(new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening')+'. My name is Aqlbek and I\'ll be your examiner today. Can you tell me your full name, please?',intro:1},{p:1,q:'And where are you from?',intro:1});
+  tp.slice(0,mode==='full'?2:3).forEach(k=>{Q.push({p:1,q:'Let\'s talk about '+k.toLowerCase()+'. '+AQL.P1[k][0],k:k});AQL.P1[k].slice(1,mode==='full'?3:4).forEach(q=>Q.push({p:1,q,k}))})}
+ if(mode==='p2'||mode==='full')Q.push({p:2,q:'Now I\'m going to give you a topic, and I\'d like you to talk about it for one to two minutes. You have one minute to prepare. '+card.t,card});
+ if(mode==='p3'||mode==='full'){card.p3.forEach((q,i)=>Q.push({p:3,q:(i===0?'We\'ve been talking about '+card.t.replace(/^Describe /,'').replace(/\.$/,'')+'. I\'d like to ask you some more general questions. ':'')+q,kw:card.k}))}
+ return Q}
+async function start(mode){
+ SES={mode,i:0,Q:mode==='chat'?[]:plan(mode),A:[],st:{},fu:false};view('vRun');
+ $('#chatBox').classList.toggle('hide',mode!=='chat');$('#chatBox').innerHTML='';$('#cueBox').innerHTML='';$('#skip').classList.toggle('hide',mode==='chat');
+ if(mode==='chat'){$('#prog').textContent='🗣 Erkin suhbat';const h='Hi! I\'m Aqlbek. Let\'s just chat in English. Tell me, what did you do today?';addMsg('a',h);sayTxt('','');$('#say').textContent='';await speak(h);return}
+ ask()}
+function addMsg(w,t,fx){const d=document.createElement('div');d.className='mg '+w;d.innerHTML=AQL.esc(t)+(fx&&fx.length?'<span class="fx">✏️ '+fx.map(e=>'<span class="fl">'+AQL.esc(e.wrong)+'</span> → <b>'+AQL.esc(e.right)+'</b> — '+AQL.esc(e.why)).join('<br>✏️ ')+'</span>':'');$('#chatBox').appendChild(d);$('#chatBox').scrollTop=1e6}
+async function ask(text){
+ const q=SES.Q[SES.i];if(!q)return finish();
+ $('#prog').textContent='Part '+q.p+' · '+(SES.i+1)+'/'+SES.Q.length;$('#live').innerHTML='<i>Savolni tinglang…</i>';
+ $('#cueBox').innerHTML=q.card?'<div class="cue"><b>🗂 '+AQL.esc(q.card.t)+'</b>You should say:<ul>'+q.card.b.map(x=>'<li>'+AQL.esc(x)+'</li>').join('')+'</ul></div>':'';
+ const t=text||q.q;sayTxt(t,q.p===2?'':'Savolni ko\'rish uchun matn ustiga bosing');$('#mic').disabled=true;await speak(t);$('#mic').disabled=false;
+ if(q.card&&!text){$('#live').innerHTML='<i>📝 1 daqiqa tayyorlaning (qog\'ozga eslatma yozsangiz bo\'ladi). Tayyor bo\'lsangiz — 🎤.</i>';face('think');
+  timer(60,'⏳ Tayyorgarlik',async()=>{await speak('Alright, please start speaking now.');beginAns()});SES.prep=1;return}
+ $('#live').innerHTML='<i>🎤 ni bosing va javob bering.</i>'}
+function beginAns(){stopTimer();const q=SES.Q[SES.i];if(!recStart())return;if(q.card){SES.prep=0;timer(120,'🎙 Gapiring',()=>{if(recOn)endAns()})}}
+async function endAns(typed){
+ stopTimer();let r=typed?{text:typed,secs:0,conf:0}:recStop();if(!r)return;
+ if(SES.mode==='chat')return chatTurn(r);
+ const q=SES.short?{p:2,q:'(Part 2 yakuni)'}:SES.Q[SES.i];face('think');
+ if(!r.text){$('#live').innerHTML='<i>Hech narsa eshitmadim. Qayta urinib ko\'ring yoki ⌨️ yozing.</i>';face('hmm');return}
+ const a=AQL.analyze(r.text,r.secs,r.conf,q.q,q.kw||(q.card&&q.card.k));a.typed=!!typed;a.q=q.q;a.p=q.p;SES.A.push(a);
+ $('#live').innerHTML=AQL.esc(r.text);
+ if(SES.short){SES.short=0;await speak(AQL.pick(AQL.REACT));return ask()}
+ if(q.card){await new Promise(z=>setTimeout(z,500));SES.i++;await speak('Thank you. '+AQL.pick(['Did you enjoy talking about it?','Is this something you think about often?','Would you recommend it to others?']));
+  $('#live').innerHTML='<i>Qisqa javob bering yoki ⏭ bosing.</i>';SES.short=1;return}
+ const fu=!q.intro&&!SES.fu&&AQL.followUp(a);
+ if(fu){SES.fu=true;face('hmm');setTimeout(()=>ask(fu),300);return}
+ SES.fu=false;a.n>25?face('happy'):face('idle');await new Promise(z=>setTimeout(z,450));
+ SES.i++;if(SES.i<SES.Q.length){await speak(AQL.pick(AQL.REACT));ask()}else finish()}
+async function chatTurn(r){
+ if(!r.text){face('hmm');return}addMsg('u',r.text);$('#live').innerHTML='<i>…</i>';face('think');
+ const o=AQL.chat(r.text,SES.st);o.a.secs=r.secs;o.a.conf=r.conf;o.a.typed=!r.secs;o.a.q='';SES.A.push(AQL.analyze(r.text,r.secs,r.conf,'',[]));
+ if(o.fix.length){$('#chatBox').lastChild.innerHTML+='<span class="fx">✏️ '+o.fix.map(e=>'<span class="fl">'+AQL.esc(e.wrong)+'</span> → <b>'+AQL.esc(e.right)+'</b> — '+AQL.esc(e.why)).join('<br>✏️ ')+'</span>'}
+ await new Promise(z=>setTimeout(z,350));addMsg('a',o.r);$('#live').innerHTML='<i>🎤 — javob bering. Tugatish uchun ✕.</i>';await speak(o.r)}
+function finish(){
+ stopTimer();if(recOn)recStop();speechSynthesis&&speechSynthesis.cancel();
+ const A=SES.A,R=AQL.score(A,SES.mode);
+ if(!R){view('vHome');stats();return}
+ const H=LS.get('h',[]);H.push({d:Date.now(),m:SES.mode,o:R.overall,fc:R.fc,lr:R.lr,gr:R.gr,pr:R.pr});LS.set('h',H.slice(-60));
+ const T=AQL.tips(R,A),b=(v,n)=>'<div class="bd"><b>'+(v==null?'—':v.toFixed(1))+'</b><span>'+n+'</span></div>';
+ const ML={p1:'Part 1',p2:'Part 2',p3:'Part 3',full:'To\'liq imtihon',chat:'Erkin suhbat'};
+ $('#vRes').innerHTML='<div class="card" style="text-align:center"><div class="mu">'+ML[SES.mode]+' · '+R.N+' so\'z · '+(R.wpm?R.wpm+' so\'z/daq':'')+'</div><div class="big">'+R.overall.toFixed(1)+'</div><div class="mu">Taxminiy umumiy Band</div>'+
+  '<div class="bands">'+b(R.fc,'Fluency')+b(R.lr,'Vocabulary')+b(R.gr,'Grammar')+b(R.pr,'Pronun.')+'</div>'+(R.prN?'<div class="mu">'+R.prN+'</div>':'')+'</div>'+
+  '<div class="card"><b>💡 Nimani yaxshilash kerak</b>'+T.T.map(t=>'<div class="tip">'+t+'</div>').join('')+'</div>'+
+  (R.errs.length?'<div class="card"><b>✏️ Grammatik xatolar</b>'+R.errs.map(e=>'<div class="tip"><span class="fl">'+AQL.esc(e.wrong)+'</span> → <b style="color:var(--ok)">'+AQL.esc(e.right)+'</b><br><span class="mu">'+AQL.esc(e.why)+'</span></div>').join('')+'</div>':'')+
+  (T.up.length?'<div class="card"><b>🚀 Kuchliroq so\'zlar</b>'+T.up.map(u=>'<div class="tip">«'+u.k+'» ('+u.c+' marta) → <b>'+u.s.join(', ')+'</b></div>').join('')+'</div>':'')+
+  ((R.adv.length||R.lk.length||R.idm.length)?'<div class="card"><b>✅ Yaxshi ishlatganlaringiz</b><div class="tip">'+[...new Set(R.adv.concat(R.lk,R.idm))].map(w=>'<span class="gd">'+AQL.esc(w)+'</span>').join(' · ')+'</div></div>':'')+
+  '<div class="card"><b>🗒 Javoblaringiz</b><div class="mu">Qizil — xato (ustiga bosing), yashil — kuchli so\'z.</div>'+A.map(a=>'<div class="ans">'+(a.q?'<q>'+AQL.esc(a.q)+'</q>':'')+AQL.mark(a.text,a)+'</div>').join('')+'</div>'+
+  '<div class="row" style="margin:12px 0"><button class="btn" style="flex:1" id="again">🔁 Yana</button><button class="btn g" style="flex:1" id="home">🏠 Bosh sahifa</button></div>'+
+  '<div class="mu" style="text-align:center">Bu baho taxminiy: haqiqiy imtihonchiga yaqin bo\'lishi uchun qoidalar asosida hisoblangan.</div>';
+ const m=SES.mode;view('vRes');face(R.overall>=6.5?'happy':'idle');
+ $('#again').onclick=()=>start(m);$('#home').onclick=()=>{view('vHome');stats()};
+ $$('#vRes .er').forEach(e=>e.onclick=()=>alert('To\'g\'risi: '+e.title));
+ speak(R.overall>=7?'Excellent work! Your estimated band is '+R.overall+'.':R.overall>=6?'Good job! Your estimated band is '+R.overall+'. Let\'s keep improving.':'Thank you. Your estimated band is '+R.overall+'. Practice a little every day and you will improve.')}
+function stats(){
+ const H=LS.get('h',[]);if(!H.length){$('#stats').innerHTML='<b>📈 Natijalar</b><div class="mu" style="margin-top:6px">Hali imtihon topshirmadingiz. «To\'liq imtihon» dan boshlang — 12 daqiqa.</div>';return}
+ const L=H.slice(-10),best=Math.max(...H.map(x=>x.o)),av=k=>{const v=H.slice(-5).map(x=>x[k]).filter(x=>x!=null);return v.length?(v.reduce((a,b)=>a+b)/v.length).toFixed(1):'—'};
+ $('#stats').innerHTML='<b>📈 Natijalar</b> <span class="mu">· '+H.length+' ta · eng yaxshi '+best.toFixed(1)+'</span><div class="chart">'+L.map(x=>'<div style="height:'+((x.o-3)/6*100)+'%"><span>'+x.o.toFixed(1)+'</span></div>').join('')+'</div>'+
+  '<div class="bands" style="margin-top:14px">'+[['fc','Fluency'],['lr','Vocabulary'],['gr','Grammar'],['pr','Pronun.']].map(([k,n])=>'<div class="bd"><b>'+av(k)+'</b><span>'+n+'</span></div>').join('')+'</div><div class="mu">Oxirgi 5 ta o\'rtachasi. Eng past mezonga e\'tibor bering.</div>'}
+/* ---- tugmalar ---- */
+$$('.mode').forEach(b=>b.onclick=()=>start(b.dataset.m));
+$('#mic').onclick=()=>{if(speechSynthesis.speaking)speechSynthesis.cancel();if(recOn)endAns();else if(SES&&SES.prep)beginAns();else recStart()};
+$('#skip').onclick=()=>{stopTimer();if(recOn)recStop();speechSynthesis.cancel();if(SES.prep){SES.prep=0;speak('Alright, please start speaking now.').then(beginAns);return}SES.fu=false;if(SES.short)SES.short=0;else SES.i++;ask()};
+$('#rep').onclick=()=>{if(SES.mode==='chat'){const m=$$('#chatBox .mg.a').pop();m&&speak(m.firstChild.textContent)}else{const q=SES.Q[SES.i];q&&speak($('#say').textContent||q.q)}};
+$('#quit').onclick=()=>{if(SES.A.length&&confirm('Tugatib natijani ko\'rasizmi?'))finish();else{stopTimer();if(recOn)recStop();speechSynthesis.cancel();view('vHome');stats()}};
+$('#typeT').onclick=()=>{$('#typeBox').classList.toggle('hide');$('#ta').focus()};
+$('#taGo').onclick=()=>{const v=$('#ta').value.trim();if(!v)return;$('#ta').value='';if(SES.prep){SES.prep=0}if(recOn)recStop();endAns(v)};
+/* ---- ❓ va ⚙ ---- */
+const sheet=(id,on)=>$('#'+id).classList.toggle('on',on);
+$('#hlp').onclick=()=>sheet('shHelp',1);$('#cfg').onclick=()=>{segs();sheet('shCfg',1)};
+$$('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s||e.target.hasAttribute('data-close'))s.classList.remove('on')});
+function segs(){[['sTheme','theme'],['sAcc','acc'],['sRate','rate'],['sBlur','blur']].forEach(([id,k])=>$$('#'+id+' button').forEach(b=>{b.classList.toggle('on',b.dataset.v===CFG[k]);b.onclick=()=>{CFG[k]=b.dataset.v;LS.set('cfg',CFG);applyTheme();segs();if(k==='acc'||k==='rate')speak('Hello! This is how I sound.')}}))}
+$('#clr').onclick=()=>{if(confirm('Natijalar tarixi o\'chirilsinmi?')){LS.set('h',[]);stats()}};
+if(!LS.get('seen',0)){LS.set('seen',1);setTimeout(()=>sheet('shHelp',1),600)}
+stats();
+window.AQL=AQL;
+</script>
+</body></html>
