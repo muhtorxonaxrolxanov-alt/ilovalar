@@ -1285,6 +1285,54 @@ setupSearch({
 render(); refreshAll();
 lockNow();
 
+/* ===== TGAPP (2026-12-06): Telegram ichidagi do'kon — bot menyusidagi «🛒 Do'kon» yoki kanal postidagi «🛒 Buyurtma berish».
+   Kirish: Telegram imzosi + «📱 Telegram raqamim bilan kirish» (raqam botga bir marta ulashiladi). ?p=ID — o'sha tovar ochiladi. ===== */
+(function () {
+  const pm = location.search.match(/[?&]p=([\w-]+)/), pid = pm && pm[1];
+  if (pid) { let n = 0; const op = () => { if (pById(pid)) { if (!S.token) S.guest = true; S.view = 'product'; S.pid = pid; render(); } else if (++n < 60) setTimeout(op, 250); }; setTimeout(op, 400); }
+  const hs = location.hash || '', raw = (hs.match(/tgWebAppData=([^&]*)/) || [])[1];
+  if (!raw) return;
+  window.NV_TG = 1;
+  let WA = null, init = decodeURIComponent(raw);
+  const tgl = async (quiet) => {
+    if (S.token) return true;
+    try { const r = await api('tgl', {d: (WA && WA.initData) || init}); if (r.token) { lsSet('m_phone', r.me.phone); loggedIn(r); return true; } S.tgNeed = true; }
+    catch (e) { if (!quiet) errToast(e); }
+    return false;
+  };
+  window.tgContact = () => {
+    if (!WA || !WA.requestContact) { toast('Telegramni yangilang yoki «Kirish» orqali kiring', true); return; }
+    WA.requestContact(async shared => {
+      if (!shared) { toast('Raqam ulashilmadi', true); return; }
+      toast('⏳ Kirilmoqda…'); for (let i = 0; i < 10; i++) { await new Promise(r => setTimeout(r, 1500)); if (await tgl(true)) { toast('✅ Kirdingiz'); return; } }
+      toast('Kirib bo\'lmadi. Qayta urinib ko\'ring.', true);
+    });
+  };
+  const vA0 = vAuth;
+  vAuth = function () {
+    if (S.needPass) return vA0();
+    const sh = S.shop || {};
+    return '<div class="login">' + (sh.banner ? '<img src="' + h(sh.banner) + '" alt=""' + IMGERR + ' style="width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:14px">' : '') +
+      '<div><h1 style="margin-top:8px">' + h(sh.name || '222 Aksessuar') + '</h1><p class="muted" style="margin:8px 0 0">Buyurtma berish uchun bir marta raqamingizni ulashing — parol kerak emas.</p></div>' +
+      '<div class="card pad" style="display:flex;flex-direction:column;gap:10px"><button class="btn pri block" style="height:54px" onclick="tgContact()">📱 Telegram raqamim bilan kirish</button>' +
+      '<p class="small muted" style="margin:0">Telegram «Raqamni ulashish» ni so\'raydi — «OK» ni bosing.</p></div>' +
+      '<button class="btn ghost" data-act="guest">Kirmasdan katalogni ko\'rish</button></div>';
+  };
+  const lost0 = window.onAuthLost;
+  window.onAuthLost = async () => { S.token = null; window.TOKEN = null; if (await tgl(true)) return; lost0 && lost0(); };
+  if (!S.token) S.guest = true;          // Telegramda katalog darhol ochiladi (Elta kabi), kirish buyurtma paytida
+  const sc = document.createElement('script'); sc.src = 'https://telegram.org/js/telegram-web-app.js';
+  sc.onload = () => {
+    WA = window.Telegram && Telegram.WebApp; if (!WA) return;
+    try { WA.ready(); WA.expand(); } catch (e) {}
+    const bb = WA.BackButton;
+    if (bb) { bb.onClick(() => { if (!window.appBack || !appBack()) WA.close(); }); setInterval(() => { const on = !!(S.view || (S.token && S.tab !== 'shop')); if (on !== bb.isVisible) on ? bb.show() : bb.hide(); }, 400); }
+    tgl(true);
+  };
+  sc.onerror = () => tgl(true);
+  document.head.appendChild(sc);
+})();
+
 </script>
 <script>if("serviceWorker"in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script><script>window.YAPP="em";</script><script>/* Yordam: o'ng tepada doimiy sozlamalar va ? tugmasi; ? har bir ekrandagi joylarni birma-bir ko'rsatib tushuntiradi.
  * Ilova yig'ilganda: window.YAPP="tr" + shu fayl. Tugmalar matni yoki selektori bo'yicha topiladi;
@@ -1420,7 +1468,8 @@ lockNow();
       { x: 'Tovarlar', h: '📦 Tovarlar', d: 'Tovar qo\'shish va tahrirlash: narx, rasm, video, aksiya.' },
       { x: 'Hisobot', h: '📊 Hisobot', d: 'Savdo, foyda, xarajat, eng ko\'p sotilganlar.' },
       { x: 'Yangi', h: '🆕 Buyurtma holatlari', d: 'Yangi → Qabul qilingan → Yo\'lda → Yetkazilgan. Bosib, shu holatdagi buyurtmalarni ko\'rasiz.' },
-      { sel: '[data-act*="set"],[aria-label*="ozlama"]', h: '⚙ Sozlamalar', d: 'Do\'kon nomi, logo, karta raqami, printer, Telegram xabar.' }] },
+      { sel: '[data-act*="set"],[aria-label*="ozlama"]', h: '⚙ Sozlamalar', d: 'Do\'kon nomi, logo, karta raqami, printer, Telegram xabar.' },
+      { sel: '#tgkan', h: '📢 Telegram kanal → tovarlar', d: "Kanalingizga botni admin qilsangiz, kanalga qo‘ygan har bir tovar posti (rasm + nomi + narxi) katalogda O‘ZI paydo bo‘ladi: 1-qator — nomi, keyingi qator — narxi («85 000 so‘m»), #bo‘lim — ixtiyoriy. Bir nechta rasm (albom) — bitta tovar. Postni tahrirlasangiz narx ham yangilanadi. Post tagiga «🛒 Buyurtma berish» tugmasi qo‘shiladi. Mijozlar botdagi «🛒 Do‘kon» tugmasidan ilova o‘rnatmasdan, Telegramning o‘zida buyurtma beradi: raqamini bir marta «Ulashish» qiladi, parol yo‘q." }] },
     /* ---------- Hamyon (kunlik xarajatlar) ---------- */
     'hk-sx': { t: '📐 Shit sxemasi', i: 'Shitni telefonda yig‘asiz: dinreyka, avtomat, UZO, UKK, nol shina — hammasini xohlagan joyga qo‘yasiz va simlarni ulaysiz. Ilova tekshiradi, keyin rasmini chiqarib shit eshigiga yopishtirasiz va shunga qarab yig‘asiz.', s: [
       { sel: '#bRow', h: '＋Dinreyka', d: 'Bossangiz «Nechta dinreyka?» chiqadi — 1 dan 6 gacha sonini o‘zingiz tanlaysiz. Qurilma turgan dinreykani olib tashlab bo‘lmaydi (avval qurilmani olib tashlang).' },

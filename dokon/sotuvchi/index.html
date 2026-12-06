@@ -1157,6 +1157,7 @@ function vSettings() {
     '<form data-form="tg" style="display:flex;gap:8px;flex-wrap:wrap"><input name="telegramToken" placeholder="' + h(s.telegramToken || '123456:ABC...') + '" style="flex:1;min-width:160px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--surface);padding:0 12px"><button class="btn">Ulash</button></form>' + (s.telegramBot ? '</details>' : '') + '</div>' +
     '<button class="btn sm" data-act="testNotify">Sinov xabarini yuborish</button></div>' +
     (isNative('btDevices') ? '<div class="lbl">Chek printeri</div><div class="list"><div class="li">' + I.printer.replace('<svg', '<svg style="width:24px;height:24px;flex:none"') + '<div class="grow"><div class="t">' + (S.printer ? h(S.printer.name) : 'Tanlanmagan') + '</div><div class="s">58 mm Bluetooth chek printeri</div></div><button class="btn sm" data-act="pickPrinter">' + (S.printer ? 'Almashtirish' : 'Tanlash') + '</button></div></div>' : '') +
+    '<div class="lbl">📢 Telegram kanal → tovarlar</div><div class="card pad" id="tgkan" style="display:flex;flex-direction:column;gap:8px">' + kanHtml(s) + '</div>' +
     '<div class="lbl">Xavfsizlik</div><div class="list">' + pinRow() + '<div class="li"><div class="grow"><div class="s">Sotuvchi pochtasi</div><div class="t">' + h(s.sellerEmail) + '</div></div><button class="btn sm" data-act="loginForm">O\'zgartirish</button></div></div>' +
     '<div class="lbl">Ma\'lumotlar va zaxira</div><div class="card pad" style="display:flex;flex-direction:column;gap:10px"><p class="small muted" style="margin:0">Hamma ma\'lumot Google Drive\'dagi «Elektr Do\'kon — baza» jadvalida. Har kuni soat 3:00 da nusxasi «Zaxira nusxalar» papkasiga o\'zi saqlanadi.</p>' +
     '<div class="row wrapr"><button class="btn" style="flex:1" data-act="backup">Hozir zaxira olish</button>' + (s.sheetUrl ? '<a class="btn" style="flex:1" href="' + h(s.sheetUrl) + '">Jadvalni ochish</a>' : '') + '</div></div>' +
@@ -1253,6 +1254,7 @@ document.addEventListener('click', async ev => {
     case 'ownBrandForm': ownBrandSheet(); break;
     case 'rmPic': { const f = el.form; f[k].value = ''; f['remove' + k.charAt(0).toUpperCase() + k.slice(1)].value = '1'; if (k === 'banner') $('#bannerPrev').textContent = 'Rasm tanlanmagan'; else $('#logoPrev').innerHTML = LOGO; break; }
     case 'emailNotify': { const v = el.checked; const r = await act(() => api('saveSettings', {emailNotify: v}), v ? 'Pochtaga xabar yoqildi' : 'Pochtaga xabar o\'chirildi'); if (r) S.set = r.settings; else el.checked = !v; break; }
+    case 'kanUz': { if (!confirm('Kanal uzilsinmi? Keyingi postlar tovar bo‘lmaydi (eski tovarlar qoladi).')) break; const r = await act(() => api('tgKanalUz'), 'Kanal uzildi', el); if (r) { S.kan = null; render(); } break; }
     case 'testNotify': { const r = await act(() => api('testNotify'), null, el); if (r) toast('Yuborildi: ' + [r.sent.telegram ? 'Telegram' : '', r.sent.email ? 'pochta' : ''].filter(Boolean).join(', ') || 'Hech qayerga ulanmagan', !r.sent.telegram && !r.sent.email); break; }
     case 'loginForm': passSheet(false); break;
     case 'backup': { const r = await act(() => api('backupNow'), null, el); if (r) toast('Zaxira saqlandi: ' + r.file.name, false, 4000); break; }
@@ -1361,6 +1363,17 @@ async function gateSeller() {
   try { const r = await api('gl', {g: l.g, role: 'seller'}); S.token = r.token; window.TOKEN = r.token; S.email = r.email; S.shop = r.shop || {}; lsSet('s_token', S.token); lsSet('s_email', S.email); lsSet('s_shop', S.shop); S.tab = 'orders'; loadOrders(); poll(); setTimeout(loadSet, 1500); }
   catch (e) {}
   S.gating = false; render();
+}
+
+/* ===== TGSHOP (2026-12-06): kanalga qo'yilgan post o'zi tovar bo'ladi; mijozlar botdagi «🛒 Do'kon» dan ilovasiz buyurtma beradi ===== */
+function kanHtml(st) {
+  const bot = (st && st.telegramBot) || '';
+  if (S.kan === undefined || S.kan === null) { if (!S.kanL) { S.kanL = 1; api('tgKanal').then(r => { S.kan = r; S.kanL = 0; render(); }).catch(() => { S.kanL = 0; }); } return '<span class="small muted">⏳</span>'; }
+  const k = S.kan;
+  const yo = '<p class="small" style="margin:0"><b>Qanday yozish:</b> rasm (yoki bir nechta rasm — albom) + yozuv: <b>1-qator — tovar nomi</b>, keyingi qatorda <b>narxi</b> («85 000 so\'m» yoki «Narxi: 85 ming»), xohlasangiz <b>#bo\'lim</b> (masalan #uzaytirgich) va tavsif. Tovar katalogda <b>o\'zi paydo bo\'ladi</b>, post tagiga «🛒 Buyurtma berish» tugmasi qo\'shiladi. Postni tahrirlasangiz — narx ham yangilanadi.</p>' +
+    '<p class="small muted" style="margin:0">Mijozlar botdagi <b>«🛒 Do\'kon»</b> tugmasi orqali ilova o\'rnatmasdan buyurtma beradi — buyurtma sizga odatdagidek keladi.</p>';
+  if (k.kanal) return '<div><b>✅ Kanal ulangan</b>' + (k.nomi ? ': ' + h(k.nomi) : '') + '</div>' + yo + '<button class="btn sm" data-act="kanUz">Kanalni uzish</button>';
+  return '<div><b>Kanal ulanmagan</b></div><p class="small" style="margin:0">1) Telegram\'da kanalingizni oching → nomiga bosing → <b>Administratorlar</b> → <b>Admin qo\'shish</b> → <b>@' + h(k.bot || bot || 'bot') + '</b> ni toping → «Xabarlarni tahrirlash» belgisi yoqilgan holda saqlang.<br>2) Kanalga bitta tovar posti qo\'ying — kanal o\'zi ulanadi.</p>' + yo;
 }
 
 </script>
@@ -1498,7 +1511,8 @@ async function gateSeller() {
       { x: 'Tovarlar', h: '📦 Tovarlar', d: 'Tovar qo\'shish va tahrirlash: narx, rasm, video, aksiya.' },
       { x: 'Hisobot', h: '📊 Hisobot', d: 'Savdo, foyda, xarajat, eng ko\'p sotilganlar.' },
       { x: 'Yangi', h: '🆕 Buyurtma holatlari', d: 'Yangi → Qabul qilingan → Yo\'lda → Yetkazilgan. Bosib, shu holatdagi buyurtmalarni ko\'rasiz.' },
-      { sel: '[data-act*="set"],[aria-label*="ozlama"]', h: '⚙ Sozlamalar', d: 'Do\'kon nomi, logo, karta raqami, printer, Telegram xabar.' }] },
+      { sel: '[data-act*="set"],[aria-label*="ozlama"]', h: '⚙ Sozlamalar', d: 'Do\'kon nomi, logo, karta raqami, printer, Telegram xabar.' },
+      { sel: '#tgkan', h: '📢 Telegram kanal → tovarlar', d: "Kanalingizga botni admin qilsangiz, kanalga qo‘ygan har bir tovar posti (rasm + nomi + narxi) katalogda O‘ZI paydo bo‘ladi: 1-qator — nomi, keyingi qator — narxi («85 000 so‘m»), #bo‘lim — ixtiyoriy. Bir nechta rasm (albom) — bitta tovar. Postni tahrirlasangiz narx ham yangilanadi. Post tagiga «🛒 Buyurtma berish» tugmasi qo‘shiladi. Mijozlar botdagi «🛒 Do‘kon» tugmasidan ilova o‘rnatmasdan, Telegramning o‘zida buyurtma beradi: raqamini bir marta «Ulashish» qiladi, parol yo‘q." }] },
     /* ---------- Hamyon (kunlik xarajatlar) ---------- */
     'hk-sx': { t: '📐 Shit sxemasi', i: 'Shitni telefonda yig‘asiz: dinreyka, avtomat, UZO, UKK, nol shina — hammasini xohlagan joyga qo‘yasiz va simlarni ulaysiz. Ilova tekshiradi, keyin rasmini chiqarib shit eshigiga yopishtirasiz va shunga qarab yig‘asiz.', s: [
       { sel: '#bRow', h: '＋Dinreyka', d: 'Bossangiz «Nechta dinreyka?» chiqadi — 1 dan 6 gacha sonini o‘zingiz tanlaysiz. Qurilma turgan dinreykani olib tashlab bo‘lmaydi (avval qurilmani olib tashlang).' },
