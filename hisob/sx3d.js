@@ -7,7 +7,7 @@ const KM=MW/18;                       // 1 mm = KM px
 const ZB=13;                          // qurilma orqasi (reyka balandligi)
 const DS=76, DF=112;                  // yelka va old yuz chuqurligi
 const FY0=26, FY1=104;                // old (tutqich) qismi, qurilma ichida y
-const ZH=ZB+47, ZC=ZB+36;             // bitta teshik: oldida sim, orqasida faza taroq tishi
+const ZH=ZB+36, ZC=ZB+47;             // SXREAL6 bitta teshik: oldida faza taroq tishi, orqasida sim
 let V=null, TP=null;
 const old3D=window.open3D;
 function three(){if(window.THREE)return Promise.resolve();if(TP)return TP;
@@ -92,7 +92,7 @@ function start(){
    const t=texFor(d);
    if(blk||fire){const dp=blk?60:58;const m=dmat(fire?'#b8322a':'#eef0f2');const uk=blk&&isUKK(it),u=uk?w/2-18:0,yy=blk?blkY(it):[4,BH-4],v2=blk&&is207(it);box(G.dev,x+u,y+yy[0],ZB,x+w-u,y+yy[1],ZB+(uk?34:dp),m);if(uk){const mm=x+w/2;box(G.dev,mm-23,y+32,ZB+34,mm+23,y+91.3,ZB+dp,dmat('#ffffff'));box(G.dev,mm-19.5,y+16,ZB,mm+19.5,y+32,ZB+5,m)}
     texPlane(G.dev,t,x,y,x+w,y+BH,ZB+dp+.9,0,1);
-    if(blk){const q=blkN(it),hm=mat('#101214');[[true,y+yy[0],1],[false,y+yy[1],-1]].forEach(([tp,ey,s])=>{for(let k=0;k<q[tp?0:1];k++){const bx=blkX(tp,k,it),cx=x+(d.flip?w-bx:bx);box(G.dev,cx-4.6,ey-1.1*s,ZB+24,cx+4.6,ey+.9*s,ZB+38,hm,{ns:1})}})}
+    if(blk){const q=blkN(it),hm=mat('#101214');[[true,y+yy[0],1],[false,y+yy[1],-1]].forEach(([tp,ey,s])=>{for(let k=0;k<q[tp?0:1];k++){const bx=blkX(tp,k,it),cx=x+(d.flip?w-bx:bx);{const hw=uk?(tp?3.6:2.9):3.6,z0=uk?ZB+14:ZB+24,z1=uk?ZB+28:ZB+38;box(G.dev,cx-hw,ey-1.1*s,z0,cx+hw,ey+.9*s,z1,hm,{ns:1})}}})}
     if(!v2)latch(x,uk?y+106-BH:y,w,blk?'#f2cf2a':0);return}
    const body=dmat(darkKind(it)?'#7d838b':'#eef0f2');const fy=LV(it)?[19,95]:[FY0,FY1];const me=new T3.Mesh(prof(w,fy[0],fy[1]),body);me.position.copy(P(x,y,ZB));me.castShadow=me.receiveShadow=true;G.dev.add(me);
    /* old oyna — tekstura (2D chizmaning o'rta qismi) */
@@ -104,7 +104,7 @@ function start(){
      add(G.dev,cylZ(7.4,2.4,24),blackM,cx,sy,zf+.2,{ns:1});add(G.dev,cylZ(5.4,2,24),scrM,cx,sy,zf+1.4);
      box(G.dev,cx-3.6,sy-.7,zf+2.3,cx+3.6,sy+.7,zf+2.9,crM,{ns:1});box(G.dev,cx-.7,sy-3.6,zf+2.3,cx+.7,sy+3.6,zf+2.9,crM,{ns:1});
      /* kabel teshigi (oldingi qisqich) va taroq tirqishi (orqa) */
-     box(G.dev,cx-6.8,ey-1.1*s,ZC-4,cx+6.8,ey+.9*s,ZH+6,blackM,{ns:1})})}
+     box(G.dev,cx-6.8,ey-1.1*s,ZH-4,cx+6.8,ey+.9*s,ZC+6,blackM,{ns:1})})}
    latch(x,y,w);
    /* tutqich */
    if(LV(it)){const on=d.on!==false,t0=it[0],ww=it[2],ks=[];for(let k=0;k<ww;k++)ks.push(k*MW+MW/2);const LK=lvXs(it);/*SXREAL3*/
