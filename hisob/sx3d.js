@@ -59,16 +59,16 @@ function start(){
   tt.repeat.set(1,v1-v0);tt.offset.set(0,1-v1);const m=new T3.MeshStandardMaterial({map:tt,roughness:.45,alphaTest:.5});devMats.add(m);
   const me=add(g,new T3.PlaneGeometry(x1-x0,y1-y0),m,(x0+x1)/2,(y0+y1)/2,z,{ns:1});return me}
  /* avtomat profili (yon tomondan): y — qurilma ichida (0 tepa), z — chuqurlik */
- function profGeo(w){const yz=[[0,0],[0,DS-10],[3,DS-3],[FY0-5,DS],[FY0-1,DS+6],[FY0+2,DF-2],[FY0+5,DF],[FY1-5,DF],[FY1-2,DF-2],[FY1+1,DS+6],[FY1+5,DS],[BH-3,DS-3],[BH,DS-10],[BH,0],[BH-8,0],[BH-8,-3],[8,-3],[8,0]];
+ function profGeo(w,FY0,FY1){/*SXREAL5*/const yz=[[0,0],[0,DS-10],[3,DS-3],[FY0-5,DS],[FY0-1,DS+6],[FY0+2,DF-2],[FY0+5,DF],[FY1-5,DF],[FY1-2,DF-2],[FY1+1,DS+6],[FY1+5,DS],[BH-3,DS-3],[BH,DS-10],[BH,0],[BH-8,0],[BH-8,-3],[8,-3],[8,0]];
   const sh=new T3.Shape();yz.forEach((p,i)=>{const X=-p[1],Y=-p[0];i?sh.lineTo(X,Y):sh.moveTo(X,Y)});sh.closePath();
   const g=new T3.ExtrudeGeometry(sh,{depth:w,bevelEnabled:true,bevelThickness:.6,bevelSize:.6,bevelSegments:2,steps:1});g.rotateY(Math.PI/2);return g}
  const LV=it=>['mcb','rcd','rcbo'].includes(it[0]);
  let PAD=null;function padGeo(){if(PAD)return PAD;const sh=new T3.Shape();sh.moveTo(-6.2,0);sh.lineTo(6.2,0);sh.lineTo(8.4,19);sh.lineTo(-8.4,19);sh.closePath();
   const g=new T3.ExtrudeGeometry(sh,{depth:7,bevelEnabled:true,bevelThickness:.8,bevelSize:.8,bevelSegments:2});g.translate(0,0,-3.5);g.rotateX(Math.PI/2);g._keep=1;PAD=g;return g}
  function latch(x,y,w,lc){const c=x+w/2,m=mat(lc||'#d9dad6');box(G.dev,c-6,y+BH-3,ZB,c+6,y+BH+4.5,ZB+9,m);box(G.dev,c-3,y+BH+1.2,ZB+9,c+3,y+BH+3,ZB+9.4,mat('#3a3e44'),{ns:1})}
- const PROF=new Map();const prof=w=>PROF.get(w)||(PROF.set(w,profGeo(w)),PROF.get(w));
+ const PROF=new Map();const prof=(w,a,b)=>{a=a||FY0;b=b||FY1;const k=w+'|'+a+'|'+b;return PROF.get(k)||(PROF.set(k,profGeo(w,a,b)),PROF.get(k))};
  /* qurish */
- const darkKind=it=>it[0]==='cont'||(it[0]==='gen'&&['mod','rub'].includes(it[10]));
+ const darkKind=it=>it[0]==='gen'&&it[10]==='mod'&&/NC1|NC2|NXC|CJ40/.test(it[9]);
  function build(){
   Object.values(G).forEach(g=>{while(g.children.length){const c=g.children.pop();if(c.geometry&&!c.geometry._keep)c.geometry.dispose()}});
   /* plastina */
@@ -94,9 +94,9 @@ function start(){
     texPlane(G.dev,t,x,y,x+w,y+BH,ZB+dp+.9,0,1);
     if(blk){const q=blkN(it),hm=mat('#101214');[[true,y+yy[0],1],[false,y+yy[1],-1]].forEach(([tp,ey,s])=>{for(let k=0;k<q[tp?0:1];k++){const bx=blkX(tp,k,it),cx=x+(d.flip?w-bx:bx);box(G.dev,cx-4.6,ey-1.1*s,ZB+24,cx+4.6,ey+.9*s,ZB+38,hm,{ns:1})}})}
     if(!v2)latch(x,uk?y+106-BH:y,w,blk?'#f2cf2a':0);return}
-   const body=dmat(darkKind(it)?'#7d838b':'#eef0f2');const me=new T3.Mesh(prof(w),body);me.position.copy(P(x,y,ZB));me.castShadow=me.receiveShadow=true;G.dev.add(me);
+   const body=dmat(darkKind(it)?'#7d838b':'#eef0f2');const fy=LV(it)?[19,95]:[FY0,FY1];const me=new T3.Mesh(prof(w,fy[0],fy[1]),body);me.position.copy(P(x,y,ZB));me.castShadow=me.receiveShadow=true;G.dev.add(me);
    /* old oyna — tekstura (2D chizmaning o'rta qismi) */
-   texPlane(G.dev,t,x+1,y+FY0+5,x+w-1,y+FY1-5,ZB+DF+.9,(FY0+5)/BH,(FY1-5)/BH);/* old yuz: qirra (bevel) ustida */
+   texPlane(G.dev,t,x+1,y+fy[0]+5,x+w-1,y+fy[1]-5,ZB+DF+.9,(fy[0]+5)/BH,(fy[1]-5)/BH);/* old yuz: qirra (bevel) ustida */
    /* yelkadagi vintlar «+» va tepa/past teshiklar */
    const blackM=mat('#101214'),scrM=mat('#c9cdd2',{metalness:.85,roughness:.28}),crM=mat('#2a2e33');
    for(let k=0;k<it[2];k++){const cx=x-.75+k*MW+MW/2;
@@ -108,7 +108,7 @@ function start(){
    latch(x,y,w);
    /* tutqich */
    if(LV(it)){const on=d.on!==false,t0=it[0],ww=it[2],ks=[];for(let k=0;k<ww;k++)ks.push(k*MW+MW/2);const LK=lvXs(it);/*SXREAL3*/
-    const pvy=26+40+3+18,pv=new T3.Group(),bm=dmat('#2a6cd6',{roughness:.35}),rib=mat('#123a80');
+    const pvy=76.5,pv=new T3.Group(),bm=dmat('#2a6cd6',{roughness:.35}),rib=mat('#123a80');
     pv.position.copy(P(x-.75+(d.flip?0:0),y+(d.flip?BH-pvy:pvy),ZB+DF-6));pv.rotation.x=(on?-1:1)*.62*(d.flip?-1:1);
     LK.forEach(lx=>{const cx=d.flip?ww*MW-lx:lx;const m=new T3.Mesh(padGeo(),bm);m.castShadow=true;if(t0==='rcd')m.scale.x=1.3;m.position.set(cx,0,0);pv.add(m);
      for(let i=0;i<3;i++){const r=new T3.Mesh(boxG(10,.9,1),rib);r.position.set(cx,4.2,8+i*4.2);pv.add(r)}});
