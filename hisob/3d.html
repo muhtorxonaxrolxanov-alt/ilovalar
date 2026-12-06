@@ -349,7 +349,7 @@ function realBase(it,opt,kind){const w=it[2],W=w*MW-1.5,t=it[0],pls=poleLabels(i
  for(let k=1;k<w;k++){const x=k*MW;s+=`<line x1="${x}" y1="2" x2="${x}" y2="${BH-2}" stroke="#7b8187" stroke-width=".9" opacity=".75"/><line x1="${x+1}" y1="2" x2="${x+1}" y2="${BH-2}" stroke="#fff" stroke-width=".9" opacity=".7"/>`}
  for(let k=0;k<w;k++){const cx=k*MW+MW/2+.0;
   [0,1].forEach(b=>{const cy=b?BH-12.5:12.5,y0=b?BH-25:2;
-   s+=`<rect x="${cx-10}" y="${y0}" width="20" height="23" rx="3.5" fill="url(#${g})" stroke="#9aa0a7" stroke-width=".8"/><rect x="${cx-10}" y="${b?y0+17:y0}" width="20" height="6" rx="3" fill="#000" opacity=".07"/><rect x="${cx-5.5}" y="${b?y0+19.5:y0+1.5}" width="11" height="2.6" rx="1.3" fill="#23262a"/>`});
+   s+=`<rect x="${cx-10}" y="${y0}" width="20" height="23" rx="3.5" fill="url(#${g})" stroke="#9aa0a7" stroke-width=".8"/>`+termSvg(cx,b)});
   const l=pls[k]||'';s+=`<text x="${cx}" y="${BH/2-17}" font-size="6.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" fill="${l==='N'?'#1f5fc0':'#555b62'}" opacity="0">${l}</text>`}
  return s}
 function realFinish(it,W){return `<rect x="1.5" y="1" width="${Math.min(10,W/3)}" height="${BH-2}" rx="3" fill="url(#gGloss)" pointer-events="none"/>`}
@@ -455,14 +455,14 @@ function drawDev(it,id,opt){
  return s}
 function genFront(it,W,ks){const k=it[10],w=it[2];const cx0=W/2+.75;let s='';
  s+=`<rect x="3.5" y="34" width="${W-4.5}" height="${BH-60}" rx="3" fill="${k==='blk'?(/^N shina/.test(it[11])?'#bcd4f6':'#d2d6db'):'#eceef1'}" stroke="#b4bac1" stroke-width=".8"/>`;
- if(k==='meter'){s+=`<rect x="6" y="40" width="${W-9}" height="26" rx="2.5" fill="#8fa77f" stroke="#2a3326" stroke-width="1.2"/><text x="${cx0}" y="57" font-size="${w>2?13:9.5}" text-anchor="middle" font-family="monospace" font-weight="700" fill="#27331f">${w>2?'0012.3':'12.3'}</text><text x="${cx0}" y="64" font-size="5" text-anchor="middle" font-family="Arial" fill="#27331f">kWh</text><circle cx="${W-9}" cy="73" r="2.3" fill="#e33"/>`}
+ if(k==='meter'){return meterFront(it,W);s+=`<rect x="6" y="40" width="${W-9}" height="26" rx="2.5" fill="#8fa77f" stroke="#2a3326" stroke-width="1.2"/><text x="${cx0}" y="57" font-size="${w>2?13:9.5}" text-anchor="middle" font-family="monospace" font-weight="700" fill="#27331f">${w>2?'0012.3':'12.3'}</text><text x="${cx0}" y="64" font-size="5" text-anchor="middle" font-family="Arial" fill="#27331f">kWh</text><circle cx="${W-9}" cy="73" r="2.3" fill="#e33"/>`}
  else if(k==='blk'){ks.forEach(cx=>{s+=`<rect x="${cx-9}" y="42" width="18" height="30" rx="2" fill="url(#gBrass)" stroke="#6b4c10" stroke-width=".8"/><circle cx="${cx}" cy="57" r="4.5" fill="url(#gScrew)" stroke="#5b6068" stroke-width=".7"/>`})}
  else{s+=`<rect x="6" y="40" width="${W-9}" height="16" rx="2.5" fill="#2a2d31"/><circle cx="${cx0}" cy="48" r="3.2" fill="#3ecf7a"/><rect x="8" y="62" width="${W-13}" height="3" fill="#f2a33a"/>`}
  s+=`<text x="${cx0}" y="${BH-36}" font-size="${w>=3?11:9}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" fill="#14161a">${esc(it[11])}</text><text x="${cx0}" y="${BH-27}" font-size="6.5" text-anchor="middle" font-family="Arial" fill="#4a4f56">${esc(it[1])}</text>`;
  return s}
 function combSvg(c){const x0=X0()+c.slot*MW+2,w=c.len*MW-4;const y=c.side==='t'?rowTop(c.row)-11:rowTop(c.row)+BH+2;const isel=sel&&sel.k==='x'&&sel.id===c.id;
  const cols=c.P===1?['#d62a2a']:['#e8c20c','#2e9d4a','#d62a2a'];let s=`<g data-x="${c.id}" style="touch-action:none;cursor:pointer">`;
- for(let j=0;j<c.len;j++){const cx=X0()+(c.slot+j)*MW+MW/2;const t0=c.side==='t'?y+8:rowTop(c.row)+BH-15,t1=c.side==='t'?rowTop(c.row)+15:y+1;const ty=Math.min(t0,t1),th=Math.abs(t1-t0);s+=`<rect x="${cx-3}" y="${ty}" width="6" height="${th}" rx="1.5" fill="url(#gBrass)" stroke="#6b4c10" stroke-width=".6"/><rect x="${cx-1.8}" y="${ty+1}" width="1.2" height="${Math.max(0,th-2)}" fill="#fff" opacity=".45"/>`;
+ for(let j=0;j<c.len;j++){const cx=X0()+(c.slot+j)*MW+MW/2;const t0=c.side==='t'?y+8:rowTop(c.row)+BH-2.2,t1=c.side==='t'?rowTop(c.row)+2.2:y+1;const ty=Math.min(t0,t1),th=Math.abs(t1-t0);s+=`<rect x="${cx-3}" y="${ty}" width="6" height="${th}" rx="1.5" fill="url(#gBrass)" stroke="#6b4c10" stroke-width=".6"/><rect x="${cx-1.8}" y="${ty+1}" width="1.2" height="${Math.max(0,th-2)}" fill="#fff" opacity=".45"/>`;
   }
  s+=`<rect x="${x0}" y="${y}" width="${w}" height="9" rx="2" fill="url(#gBrass)" stroke="#6b4c10" stroke-width=".8"/>`;
  for(let j=0;j<c.len;j++){const cx=X0()+(c.slot+j)*MW+MW/2;s+=`<rect x="${cx-MW/2+3}" y="${y+2}" width="${MW-6}" height="5" rx="1.5" fill="${cols[j%cols.length]}"/>`}
@@ -499,10 +499,10 @@ function wirePts(w,ln){
  return auto}
 function twinShift(w,p,EP){const out=p.map(q=>({x:q.x,y:q.y}));[[0,1,w.a],[p.length-1,p.length-2,w.b]].forEach(([e,n,ref])=>{if(ref[0]!=='d')return;const dd=dev(+ref.slice(1).split(':')[0]);if(!dd||isBlk(IT(dd)))return;const ar=EP[ref]||[];if(ar.length<2||!p[n])return;const idx=ar.indexOf(w),tw=wth(wsq(w));const off=(idx-(ar.length-1)/2)*(tw+1.4);if(Math.abs(p[e].x-p[n].x)<.5){out[e].x+=off;out[n].x+=off}});return out}
 function twinSvg(ref,ws){const q=tpos(ref);if(!q)return'';const tw1=wth(wsq(ws[0])),tw2=wth(wsq(ws[1])),H=tw1+tw2+3.4,sq=Math.max(wsq(ws[0]),wsq(ws[1]));const ang=q.dir<0?90:-90;
- return `<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(${ang})" pointer-events="none"><rect x="-4" y="${-H/2}" width="4.4" height="${H}" rx=".8" fill="#d8dce1" stroke="#7b8085" stroke-width=".5"/><rect x="-14" y="${-H/2-1}" width="10.5" height="${H+2}" rx="1.6" fill="${SQC[sq]||'#999'}" stroke="#222" stroke-width=".55"/><line x1="-14" y1="0" x2="-4" y2="0" stroke="#000" stroke-opacity=".5" stroke-width=".8"/><rect x="-13" y="${-H/2-.4}" width="8" height="1.2" fill="#fff" opacity=".35"/></g>`}
+ return `<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(${ang})" pointer-events="none"><rect x="-10.5" y="${-H/2-1}" width="11" height="${H+2}" rx="1.6" fill="${SQC[sq]||'#999'}" stroke="#222" stroke-width=".55"/><line x1="-10.5" y1="0" x2=".5" y2="0" stroke="#000" stroke-opacity=".5" stroke-width=".8"/><rect x="-9.5" y="${-H/2-.4}" width="8" height="1.2" fill="#fff" opacity=".35"/></g>`}
 function lugSvg(w,q,a,sq,tw){const ang=Math.atan2(q.y-a.y,q.x-a.x)*180/Math.PI,lg=wlug(w),al=w.mat==='al',mt=al?'#c4c9d0':'#d08a4a',mt2=al?'#8b9199':'#8d5a2a',tin='#d8dce1';
  let g=`<g transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(${ang.toFixed(1)})" pointer-events="none">`;
- if(lg==='pin'||lg==='twin'){g+=`<rect x="-4" y="${-tw/2-.3}" width="4.2" height="${tw+.6}" rx=".8" fill="${tin}" stroke="#7b8085" stroke-width=".5"/><rect x="-12" y="${-tw/2-1}" width="9" height="${tw+2}" rx="1.3" fill="${SQC[sq]||'#999'}" stroke="#222" stroke-width=".5"/><rect x="-11" y="${-tw/2-.4}" width="7" height="1.1" fill="#fff" opacity=".35"/>`}
+ if(lg==='pin'||lg==='twin'){g+=`<rect x="-9.5" y="${-tw/2-1}" width="10" height="${tw+2}" rx="1.3" fill="${SQC[sq]||'#999'}" stroke="#222" stroke-width=".5"/><rect x="-12.5" y="${-tw/2-.6}" width="3.6" height="${tw+1.2}" rx="1" fill="${SQC[sq]||'#999'}" stroke="#222" stroke-width=".45"/><rect x="-9" y="${-tw/2-.4}" width="8" height="1.1" fill="#fff" opacity=".35"/>`}
  else if(lg==='cast'){const h=tw+3;g+=`<rect x="-14" y="${-h/2}" width="14" height="${h}" rx="2" fill="${al?'#cfd4da':'#d9944f'}" stroke="${mt2}" stroke-width=".7"/><rect x="-14" y="${-h/2}" width="14" height="${h*.35}" rx="1.5" fill="#fff" opacity=".4"/><rect x="-10" y="${-h/2-1}" width="3.4" height="${h+2}" rx=".8" fill="${mt2}" opacity=".7"/>`}
  else if(lg==='ring'){g+=`<rect x="-9" y="${-tw/2-.8}" width="7" height="${tw+1.6}" rx="1.2" fill="${tin}" stroke="#777" stroke-width=".5"/><circle cx="1.5" cy="0" r="${Math.max(4.2,tw/2+2.2)}" fill="${tin}" stroke="#777" stroke-width=".6"/><circle cx="1.5" cy="0" r="${Math.max(1.8,tw/4)}" fill="#2c2f33"/>`}
  else{if(w.str==='solid'){g+=`<rect x="-5" y="${-tw*.32}" width="6" height="${tw*.64}" rx="1" fill="${mt}" stroke="${mt2}" stroke-width=".5"/>`}
@@ -3640,7 +3640,26 @@ document.addEventListener('click',e=>{const id=e.target.id;
   if(!S.rows){toast('Avval ＋Dinreyka qo\'shing');return}const f=firstFree(w);if(!f){toast("Dinreykada joy yo'q — ＋Dinreyka");return}
   $('mdl').classList.remove('sh');addDev({cu:{n,w,lb:(($('cuL').value||'').trim()||n).slice(0,10),p:+$('cuP').value||0}},f.row,f.slot);toast('✓ '+n+' qo\'shildi')}
 });
-</script><script>if("serviceWorker"in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script><script>window.YAPP="hk";</script><script>/* Yordam: o'ng tepada doimiy sozlamalar va ? tugmasi; ? har bir ekrandagi joylarni birma-bir ko'rsatib tushuntiradi.
+</script><script>/* SXREAL 2026-12-06: klemma vinti, hisoblagich, 3D */
+function termSvg(cx,b){const cy=b?BH-13.5:13.5,my=b?BH-4.4:1.4;
+ return `<rect x="${cx-6.8}" y="${my}" width="13.6" height="3" rx="1" fill="#121417"/><rect x="${cx-6.8}" y="${b?my-.6:my+2.4}" width="13.6" height=".7" fill="#fff" opacity=".35"/>`+
+ `<circle cx="${cx}" cy="${cy}" r="7.4" fill="#25282c"/><circle cx="${cx}" cy="${cy+.6}" r="7.4" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/>`+
+ `<circle cx="${cx}" cy="${cy}" r="5.5" fill="url(#gScrew)" stroke="#5d636b" stroke-width=".6"/><circle cx="${cx}" cy="${cy}" r="4.2" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".5"/>`+
+ `<path d="M${cx-3.5} ${cy}H${cx+3.5}M${cx} ${cy-3.5}V${cy+3.5}" stroke="#262a2f" stroke-width="1.45" stroke-linecap="round"/><path d="M${cx-1.7} ${cy-1.7}l3.4 3.4M${cx+1.7} ${cy-1.7}l-3.4 3.4" stroke="#262a2f" stroke-width=".45" opacity=".7"/>`}
+function meterFront(it,W){const ph=it[2]>2||/(Трехфаз|DTSU|3×|3x)/i.test(it[1]+' '+it[9]),cx0=W/2+.75,rs=/RS485|Modbus/i.test(String(it[9]));
+ let s=`<rect x="3" y="27" width="${W-3.5}" height="76" rx="3" fill="#e3e6ea" stroke="#a9afb6" stroke-width=".8"/>`;
+ s+=`<text x="${cx0}" y="34.5" font-size="5" text-anchor="middle" font-family="Arial" font-weight="700" fill="#3a3f46" letter-spacing=".3">${ph?'3-FAZALI HISOBLAGICH':'HISOBLAGICH'}</text>`;
+ s+=`<rect x="5.5" y="37.5" width="${W-8}" height="25" rx="2.4" fill="#2b2f34"/><rect x="7.5" y="39.5" width="${W-12}" height="21" rx="1.4" fill="#a9bea3"/><rect x="7.5" y="39.5" width="${W-12}" height="7" rx="1.4" fill="#fff" opacity=".18"/>`;
+ if(ph)s+=`<text x="10" y="45" font-size="4" font-family="Arial" font-weight="700" fill="#22301f">L1 L2 L3</text>`;
+ s+=`<text x="${W-7}" y="${ph?55:54}" font-size="${ph?12.5:10.5}" text-anchor="end" font-family="Consolas,monospace" font-weight="700" fill="#1b2619" letter-spacing="-.4">${ph?'004521.7':'04521.7'}</text><text x="${W-7}" y="59.2" font-size="4" text-anchor="end" font-family="Arial" font-weight="700" fill="#22301f">kWh</text>`;
+ s+=`<circle cx="10.5" cy="68.5" r="2.3" fill="#d61f1f" stroke="#6b0d0d" stroke-width=".5"/><circle cx="9.9" cy="67.8" r=".7" fill="#fff" opacity=".7"/><text x="14.5" y="70.2" font-size="4.3" font-family="Arial" fill="#3a3f46">imp</text>`;
+ s+=`<text x="${W-5}" y="70.2" font-size="4.1" text-anchor="end" font-family="Arial" fill="#3a3f46">${ph?'3×230/400V':'230V'} 50Hz</text>`;
+ s+=`<text x="6" y="77.5" font-size="4.1" font-family="Arial" fill="#3a3f46">5(80)A</text><text x="${W-5}" y="77.5" font-size="4.1" text-anchor="end" font-family="Arial" fill="#3a3f46">Cl.1</text><text x="6" y="83.5" font-size="4.1" font-family="Arial" fill="#3a3f46">${ph?'400':'1600'} imp/kWh</text>`;
+ s+=`<circle cx="${W-10}" cy="92" r="4" fill="#cfd3d8" stroke="#80868d" stroke-width=".7"/><circle cx="${W-10}" cy="92" r="2.6" fill="#e9ecef"/>`;
+ if(rs)s+=`<rect x="6" y="88" width="17" height="8" rx="1.5" fill="#2b2f34"/><text x="14.5" y="94" font-size="4" text-anchor="middle" font-family="Arial" font-weight="700" fill="#fff">RS485</text>`;
+ s+=`<circle cx="${cx0}" cy="99" r="1.8" fill="url(#gScrew)" stroke="#6d727a" stroke-width=".4"/>`;
+ return s}
+</script><script src="sx3d.js"></script><script>if("serviceWorker"in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script><script>window.YAPP="hk";</script><script>/* Yordam: o'ng tepada doimiy sozlamalar va ? tugmasi; ? har bir ekrandagi joylarni birma-bir ko'rsatib tushuntiradi.
  * Ilova yig'ilganda: window.YAPP="tr" + shu fayl. Tugmalar matni yoki selektori bo'yicha topiladi;
  * ekranda yo'q tugma o'tkazib yuboriladi. */
 (function () {
@@ -3781,7 +3800,7 @@ document.addEventListener('click',e=>{const id=e.target.id;
       { sel: '#mOut', h: '🖨 Chiqarish', d: 'Sxema yig‘ilib, tekshiruvdan o‘tgach bosing. A4 varaq tayyorlanadi: sxema rasmi, qurilmalar ro‘yxati va QR kod. «🖨 Printerdan chiqarish» yoki «📤 Rasm sifatida yuborish». Varaqni shit eshigining ichiga yopishtiring va shunga qarab yig‘ing.' },
       { sel: '#mOut', h: '🔳 QR kod — 3D', d: 'Varaqdagi QR kodni istalgan telefon kamerasi bilan skaner qilsa, ilovasiz ham shitning haqiqiy 3D ko‘rinishi ochiladi. Mijozga yoki shogirdga ko‘rsatish uchun.' },
       { sel: '#mOut', h: '✅ Yig‘ish ro‘yxati', d: '«Chiqarish» oynasida. Har bir qurilma (qaysi qator, nechanchi joy) va har bir sim ro‘yxati. Bajarganingizni belgilab borasiz — hammasi tugasa ilova aytadi.' },
-      { sel: '#b3d', h: '🧊 3D', d: 'Shitning 3D ko‘rinishi: barmoq bilan aylantiring, «Rentgen» — ichini ko‘rish.' },
+      { sel: '#b3d', h: '🧊 3D', d: 'Shitning haqiqiy 3D ko‘rinishi: avtomatlar asl shaklida, «+» vintlar va kabel teshiklari bilan. Sim aynan klemma teshigiga, faza taroq esa orqadagi tirqishga kiradi. Bir barmoq — aylantirish, ikki barmoq — kattalashtirish va surish. Simni bossangiz — qayerdan qayerga borishi chiqadi. «Rentgen» — qurilmalar shaffof, «Faqat simlar» — faqat simlar.' },
       { sel: '#bImg', h: '🖼 Rasm', d: 'Faqat sxemaning rasmini yuboradi.' },
       { sel: '#bLock', h: '🔒 Qulf', d: 'Sxema tayyor bo‘lsa bosing: qurilmalar tasodifan surilmaydi, simlar o‘zgarmaydi. Richagni yoqib-o‘chirish va tanlash ishlayveradi. Yana bossangiz qulf ochiladi.' },
       { sel: '#info', h: '⚡ Nominal va 🎨 Rang', d: 'Avtomat yoki UZO ustiga bosing. «⚡ Nominal» — amperini bir bosishda almashtirasiz (C16 → C25), simlar joyida qoladi. «🎨 Rang» — qurilma ostiga rangli belgi: liniyalarni (oshxona, yoritish, rozetka) ajratish uchun.' },

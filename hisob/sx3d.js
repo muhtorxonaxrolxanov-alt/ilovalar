@@ -1,0 +1,184 @@
+/* sx3d.js — shit sxemasining haqiqiy 3D ko'rinishi (Three.js, chuqurlik buferi bilan). 2026-12-06
+   Avtomat: DIN profili (orqa — reyka, yelkalar — vintlar, oldi — tutqich oynasi), tepada/pastda kabel teshigi
+   (oldingi qisqich — sim, orqadagisi — faza taroq), «+» vint. Simlar aynan teshikka kiradi, hech narsa yo'qolmaydi. */
+(function(){
+'use strict';
+const KM=MW/18;                       // 1 mm = KM px
+const ZB=13;                          // qurilma orqasi (reyka balandligi)
+const DS=76, DF=112;                  // yelka va old yuz chuqurligi
+const FY0=26, FY1=104;                // old (tutqich) qismi, qurilma ichida y
+const ZH=ZB+44, ZC=ZB+20;             // sim teshigi va taroq tirqishi chuqurligi
+let V=null, TP=null;
+const old3D=window.open3D;
+function three(){if(window.THREE)return Promise.resolve();if(TP)return TP;
+ TP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='three.min.js';s.onload=ok;s.onerror=()=>{TP=null;no(new Error('three.min.js topilmadi'))};document.head.appendChild(s)});return TP}
+function open3D(){if(V)return;three().then(start).catch(e=>{if(typeof old3D==='function'){old3D()}else toast('3D: '+e.message)})}
+window.open3D=open3D;
+const b3=document.getElementById('b3d');if(b3)b3.onclick=()=>{try{render();open3D()}catch(e){toast('3D xato: '+e.message)}};
+
+function start(){
+ if(V)return;const T3=THREE;
+ const ov=document.createElement('div');ov.id='v3';
+ ov.style.cssText='position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)';
+ ov.innerHTML='<div style="display:flex;gap:6px;padding:8px;align-items:center;flex-wrap:wrap"><button id="v3x" style="font-size:18px">✕</button><b style="flex:1;min-width:60px">3D ko\'rinish</b><button data-v="front">Old</button><button data-v="side">Yon</button><button data-v="top">Tepa</button><button data-v="under">Past</button></div>'+
+  '<div style="display:flex;gap:6px;padding:0 8px 8px;flex-wrap:wrap"><button id="v3xr">🔍 Rentgen</button><button id="v3pl" class="on">▦ Plastina</button><button id="v3wo">〰 Faqat simlar</button><span id="v3i" style="font-size:12.5px;color:var(--mu);align-self:center"></span></div>'+
+  '<div id="v3w" style="flex:1;min-height:0;position:relative"><canvas id="v3c" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>';
+ const st=document.createElement('style');st.textContent='#v3 button{border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:10px;padding:8px 11px;font-size:14px;font-weight:600}#v3 button.on{background:var(--ac);border-color:var(--ac);color:#fff}';ov.appendChild(st);
+ document.body.appendChild(ov);
+ const cv=ov.querySelector('#v3c'),wrap=ov.querySelector('#v3w');
+ const RD=new T3.WebGLRenderer({canvas:cv,antialias:true});RD.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+ RD.outputEncoding=T3.sRGBEncoding;RD.shadowMap.enabled=true;RD.shadowMap.type=T3.PCFSoftShadowMap;
+ const SC=new T3.Scene();SC.background=new T3.Color(getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#eef1f4');
+ const W=WW(),H=HH();
+ const CAM=new T3.PerspectiveCamera(28,1,5,40000);
+ SC.add(new T3.HemisphereLight(0xffffff,0x6b7178,.9));
+ const DL=new T3.DirectionalLight(0xffffff,1.15);DL.position.set(-W*.35,H*.6,900);DL.castShadow=true;
+ DL.shadow.mapSize.set(2048,2048);const sc=DL.shadow.camera;sc.left=-W*.7;sc.right=W*.7;sc.top=H*.7;sc.bottom=-H*.7;sc.near=10;sc.far=3000;DL.shadow.bias=-.0015;
+ SC.add(DL);SC.add(DL.target);
+ const F2=new T3.DirectionalLight(0xffffff,.25);F2.position.set(W*.5,-H*.3,600);SC.add(F2);
+ const P=(x,y,z)=>new T3.Vector3(x-W/2,H/2-y,z);
+ const G={plate:new T3.Group(),dev:new T3.Group(),wire:new T3.Group()};Object.values(G).forEach(g=>SC.add(g));
+ const MAT={};const mat=(c,o)=>{const k=c+JSON.stringify(o||{});return MAT[k]||(MAT[k]=new T3.MeshStandardMaterial(Object.assign({color:new T3.Color(c).convertSRGBToLinear(),roughness:.55,metalness:0},o||{})))};
+ const devMats=new Set();const dmat=(c,o)=>{const m=new T3.MeshStandardMaterial(Object.assign({color:new T3.Color(c).convertSRGBToLinear(),roughness:.5,metalness:0},o||{}));devMats.add(m);return m};
+ function add(g,geo,m,x,y,z,o){const me=new T3.Mesh(geo,m);me.position.copy(P(x,y,z));me.castShadow=!(o&&o.ns);me.receiveShadow=true;if(o&&o.rx)me.rotation.x=o.rx;g.add(me);return me}
+ const boxG=(w,h,d)=>new T3.BoxGeometry(w,h,d);
+ function box(g,x0,y0,z0,x1,y1,z1,m,o){return add(g,boxG(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)),m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,o)}
+ const cylZ=(r,len,seg)=>{const c=new T3.CylinderGeometry(r,r,len,seg||20);c.rotateX(Math.PI/2);return c};
+ /* SVG -> tekstura (qurilma oldi) */
+ const defs=()=>{const d=document.getElementById('sv').querySelector('defs');return d?d.innerHTML:''};
+ const TX=new Map();
+ function texFor(d){const it=IT(d),w=it[2]*MW-1.5,key=[d.ci,d.ai,JSON.stringify(d.cu||0),d.on!==false,d.lp,d.col,d.v,d.fx,!!d.flip,d.tag].join('|');
+  if(TX.has(key))return TX.get(key);
+  const im=new Image(),t=new T3.Texture(im);t.encoding=T3.sRGBEncoding;t.anisotropy=4;TX.set(key,t);
+  let inner=drawDev(it,d.id,{id:d.id,on:d.on!==false,lp:d.lp,col:d.col,v:d.v,fx:d.fx});
+  if(d.flip)inner='<g transform="rotate(180 '+(it[2]*MW/2)+' '+(BH/2)+')">'+inner+'</g>';
+  im.onload=()=>{t.needsUpdate=true;need()};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(w*4)+'" height="'+(BH*4)+'" viewBox="0 0 '+w+' '+BH+'"><defs>'+defs()+'</defs>'+inner+'</svg>');
+  return t}
+ function texPlane(g,t,x0,y0,x1,y1,z,v0,v1){const tt=t.clone();tt.needsUpdate=true;t.image&&t.image.addEventListener&&t.image.addEventListener('load',()=>{tt.needsUpdate=true;need()});
+  tt.repeat.set(1,v1-v0);tt.offset.set(0,1-v1);const m=new T3.MeshStandardMaterial({map:tt,roughness:.45});devMats.add(m);
+  const me=add(g,new T3.PlaneGeometry(x1-x0,y1-y0),m,(x0+x1)/2,(y0+y1)/2,z,{ns:1});return me}
+ /* avtomat profili (yon tomondan): y — qurilma ichida (0 tepa), z — chuqurlik */
+ function profGeo(w){const yz=[[0,0],[0,DS-10],[3,DS-3],[FY0-5,DS],[FY0-1,DS+6],[FY0+2,DF-2],[FY0+5,DF],[FY1-5,DF],[FY1-2,DF-2],[FY1+1,DS+6],[FY1+5,DS],[BH-3,DS-3],[BH,DS-10],[BH,0],[BH-8,0],[BH-8,-3],[8,-3],[8,0]];
+  const sh=new T3.Shape();yz.forEach((p,i)=>{const X=-p[1],Y=-p[0];i?sh.lineTo(X,Y):sh.moveTo(X,Y)});sh.closePath();
+  const g=new T3.ExtrudeGeometry(sh,{depth:w,bevelEnabled:true,bevelThickness:.6,bevelSize:.6,bevelSegments:2,steps:1});g.rotateY(Math.PI/2);return g}
+ const PROF=new Map();const prof=w=>PROF.get(w)||(PROF.set(w,profGeo(w)),PROF.get(w));
+ /* qurish */
+ const darkKind=it=>it[0]==='cont'||(it[0]==='gen'&&['mod','rub','vrel'].includes(it[10]));
+ function build(){
+  Object.values(G).forEach(g=>{while(g.children.length){const c=g.children.pop();if(c.geometry&&!c.geometry._keep)c.geometry.dispose()}});
+  /* plastina */
+  box(G.plate,0,0,-4,W,H,0,mat('#aab1b9',{metalness:.15,roughness:.75}));
+  [[14,14],[W-14,14],[14,H-14],[W-14,H-14]].forEach(c=>add(G.plate,cylZ(5,2),mat('#9aa1a9',{metalness:.6,roughness:.35}),c[0],c[1],1));
+  /* kirish bloki */
+  {const w5=S.cols*MW/5;box(G.dev,X0(),14,ZB,X0()+S.cols*MW,IH-16,ZB+34,dmat('#2b2f35'));
+   ['L1','L2','L3','N','PE'].forEach((nm,i)=>{const x=X0()+w5*i+w5/2,c=nm==='N'?'#1f6fd1':nm==='PE'?'#2e9d4a':nm==='L1'?'#e8c20c':nm==='L2'?'#2e9d4a':'#d62a2a';box(G.dev,x-10,26,ZB+34,x+10,40,ZB+37,dmat(c));
+    box(G.dev,x-6,IH-16.5,ZB+12,x+6,IH-15.5,ZB+28,mat('#0d0f11'),{ns:1})})}
+  /* DIN reykalar (shlyapa profili 35×7,5 mm) */
+  for(let r=0;r<S.rows;r++){const yc=rowTop(r)+BH/2,hw=17.5*KM,cw=12.5*KM,x0=X0()-12,x1=X0()+S.cols*MW+12,rm=mat('#b9bfc6',{metalness:.7,roughness:.32});
+   box(G.plate,x0,yc-hw,ZB-1.6,x1,yc-cw,ZB,rm);box(G.plate,x0,yc+cw,ZB-1.6,x1,yc+hw,ZB,rm);
+   box(G.plate,x0,yc-cw,0,x1,yc-cw+1.6,ZB,rm);box(G.plate,x0,yc+cw-1.6,0,x1,yc+cw,ZB,rm);box(G.plate,x0,yc-cw,0,x1,yc+cw,1.6,rm)}
+  /* N va PE shinalar */
+  const bt=busTop(),half=S.cols*MW/2;
+  [['N',S.hasN!==false,X0(),X0()+half-6,'#1f6fd1'],['P',S.hasP!==false,X0()+half+6,X0()+S.cols*MW,'#2e9d4a']].forEach(([k,on,a,b,c])=>{if(!on)return;
+   box(G.dev,a,bt,ZB,b,bt+24,ZB+26,mat('#d9a441',{metalness:.75,roughness:.3}));box(G.dev,a,bt+20,ZB-4,b,bt+30,ZB+28,dmat(c));
+   for(let i=0;i<busHoles();i++){const x=busX(k,i);box(G.dev,x-4.5,bt-.4,ZB+7,x+4.5,bt+.6,ZB+19,mat('#15110a'),{ns:1});add(G.dev,cylZ(3.2,1.5),mat('#c8ccd1',{metalness:.8,roughness:.3}),x,bt+12,ZB+26.6)}});
+  /* qurilmalar */
+  S.devs.forEach(d=>{const it=IT(d),w=it[2]*MW-1.5,x=X0()+d.slot*MW+.75,y=rowTop(d.row),fire=isFire(it),blk=isBlk(it);
+   const t=texFor(d);
+   if(blk||fire){const dp=blk?60:58;const m=dmat(fire?'#b8322a':'#eef0f2');box(G.dev,x,y+(blk?2:4),ZB,x+w,y+BH-(blk?4:4),ZB+dp,m);
+    texPlane(G.dev,t,x,y,x+w,y+BH,ZB+dp+.9,0,1);return}
+   const body=dmat(darkKind(it)?'#7d838b':'#eef0f2');const me=new T3.Mesh(prof(w),body);me.position.copy(P(x,y,ZB));me.castShadow=me.receiveShadow=true;G.dev.add(me);
+   /* old oyna — tekstura (2D chizmaning o'rta qismi) */
+   texPlane(G.dev,t,x+1,y+FY0+5,x+w-1,y+FY1-5,ZB+DF+.9,(FY0+5)/BH,(FY1-5)/BH);/* old yuz: qirra (bevel) ustida */
+   /* yelkadagi vintlar «+» va tepa/past teshiklar */
+   const blackM=mat('#101214'),scrM=mat('#c9cdd2',{metalness:.85,roughness:.28}),crM=mat('#2a2e33');
+   for(let k=0;k<it[2];k++){const cx=x-.75+k*MW+MW/2;
+    [[y+13.5,y,1],[y+BH-13.5,y+BH,-1]].forEach(([sy,ey,s])=>{const zf=ZB+DS+.3;
+     add(G.dev,cylZ(7.4,2.4,24),blackM,cx,sy,zf+.2,{ns:1});add(G.dev,cylZ(5.4,2,24),scrM,cx,sy,zf+1.4);
+     box(G.dev,cx-3.6,sy-.7,zf+2.3,cx+3.6,sy+.7,zf+2.9,crM,{ns:1});box(G.dev,cx-.7,sy-3.6,zf+2.3,cx+.7,sy+3.6,zf+2.9,crM,{ns:1});
+     /* kabel teshigi (oldingi qisqich) va taroq tirqishi (orqa) */
+     box(G.dev,cx-6.8,ey-1.1*s,ZH-7,cx+6.8,ey+.9*s,ZH+7,blackM,{ns:1});
+     box(G.dev,cx-6.2,ey-1.1*s,ZC-2,cx+6.2,ey+.9*s,ZC+2,blackM,{ns:1})})}
+   /* tutqich */
+   if(hasLever(it)&&!fire){const on=d.on!==false,n=it[0]==='gen'?1:it[2];
+    for(let k=0;k<n;k++){const cx=x+(it[0]==='gen'?w/2:k*MW+MW/2),hw=it[0]==='gen'?w-14:MW-10;
+     const lv=new T3.Mesh(new T3.BoxGeometry(hw,24,14),dmat('#2f6fdc',{roughness:.4}));lv.castShadow=true;
+     const pv=new T3.Group();pv.position.copy(P(cx,y+BH/2+6,ZB+DF-2));pv.rotation.x=(on?-1:1)*.45*(d.flip?-1:1);lv.position.set(0,0,10);pv.add(lv);G.dev.add(pv)}}});
+  /* faza taroqlar: orqa tirqishga kiradi */
+  S.combs.forEach(c=>{const top=c.side==='t',x0=X0()+c.slot*MW+2,w=c.len*MW-4,ey=top?rowTop(c.row):rowTop(c.row)+BH,yb=top?ey-13:ey+4,cols=c.P===1?['#d62a2a']:['#e8c20c','#2e9d4a','#d62a2a'];
+   box(G.dev,x0,yb,ZC-5,x0+w,yb+9,ZC+9,mat('#d9a441',{metalness:.8,roughness:.3}));
+   for(let j=0;j<c.len;j++){const cx=X0()+(c.slot+j)*MW+MW/2;box(G.dev,cx-MW/2+3,yb+1.5,ZC+9,cx+MW/2-3,yb+7.5,ZC+10.2,mat(cols[j%cols.length]));
+    const a=top?yb+9:ey-14,b=top?ey+14:yb;box(G.dev,cx-3,Math.min(a,b),ZC-1.6,cx+3,Math.max(a,b),ZC+1.6,mat('#d9a441',{metalness:.8,roughness:.3}))}});
+  /* simlar */
+  const PE=peTex();
+  S.wires.forEach((w,wi)=>{const p=w._p;if(!p||p.length<2)return;const sq=wsq(w),r=wth(sq)/2,cc=(WC[w.col]||WC.k)[0],zw=ZB+24+(wi%4)*7;
+   const e0=endOf(w.a,p[0]),e1=endOf(w.b,p[p.length-1]);if(!e0||!e1)return;
+   let q=p.map(v=>({x:v.x,y:v.y}));if(q.length===2)q=[q[0],{x:(q[0].x+q[1].x)/2,y:(q[0].y+q[1].y)/2},q[1]];
+   /* teshikdan chiqadi -> kanal chuqurligida yuradi -> ikkinchi teshikka kiradi */
+   const M=[];lead(M,e0,q[1],false);for(let i=1;i<q.length-1;i++)M.push(P(q[i].x,q[i].y,zw));const N=[];lead(N,e1,q[q.length-2],false);N.reverse();
+   const pts=M.concat(N).filter((v,i,a)=>!i||v.distanceTo(a[i-1])>.05);
+   const curve=rounded(pts,Math.max(4,r*2.4));const len=curve.getLength();
+   let m;if(cc==='pe'){const tx=PE.clone();tx.needsUpdate=true;tx.repeat.set(Math.max(1,len/14),1);m=new T3.MeshStandardMaterial({map:tx,roughness:.45})}else m=new T3.MeshStandardMaterial({color:new T3.Color(cc).convertSRGBToLinear(),roughness:.42});
+   const tube=new T3.Mesh(new T3.TubeGeometry(curve,Math.min(900,Math.max(16,Math.round(len/2.5))),r,10,false),m);tube.castShadow=true;tube.userData.wid=w.id;tube.userData.m0=m;G.wire.add(tube);
+   /* nakonechnik izolyatsiyasi teshik og'zida (metall ichkarida) */
+   [e0,e1].forEach(e=>{if(!e.sl)return;const lg=wlug(w);if(lg==='none')return;const c=lg==='cast'?(w.mat==='al'?'#cfd4da':'#d9944f'):(SQC[sq]||'#999');
+    const ln=lg==='cast'?13:10,g=new T3.CylinderGeometry(r+1,r+.8,ln,14);const s=new T3.Mesh(g,mat(c,{roughness:.4}));s.castShadow=true;
+    const a=e.sl[0],b=e.sl[1],dir=b.clone().sub(a).normalize();s.position.copy(a.clone().add(dir.clone().multiplyScalar(ln/2)));s.quaternion.setFromUnitVectors(new T3.Vector3(0,1,0),dir);G.wire.add(s)})});
+  applyOpt()}
+ /* sim uchi: qayerdan va qanday kiradi */
+ function endOf(ref,q0){if(ref[0]==='d'){const [i,pk]=ref.slice(1).split(':');const d=dev(+i);if(!d)return null;const it=IT(d);const tp=tpos(ref);if(!tp)return null;
+   if(isBlk(it))return{k:'f',x:q0.x,y:q0.y,z:ZB+60};
+   return{k:'e',x:q0.x,y:tp.y,dir:tp.dir,z:ZH}}
+  if(ref[0]==='N'||ref[0]==='P')return{k:'e',x:q0.x,y:busTop(),dir:-1,z:ZB+13};
+  if(ref[0]==='I')return{k:'e',x:q0.x,y:IH-16,dir:1,z:ZB+20};
+  return{k:'p',x:q0.x,y:q0.y,z:ZB+30}}
+ function lead(L,e,nx,rev){
+  if(e.k==='e'){const a=P(e.x,e.y-e.dir*9,e.z),b=P(e.x,e.y+e.dir*1.5,e.z),c=P(e.x,nx.y,e.z);L.push(a,b,c);e.sl=[b,P(e.x,e.y+e.dir*20,e.z)]}
+  else if(e.k==='f'){L.push(P(e.x,e.y,e.z-6),P(e.x,e.y,e.z+14));e.sl=[P(e.x,e.y,e.z+1),P(e.x,e.y,e.z+20)]}
+  else L.push(P(e.x,e.y,e.z))}
+ function rounded(pts,R){const cp=new T3.CurvePath();if(pts.length<2)pts=[pts[0],pts[0].clone().add(new T3.Vector3(0,.1,0))];let cur=pts[0].clone();
+  for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1],l1=a.distanceTo(b),l2=b.distanceTo(c),rr=Math.min(R,l1/2.05,l2/2.05);
+   if(rr<.3){cp.add(new T3.LineCurve3(cur,b.clone()));cur=b.clone();continue}
+   const s1=b.clone().add(a.clone().sub(b).normalize().multiplyScalar(rr)),s2=b.clone().add(c.clone().sub(b).normalize().multiplyScalar(rr));
+   if(cur.distanceTo(s1)>.01)cp.add(new T3.LineCurve3(cur,s1));cp.add(new T3.QuadraticBezierCurve3(s1,b.clone(),s2));cur=s2}
+  cp.add(new T3.LineCurve3(cur,pts[pts.length-1].clone()));return cp}
+ let PET=null;function peTex(){if(PET)return PET;const c=document.createElement('canvas');c.width=64;c.height=8;const x=c.getContext('2d');x.fillStyle='#2e9d4a';x.fillRect(0,0,64,8);x.fillStyle='#e8c20c';for(let i=0;i<64;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i+16,0);x.lineTo(i+24,8);x.lineTo(i+8,8);x.fill()}
+  PET=new T3.CanvasTexture(c);PET.wrapS=PET.wrapT=T3.RepeatWrapping;PET.encoding=T3.sRGBEncoding;return PET}
+ /* ko'rinish tanlovlari */
+ const opt={xr:false,plate:true,wo:false};let selW=null;
+ function applyOpt(){G.plate.visible=opt.plate&&!opt.wo;G.dev.visible=!opt.wo;
+  devMats.forEach(m=>{m.transparent=opt.xr;m.opacity=opt.xr?.18:1;m.depthWrite=!opt.xr;m.needsUpdate=true});
+  G.wire.children.forEach(o=>{if(o.userData.wid==null)return;const m=o.material;if(o.userData.wid===selW){m.emissive=new T3.Color('#ff7a1a');m.emissiveIntensity=.55}else{m.emissive=new T3.Color(0)}})}
+ /* kamera */
+ const cam={yaw:-.5,pitch:.42,dist:1000,tx:0,ty:0};
+ function size(){const r=wrap.getBoundingClientRect();RD.setSize(r.width,r.height,false);CAM.aspect=r.width/Math.max(1,r.height);CAM.updateProjectionMatrix()}
+ function fit(){size();const t=Math.tan(CAM.fov*Math.PI/360);cam.dist=Math.max(H/2/t,W/2/t/CAM.aspect)*1.12+DF*.6;cam.tx=0;cam.ty=0}
+ function place(){const cp=Math.cos(cam.pitch);CAM.position.set(cam.tx+cam.dist*Math.sin(cam.yaw)*cp,cam.ty+cam.dist*Math.sin(cam.pitch),cam.dist*Math.cos(cam.yaw)*cp+DF/2);CAM.up.set(0,1,0);CAM.lookAt(cam.tx,cam.ty,DF/2)}
+ let raf=0;function need(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;place();RD.render(SC,CAM)})}
+ const views={front:[0,.02],side:[-1.15,.12],top:[-.15,1.1],under:[-.35,-.7]};
+ build();fit();cam.yaw=-.5;cam.pitch=.42;need();setTimeout(()=>{fit();need()},80);
+ const ro=new ResizeObserver(()=>{size();need()});ro.observe(wrap);
+ /* boshqaruv: 1 barmoq — aylantirish, 2 barmoq — kattalashtirish va surish */
+ const pts=new Map();let g=null,moved=false;
+ const pd=()=>{const a=[...pts.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)},pm=()=>{const a=[...pts.values()];return{x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length}};
+ const snapG=()=>{const m=pts.size?pm():{x:0,y:0};g={yaw:cam.yaw,pitch:cam.pitch,x:m.x,y:m.y,dist:cam.dist,tx:cam.tx,ty:cam.ty,d:pd()}};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;snapG()});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!g)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size>=2){const d=pd(),m=pm();if(g.d>0){cam.dist=Math.max(60,Math.min(9000,g.dist*g.d/d));const k=cam.dist/(cv.clientHeight||600)*.9;cam.tx=g.tx-(m.x-g.x)*k*Math.cos(cam.yaw);cam.ty=g.ty+(m.y-g.y)*k;moved=true;need()}return}
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>5)moved=true;if(!moved)return;cam.yaw=g.yaw-dx*.008;cam.pitch=Math.max(-1.45,Math.min(1.45,g.pitch+dy*.008));need()});
+ const up=e=>{const was=pts.size;pts.delete(e.pointerId);if(!moved&&was===1&&e.type==='pointerup')pick(e);if(pts.size)snapG();else g=null};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.max(60,Math.min(9000,cam.dist*(e.deltaY>0?1.12:1/1.12)));need()},{passive:false});
+ const RC=new T3.Raycaster();
+ function pick(e){const r=cv.getBoundingClientRect();RC.setFromCamera(new T3.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),CAM);
+  const hit=RC.intersectObjects(G.wire.children.filter(o=>o.userData.wid!=null),false)[0];const info=ov.querySelector('#v3i');
+  if(hit){const id=hit.object.userData.wid;selW=selW===id?null:id;const w=S.wires.find(x=>x.id===selW);info.textContent=w?(termName(w.a)+' → '+termName(w.b)+' · '+wsq(w)+' mm² '+(w.mat==='al'?'Al':'Cu')):''}
+  else{selW=null;info.textContent=''}applyOpt();need()}
+ ov.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=views[b.dataset.v];fit();cam.yaw=v[0];cam.pitch=v[1];need()});
+ const tg=(id,k)=>{ov.querySelector(id).onclick=function(){opt[k]=!opt[k];this.classList.toggle('on',opt[k]);applyOpt();need()}};
+ tg('#v3xr','xr');tg('#v3pl','plate');tg('#v3wo','wo');
+ ov.querySelector('#v3x').onclick=()=>{ro.disconnect();SC.traverse(o=>{if(o.geometry)o.geometry.dispose()});TX.forEach(t=>t.dispose());RD.dispose();ov.remove();V=null};
+ V={ov,need};
+}
+})();
