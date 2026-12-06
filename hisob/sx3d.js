@@ -56,7 +56,7 @@ function start(){
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(w*4)+'" height="'+(BH*4)+'" viewBox="0 0 '+w+' '+BH+'"><defs>'+defs()+'</defs>'+inner+'</svg>');
   return t}
  function texPlane(g,t,x0,y0,x1,y1,z,v0,v1){const tt=t.clone();tt.needsUpdate=true;t.image&&t.image.addEventListener&&t.image.addEventListener('load',()=>{tt.needsUpdate=true;need()});
-  tt.repeat.set(1,v1-v0);tt.offset.set(0,1-v1);const m=new T3.MeshStandardMaterial({map:tt,roughness:.45});devMats.add(m);
+  tt.repeat.set(1,v1-v0);tt.offset.set(0,1-v1);const m=new T3.MeshStandardMaterial({map:tt,roughness:.45,alphaTest:.5});devMats.add(m);
   const me=add(g,new T3.PlaneGeometry(x1-x0,y1-y0),m,(x0+x1)/2,(y0+y1)/2,z,{ns:1});return me}
  /* avtomat profili (yon tomondan): y — qurilma ichida (0 tepa), z — chuqurlik */
  function profGeo(w){const yz=[[0,0],[0,DS-10],[3,DS-3],[FY0-5,DS],[FY0-1,DS+6],[FY0+2,DF-2],[FY0+5,DF],[FY1-5,DF],[FY1-2,DF-2],[FY1+1,DS+6],[FY1+5,DS],[BH-3,DS-3],[BH,DS-10],[BH,0],[BH-8,0],[BH-8,-3],[8,-3],[8,0]];
@@ -65,10 +65,10 @@ function start(){
  const LV=it=>['mcb','rcd','rcbo'].includes(it[0]);
  let PAD=null;function padGeo(){if(PAD)return PAD;const sh=new T3.Shape();sh.moveTo(-6.2,0);sh.lineTo(6.2,0);sh.lineTo(8.4,19);sh.lineTo(-8.4,19);sh.closePath();
   const g=new T3.ExtrudeGeometry(sh,{depth:7,bevelEnabled:true,bevelThickness:.8,bevelSize:.8,bevelSegments:2});g.translate(0,0,-3.5);g.rotateX(Math.PI/2);g._keep=1;PAD=g;return g}
- function latch(x,y,w){const c=x+w/2,m=mat('#d9dad6');box(G.dev,c-6,y+BH-3,ZB,c+6,y+BH+4.5,ZB+9,m);box(G.dev,c-3,y+BH+1.2,ZB+9,c+3,y+BH+3,ZB+9.4,mat('#3a3e44'),{ns:1})}
+ function latch(x,y,w,lc){const c=x+w/2,m=mat(lc||'#d9dad6');box(G.dev,c-6,y+BH-3,ZB,c+6,y+BH+4.5,ZB+9,m);box(G.dev,c-3,y+BH+1.2,ZB+9,c+3,y+BH+3,ZB+9.4,mat('#3a3e44'),{ns:1})}
  const PROF=new Map();const prof=w=>PROF.get(w)||(PROF.set(w,profGeo(w)),PROF.get(w));
  /* qurish */
- const darkKind=it=>it[0]==='cont'||(it[0]==='gen'&&['mod','rub','vrel'].includes(it[10]));
+ const darkKind=it=>it[0]==='cont'||(it[0]==='gen'&&['mod','rub'].includes(it[10]));
  function build(){
   Object.values(G).forEach(g=>{while(g.children.length){const c=g.children.pop();if(c.geometry&&!c.geometry._keep)c.geometry.dispose()}});
   /* plastina */
@@ -90,10 +90,10 @@ function start(){
   /* qurilmalar */
   S.devs.forEach(d=>{const it=IT(d),w=it[2]*MW-1.5,x=X0()+d.slot*MW+.75,y=rowTop(d.row),fire=isFire(it),blk=isBlk(it);
    const t=texFor(d);
-   if(blk||fire){const dp=blk?60:58;const m=dmat(fire?'#b8322a':'#eef0f2');box(G.dev,x,y+(blk?2:4),ZB,x+w,y+BH-(blk?4:4),ZB+dp,m);
+   if(blk||fire){const dp=blk?60:58;const m=dmat(fire?'#b8322a':'#eef0f2');const u=blk&&isUKK(it)?w*.1:0,v2=blk&&is207(it)?24:0;box(G.dev,x+u,y+(blk?2+v2:4),ZB,x+w-u,y+BH-(blk?4+v2:4),ZB+dp,m);
     texPlane(G.dev,t,x,y,x+w,y+BH,ZB+dp+.9,0,1);
-    if(blk){const q=blkN(it),hm=mat('#101214');[[true,y+2,1],[false,y+BH-4,-1]].forEach(([tp,ey,s])=>{for(let k=0;k<q[tp?0:1];k++){const bx=blkX(tp,k,it),cx=x+(d.flip?w-bx:bx);box(G.dev,cx-4.6,ey-1.1*s,ZB+24,cx+4.6,ey+.9*s,ZB+38,hm,{ns:1})}})}
-    latch(x,y,w);return}
+    if(blk){const q=blkN(it),hm=mat('#101214');[[true,y+2+v2,1],[false,y+BH-4-v2,-1]].forEach(([tp,ey,s])=>{for(let k=0;k<q[tp?0:1];k++){const bx=blkX(tp,k,it),cx=x+(d.flip?w-bx:bx);box(G.dev,cx-4.6,ey-1.1*s,ZB+24,cx+4.6,ey+.9*s,ZB+38,hm,{ns:1})}})}
+    if(!v2)latch(x,y,w,blk?'#f2cf2a':0);return}
    const body=dmat(darkKind(it)?'#7d838b':'#eef0f2');const me=new T3.Mesh(prof(w),body);me.position.copy(P(x,y,ZB));me.castShadow=me.receiveShadow=true;G.dev.add(me);
    /* old oyna — tekstura (2D chizmaning o'rta qismi) */
    texPlane(G.dev,t,x+1,y+FY0+5,x+w-1,y+FY1-5,ZB+DF+.9,(FY0+5)/BH,(FY1-5)/BH);/* old yuz: qirra (bevel) ustida */
@@ -107,10 +107,10 @@ function start(){
      box(G.dev,cx-6.8,ey-1.1*s,ZC-4,cx+6.8,ey+.9*s,ZH+6,blackM,{ns:1})})}
    latch(x,y,w);
    /* tutqich */
-   if(LV(it)){const on=d.on!==false,t0=it[0],ww=it[2],ks=[];for(let k=0;k<ww;k++)ks.push(k*MW+MW/2);const LK=(t0==='rcd'||t0==='rcbo')?[ww>=3?ks[1]:ks[0]]:ks;
+   if(LV(it)){const on=d.on!==false,t0=it[0],ww=it[2],ks=[];for(let k=0;k<ww;k++)ks.push(k*MW+MW/2);const LK=lvXs(it);/*SXREAL3*/
     const pvy=26+40+3+18,pv=new T3.Group(),bm=dmat('#2a6cd6',{roughness:.35}),rib=mat('#123a80');
     pv.position.copy(P(x-.75+(d.flip?0:0),y+(d.flip?BH-pvy:pvy),ZB+DF-6));pv.rotation.x=(on?-1:1)*.62*(d.flip?-1:1);
-    LK.forEach(lx=>{const cx=d.flip?ww*MW-lx:lx;const m=new T3.Mesh(padGeo(),bm);m.castShadow=true;m.position.set(cx,0,0);pv.add(m);
+    LK.forEach(lx=>{const cx=d.flip?ww*MW-lx:lx;const m=new T3.Mesh(padGeo(),bm);m.castShadow=true;if(t0==='rcd')m.scale.x=1.3;m.position.set(cx,0,0);pv.add(m);
      for(let i=0;i<3;i++){const r=new T3.Mesh(boxG(10,.9,1),rib);r.position.set(cx,4.2,8+i*4.2);pv.add(r)}});
     if(LK.length>1){const a=Math.min(...LK.map(v=>d.flip?ww*MW-v:v)),b=Math.max(...LK.map(v=>d.flip?ww*MW-v:v));const tb=new T3.Mesh(boxG(b-a+16,6,7),bm);tb.position.set((a+b)/2,0,17);tb.castShadow=true;pv.add(tb)}
     G.dev.add(pv)}});
