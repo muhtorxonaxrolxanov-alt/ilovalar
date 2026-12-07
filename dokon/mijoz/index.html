@@ -1305,7 +1305,9 @@ lockNow();
   let WA = null, init = decodeURIComponent(raw);
   const tgl = async (quiet) => {
     if (S.token) return true;
-    try { const r = await api('tgl', {d: (WA && WA.initData) || init}); if (r.token) { lsSet('m_phone', r.me.phone); loggedIn(r); return true; } S.tgNeed = true; }
+    try { const r = await api('tgl', {d: (WA && WA.initData) || init, asClient: /[?&]mijoz=1/.test(location.search) ? 1 : undefined});
+      if (r.seller && r.url) { location.replace(r.url + location.hash); return true; } // ROL (2026-12-07): do'kon egasi → boshqaruv ilovasi
+      if (r.token) { lsSet('m_phone', r.me.phone); loggedIn(r); return true; } S.tgNeed = true; }
     catch (e) { if (!quiet) errToast(e); }
     return false;
   };
@@ -1478,6 +1480,7 @@ lockNow();
       { x: 'Hisobot', h: '📊 Hisobot', d: 'Savdo, foyda, xarajat, eng ko\'p sotilganlar.' },
       { x: 'Yangi', h: '🆕 Buyurtma holatlari', d: 'Yangi → Qabul qilingan → Yo\'lda → Yetkazilgan. Bosib, shu holatdagi buyurtmalarni ko\'rasiz.' },
       { sel: '[data-act*="set"],[aria-label*="ozlama"]', h: '⚙ Sozlamalar', d: 'Do\'kon nomi, logo, karta raqami, printer, Telegram xabar.' },
+       { sel: '#egaBox', h: '👑 Do‘kon egasi', d: "Do‘konni (tovarlari, mijozlari bilan) boshqa odamga topshirish: raqamini yozib «Topshirish» ni bosasiz. U do‘kon botida «✅ Qabul qilaman» bosadi yoki siz yuborgan havolani ochib raqamini yuboradi — shundan keyin do‘kon uniki, siz boshqaruvdan chiqasiz. Bot har kimni raqamidan taniydi: egasiga «🧑‍💼 Boshqaruv», mijozga «🛒 Do‘kon» ochiladi." },
       { sel: '#qeslat', h: '🔔 Qarzdorlarga eslatma', d: "Yoqsangiz, har dushanba soat 10:00 da bot qarzi bor har bir mijozga o‘zi yozadi: «… do‘konidagi qarzingiz: X so‘m», karta raqamingiz va telefoningiz bilan. Faqat botga raqamini ulashgan mijozlarga boradi (Telegramdagi «🛒 Do‘kon» orqali kirganlar). Necha kishiga yuborilgani sizga Telegramda yoziladi. «Hozir yuborish» — kutmasdan darhol." },
       { sel: '#tgkan', h: '📢 Telegram kanal → tovarlar', d: "Kanalingizga botni admin qilsangiz, kanalga qo‘ygan har bir tovar posti (rasm + nomi + narxi) katalogda O‘ZI paydo bo‘ladi: 1-qator — nomi, keyingi qator — narxi («85 000 so‘m»), #bo‘lim — ixtiyoriy. Bir nechta rasm (albom) — bitta tovar. Postni tahrirlasangiz narx ham yangilanadi. Post tagiga «🛒 Buyurtma berish» tugmasi qo‘shiladi. Mijozlar botdagi «🛒 Do‘kon» tugmasidan ilova o‘rnatmasdan, Telegramning o‘zida buyurtma beradi: raqamini bir marta «Ulashish» qiladi, parol yo‘q." }] },
     /* ---------- Hamyon (kunlik xarajatlar) ---------- */

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="uz">
-<head><script>(function(){if(location.protocol==="file:")return;var l=null;try{l=JSON.parse(localStorage.getItem("ed_lic")||"null")}catch(e){}if(!(l&&l.ok&&l.until>Date.now())){location.replace("/ilovalar/hisob/gate.html?prod=ed&back="+encodeURIComponent(location.pathname))}})();</script><meta name="theme-color" content="#111B25"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="222 Sotuvchi"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<head><script>(function(){if(location.protocol==="file:")return;var l=null;try{l=JSON.parse(localStorage.getItem("ed_lic")||"null")}catch(e){}if(!(l&&l.ok&&l.until>Date.now())&&location.hash.indexOf("tgWebAppData")<0){location.replace("/ilovalar/hisob/gate.html?prod=ed&back="+encodeURIComponent(location.pathname))}})();</script><meta name="theme-color" content="#111B25"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="222 Sotuvchi"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2A900">
@@ -1143,7 +1143,7 @@ function vSettings() {
   const own = lsGet('s_own', {});
   return back + '<div class="lbl">Do\'kon ma\'lumotlari</div><div class="hero">' + (s.banner ? '<img src="' + h(s.banner) + '" alt=""' + IMGERR + '>' : '') +
     '<div class="cap"><div class="row"><div class="logo">' + LOGO + (s.logo ? '<img src="' + h(s.logo) + '" alt=""' + IMGERR + '>' : '') + '</div><div style="min-width:0"><b>' + h(s.name) + '</b>' + (s.tagline ? '<div class="small muted">' + h(s.tagline) + '</div>' : '') + '</div></div>' + (info ? '<div class="small muted">' + h(info) + '</div>' : '') + '</div></div>' +
-    '<button class="btn pri block" data-act="shopForm">Nom, rasm, telefon, karta raqamini o\'zgartirish</button>' +
+    '<button class="btn pri block" data-act="shopForm">Nom, rasm, telefon, karta raqamini o\'zgartirish</button>' + egaHtml() +
     '<div class="note">Mijoz ilovasining tepasida endi <b>aksiyadagi tovarlar</b> aylanib turadi. Ularni <b>Tovarlar</b> bo\'limida belgilaysiz. Aksiya yo\'q bo\'lsa, shu asosiy rasm ko\'rinadi.</div>' +
     '<div class="lbl">Telefon ekranidagi belgi va nom</div><div class="card pad" style="display:flex;flex-direction:column;gap:12px">' +
     '<div class="row"><div class="logo" style="width:56px;height:56px;border-radius:14px;flex:none">' + LOGO + (s.appIcon ? '<img src="' + h(s.appIcon) + '" alt=""' + IMGERR + '>' : '') + '</div><div style="min-width:0"><b>Mijoz ilovasi: ' + h(s.appName || s.name) + '</b><div class="small muted">Hamma mijozlarda bir xil ko\'rinadi. O\'zgartirsangiz, mijozlarning ekranidagi belgi ham yangilanadi.</div></div></div>' +
@@ -1174,7 +1174,7 @@ function shopSheet() {
     '<input type="hidden" name="logo" value=""><input type="hidden" name="banner" value=""><input type="hidden" name="removeLogo" value=""><input type="hidden" name="removeBanner" value="">' +
     '<div class="f"><label for="s_name">Do\'kon nomi</label><input id="s_name" name="name" maxlength="40" value="' + h(s.name) + '"></div>' +
     '<div class="f"><label for="s_tag">Qisqa tavsif</label><input id="s_tag" name="tagline" maxlength="80" value="' + h(s.tagline) + '"></div>' +
-    '<div class="f2"><div class="f"><label for="s_phone">Telefon</label><input id="s_phone" name="phone" type="tel" value="' + h(s.phone) + '"></div><div class="f"><label for="s_hours">Ish vaqti</label><input id="s_hours" name="hours" value="' + h(s.hours) + '"></div></div>' +
+    '<div class="f2"><div class="f"><label for="s_phone">Telefon (mijozlarga ko\'rinadi)</label><input id="s_phone" name="phone" type="tel" value="' + h(s.phone) + '"></div><div class="f"><label for="s_hours">Ish vaqti</label><input id="s_hours" name="hours" value="' + h(s.hours) + '"></div></div>' +
     '<div class="f"><label for="s_addr">Bozordagi manzil</label><input id="s_addr" name="address" value="' + h(s.address) + '"></div>' +
     '<div class="card pad" style="display:flex;flex-direction:column;gap:10px"><b>' + I.card.replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-3px;margin-right:6px"') + 'Karta orqali to\'lov</b><span class="small muted">Mijoz «Karta» ni tanlasa, shu raqamni ko\'radi va o\'zi o\'tkazadi, keyin to\'lov chekini yuboradi.</span>' +
     '<div class="f"><label for="s_card">Karta raqami</label><input id="s_card" name="card" inputmode="numeric" maxlength="23" value="' + h(s.card) + '" placeholder="8600 1234 5678 9012"></div><div class="f"><label for="s_co">Karta egasi</label><input id="s_co" name="cardOwner" value="' + h(s.cardOwner) + '" placeholder="Ism Familiya"></div></div>' +
@@ -1252,6 +1252,11 @@ document.addEventListener('click', async ev => {
     case 'expForm': expSheet(); break;
     case 'delExp': if (await act(() => api('deleteExpense', {id}), 'O\'chirildi', el)) loadRep(); break;
     case 'shopForm': shopSheet(); break;
+    case 'egaTop': { const v = ($('#eg_tel') || {}).value || ''; if (String(v).replace(/\D/g, '').length < 9) { toast("Telefon raqamni to'liq yozing", true); break; }
+      if (!confirm("Do'kon (tovarlar, mijozlar, buyurtmalar bilan) " + v + " raqamiga topshirilsinmi? U botda «Qabul qilaman» bosgach, siz boshqaruvdan chiqasiz.")) break;
+      const r = await act(() => api('egaTopshir', {phone: v}), null, el); if (r) { S.egaR = r; S.ega = null; toast(r.sent ? '✅ Botda unga xabar ketdi' : 'Havolani unga yuboring'); render(); } break; }
+    case 'egaBekor': if (await act(() => api('egaBekor'), 'Bekor qilindi', el)) { S.egaR = null; S.ega = null; render(); } break;
+    case 'egaNus': { try { await navigator.clipboard.writeText(S.egaR.link); toast('Havola nusxalandi'); } catch (e) { toast(S.egaR.link); } break; }
     case 'brandForm': brandSheet(); break;
     case 'ownBrandForm': ownBrandSheet(); break;
     case 'rmPic': { const f = el.form; f[k].value = ''; f['remove' + k.charAt(0).toUpperCase() + k.slice(1)].value = '1'; if (k === 'banner') $('#bannerPrev').textContent = 'Rasm tanlanmagan'; else $('#logoPrev').innerHTML = LOGO; break; }
@@ -1361,7 +1366,29 @@ else gateSeller();
 lockNow();
 /* «Kirish / Ro'yxatdan o'tish» (umumiy darvoza) dan keyin pochta/parol SO'RALMAYDI: bot kaliti bilan sotuvchi sifatida kiradi (2026-11-17).
    Kalit yo'q yoki bu raqam do'kon sotuvchisi bo'lmasa — eski kirish oynasi qoladi. */
+/* EGALIK (2026-12-07, egasi): do'konni boshqa odamga topshirish — u botda «✅ Qabul qilaman» bosadi (raqami Telegram orqali tekshiriladi) */
+function egaHtml() {
+  if (S.ega === undefined || S.ega === null) { if (!S.egaL) { S.egaL = 1; api('egaHolat').then(r => { S.ega = r; S.egaL = 0; render(); }).catch(() => { S.egaL = 0; }); } }
+  const e = S.ega || {}, r = S.egaR;
+  return '<div class="lbl">👑 Do\'kon egasi</div><div class="card pad" id="egaBox" style="display:flex;flex-direction:column;gap:10px">' +
+    '<div class="small">Hozirgi egasi: <b>' + h(e.ega || '…') + '</b>. Shu raqam bilan kirgan odam boshqaruvga kiradi (ilovadan ham, botdan ham).</div>' +
+    (e.kut ? '<div class="note warn">⏳ <b>' + h(e.kut) + '</b> raqamiga topshirilmoqda — u hali qabul qilmadi.</div>' : '') +
+    (r && r.link ? '<div class="note">' + (r.sent ? '✅ Botda unga «Qabul qilaman» tugmasi ketdi.' : 'U hali botga raqamini yubormagan.') + ' Yoki shu havolani unga yuboring:<br><b style="word-break:break-all">' + h(r.link) + '</b></div><div class="row wrapr" style="gap:8px"><button class="btn sm" data-act="egaNus">Nusxa olish</button><a class="btn sm" href="https://t.me/share/url?url=' + encodeURIComponent(r.link) + '">Telegramda yuborish</a></div>' : '') +
+    '<div class="f"><label for="eg_tel">Do\'konni boshqa odamga topshirish (tovarlari bilan)</label><input id="eg_tel" type="tel" inputmode="tel" placeholder="+998 90 123 45 67"></div>' +
+    '<div class="row wrapr" style="gap:8px"><button class="btn" data-act="egaTop">Topshirish</button>' + (e.kut ? '<button class="btn ghost sm" data-act="egaBekor">Bekor qilish</button>' : '') + '</div></div>';
+}
+/* ROL (2026-12-07): bot ichida ochilsa — Telegram raqami do'kon egasiniki bo'lsa, parolsiz kiradi */
+async function tgSeller() {
+  const raw = ((location.hash || '').match(/tgWebAppData=([^&]*)/) || [])[1]; if (!raw || S.token) return false;
+  S.gating = true; render();
+  try { const r = await api('tgl', {d: decodeURIComponent(raw), role: 'seller'});
+    if (r.token) { S.token = r.token; window.TOKEN = r.token; S.email = r.email; S.shop = r.shop || {}; lsSet('s_token', S.token); lsSet('s_email', S.email); lsSet('s_shop', S.shop); S.tab = 'orders'; loadOrders(); poll(); setTimeout(loadSet, 1500); }
+    else toast('Avval botga telefon raqamingizni yuboring (/start)', true, 5000);
+  } catch (e) { toast(e.code === 'auth' ? "Bu Telegram raqami do'kon egasi emas" : (e.message || 'Xato'), true, 5000); }
+  S.gating = false; render(); return true;
+}
 async function gateSeller() {
+  if (await tgSeller()) return;
   let l = null; try { l = JSON.parse(localStorage.getItem('ed_lic') || 'null'); } catch (e) {}
   if (!l || !l.g) return;
   S.gating = true; render();
@@ -1517,6 +1544,7 @@ function kanHtml(st) {
       { x: 'Hisobot', h: '📊 Hisobot', d: 'Savdo, foyda, xarajat, eng ko\'p sotilganlar.' },
       { x: 'Yangi', h: '🆕 Buyurtma holatlari', d: 'Yangi → Qabul qilingan → Yo\'lda → Yetkazilgan. Bosib, shu holatdagi buyurtmalarni ko\'rasiz.' },
       { sel: '[data-act*="set"],[aria-label*="ozlama"]', h: '⚙ Sozlamalar', d: 'Do\'kon nomi, logo, karta raqami, printer, Telegram xabar.' },
+       { sel: '#egaBox', h: '👑 Do‘kon egasi', d: "Do‘konni (tovarlari, mijozlari bilan) boshqa odamga topshirish: raqamini yozib «Topshirish» ni bosasiz. U do‘kon botida «✅ Qabul qilaman» bosadi yoki siz yuborgan havolani ochib raqamini yuboradi — shundan keyin do‘kon uniki, siz boshqaruvdan chiqasiz. Bot har kimni raqamidan taniydi: egasiga «🧑‍💼 Boshqaruv», mijozga «🛒 Do‘kon» ochiladi." },
       { sel: '#qeslat', h: '🔔 Qarzdorlarga eslatma', d: "Yoqsangiz, har dushanba soat 10:00 da bot qarzi bor har bir mijozga o‘zi yozadi: «… do‘konidagi qarzingiz: X so‘m», karta raqamingiz va telefoningiz bilan. Faqat botga raqamini ulashgan mijozlarga boradi (Telegramdagi «🛒 Do‘kon» orqali kirganlar). Necha kishiga yuborilgani sizga Telegramda yoziladi. «Hozir yuborish» — kutmasdan darhol." },
       { sel: '#tgkan', h: '📢 Telegram kanal → tovarlar', d: "Kanalingizga botni admin qilsangiz, kanalga qo‘ygan har bir tovar posti (rasm + nomi + narxi) katalogda O‘ZI paydo bo‘ladi: 1-qator — nomi, keyingi qator — narxi («85 000 so‘m»), #bo‘lim — ixtiyoriy. Bir nechta rasm (albom) — bitta tovar. Postni tahrirlasangiz narx ham yangilanadi. Post tagiga «🛒 Buyurtma berish» tugmasi qo‘shiladi. Mijozlar botdagi «🛒 Do‘kon» tugmasidan ilova o‘rnatmasdan, Telegramning o‘zida buyurtma beradi: raqamini bir marta «Ulashish» qiladi, parol yo‘q." }] },
     /* ---------- Hamyon (kunlik xarajatlar) ---------- */
