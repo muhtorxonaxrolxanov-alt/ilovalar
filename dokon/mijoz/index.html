@@ -1307,7 +1307,8 @@ lockNow();
     if (S.token) return true;
     try { const r = await api('tgl', {d: (WA && WA.initData) || init, asClient: /[?&]mijoz=1/.test(location.search) ? 1 : undefined});
       if (r.seller && r.url) { location.replace(r.url + location.hash); return true; } // ROL (2026-12-07): do'kon egasi → boshqaruv ilovasi
-      if (r.token) { lsSet('m_phone', r.me.phone); loggedIn(r); return true; } S.tgNeed = true; }
+      if (r.token) { lsSet('m_phone', r.me.phone); loggedIn(r); return true; } S.tgNeed = true;
+      if (r.need === 'reg') { S.tgReg = true; S.guest = false; render(); return 'reg'; } } // RO'YXAT (2026-12-07): botda 4 ta savol
     catch (e) { if (!quiet) errToast(e); }
     return false;
   };
@@ -1315,13 +1316,15 @@ lockNow();
     if (!WA || !WA.requestContact) { toast('Telegramni yangilang yoki «Kirish» orqali kiring', true); return; }
     WA.requestContact(async shared => {
       if (!shared) { toast('Raqam ulashilmadi', true); return; }
-      toast('⏳ Kirilmoqda…'); for (let i = 0; i < 10; i++) { await new Promise(r => setTimeout(r, 1500)); if (await tgl(true)) { toast('✅ Kirdingiz'); return; } }
+      toast('⏳ Kirilmoqda…'); for (let i = 0; i < 10; i++) { await new Promise(r => setTimeout(r, 1500)); const g = await tgl(true); if (g === 'reg') return; if (g) { toast('✅ Kirdingiz'); return; } }
       toast('Kirib bo\'lmadi. Qayta urinib ko\'ring.', true);
     });
   };
   const vA0 = vAuth;
   vAuth = function () {
     if (S.needPass) return vA0();
+    if (S.tgReg) return '<div class="login"><div><h1 style="margin-top:8px">📝 Ro\'yxatdan o\'ting</h1><p class="muted" style="margin:8px 0 0">Bot sizdan 4 ta narsani so\'raydi: ismingiz, do\'koningiz nomi, 📍 joylashuvingiz va manzilingiz. Shundan keyin do\'kon ochiladi.</p></div>' +
+      '<button class="btn pri block" style="height:54px" onclick="try{Telegram.WebApp.close()}catch(e){}">🤖 Botga o\'tish</button><button class="btn ghost" data-act="guest">Kirmasdan katalogni ko\'rish</button></div>';
     const sh = S.shop || {};
     return '<div class="login">' + (sh.banner ? '<img src="' + h(sh.banner) + '" alt=""' + IMGERR + ' style="width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:14px">' : '') +
       '<div><h1 style="margin-top:8px">' + h(sh.name || '222 Aksessuar') + '</h1><p class="muted" style="margin:8px 0 0">Buyurtma berish uchun bir marta raqamingizni ulashing — parol kerak emas.</p></div>' +
@@ -1464,7 +1467,7 @@ lockNow();
       { sel: '#forgot', h: 'Parolni unutdim', d: 'Telegramga kod keladi, u bilan yangi parol qo\'yasiz.' },
       { sel: '#toJoin', h: '🤝 Taklif kodi', d: 'Ustangiz taklif qilgan bo\'lsa, shu yerga taklif kodini yozasiz.' }] },
     /* ---------- Elektr Do'kon ---------- */
-    em: { t: '💡 Elektr Do\'kon', i: 'Tovarlarni ko\'rib, savatchaga solib, buyurtma berasiz. Do\'kon manzilingizga olib boradi. ↔ Barmoq bilan yonga suring: o‘ngdan chapga — keyingi bo‘lim, chapdan o‘ngga — oldingi bo‘lim; bo‘limi yo‘q ichki oynada — bir qadam orqaga. «Orqaga» tugmasi ham har safar bitta qadam qaytaradi. ⟳ Tepadan pastga tortsangiz — ma‘lumot serverdan yangilanadi, turgan joyingiz o‘zgarmaydi. ✕ Yarim ekran oynani yopsangiz («Yopish», «✕» yoki tashqarisini bosish) — bitta qadam orqaga: oldingi oyna qaytadi, bosh menyuga chiqib ketmaydi.', s: [
+    em: { t: '💡 Elektr Do\'kon', i: 'Tovarlarni ko\'rib, savatchaga solib, buyurtma berasiz. Do\'kon manzilingizga olib boradi. 🤖 Do‘kon botida: «📱 Raqamni yuborish» tugmasini bosasiz (qo‘lda yozilgan raqam o‘tmaydi), birinchi marta bot ismingiz, do‘kon nomi, 📍 joylashuvingiz va manzilingizni so‘raydi — keyin «🛒 Do‘konni ochish». ↔ Barmoq bilan yonga suring: o‘ngdan chapga — keyingi bo‘lim, chapdan o‘ngga — oldingi bo‘lim; bo‘limi yo‘q ichki oynada — bir qadam orqaga. «Orqaga» tugmasi ham har safar bitta qadam qaytaradi. ⟳ Tepadan pastga tortsangiz — ma‘lumot serverdan yangilanadi, turgan joyingiz o‘zgarmaydi. ✕ Yarim ekran oynani yopsangiz («Yopish», «✕» yoki tashqarisini bosish) — bitta qadam orqaga: oldingi oyna qaytadi, bosh menyuga chiqib ketmaydi.', s: [
       { x: 'Ro\'yxatdan o\'tish', h: 'Ro\'yxatdan o\'tish', d: 'Birinchi marta: raqam va parol. Bepul.' },
       { x: 'Kirish', h: 'Kirish', d: 'Keyingi safar: raqam va parol. Parolni unutsangiz — kod bilan tiklanadi.' },
       { sel: 'input[type=search],input[placeholder*="idir"]', h: '🔍 Qidiruv', d: 'Tovar nomini yozing (masalan «kabel»). Xato yozsangiz ham topadi.' },
