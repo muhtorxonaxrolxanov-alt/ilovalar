@@ -9,7 +9,7 @@ RED = '#E53935'; BLUE = '#2F80ED'; DARK = '#1E2A36'; CARD = '#263445'
 d.text((W // 2, 50), "Joylashuvni qanday yuborish", font=F(54), fill=DARK, anchor='mm')
 cw, ch = 500, 580; pos = [(30, 110), (550, 110), (30, 730), (550, 730)]
 cap = ["📎 ni bosing", "«Joylashuv» ni tanlang", "◎ ni bosing (men shu yerda)", "«Tanlangan joylashuvni yuborish»"]
-cap = ["Qisqich belgisini bosing", "«Joylashuv» ni bosing", "Nishonni bosing → «Yoqish»", "«Yuborish» ni bosing"]
+cap = ["Qisqich belgisini bosing", "«Joylashuv» ni bosing", "Nishonni 3-4 marta bosing", "«Yuborish» ni bosing"]
 def ring(x0, y0, x1, y1): d.ellipse([x0, y0, x1, y1], outline=RED, width=9)
 def num(x, y, n):
     d.ellipse([x, y, x + 76, y + 76], fill=RED); d.text((x + 38, y + 38), str(n), font=F(46), fill='white', anchor='mm')
