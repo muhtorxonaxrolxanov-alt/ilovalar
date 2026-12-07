@@ -1054,6 +1054,7 @@ function prodSheet(id) {
     '<div class="f2"><div class="f"><label for="p_cost">Kelish narxi (menga)</label><input id="p_cost" name="cost" inputmode="decimal" value="' + (p.cost || '') + '" placeholder="9000"></div><div class="f"><label for="p_price">Sotish narxi *</label><input id="p_price" name="price" inputmode="decimal" required value="' + (p.price || '') + '" placeholder="12000"></div></div>' +
     '<div class="small muted" id="p_margin"></div>' +
     '<div class="f"><label for="p_desc">Tavsif (mijoz tovar ichida ko\'radi)</label><textarea id="p_desc" name="desc" placeholder="Masalan: oq nur, 2 yil kafolat, 220V">' + h(p.desc) + '</textarea></div>' +
+    '<div class="f"><label for="p_vars">Turlari / o\'lchamlari (har qatorda bittasi, ixtiyoriy)</label><textarea id="p_vars" name="vars" rows="3" placeholder="100W&#10;150W&#10;200W">' + h((p.vars || []).map(v => v.n).join('\n')) + '</textarea><div class="small muted">Mijoz tovarni ochganda shulardan birini tanlaydi.</div></div>' +
     '<div class="card pad" style="display:flex;flex-direction:column;gap:10px"><label class="tog" style="padding:0"><span><b>🔥 Aksiya / asosiy ekranda</b><br><span class="small muted">Mijoz ilovasining tepasida katta bo\'lib aylanib turadi</span></span><span class="sw"><input type="checkbox" name="promo" id="p_promo"' + (p.promo ? ' checked' : '') + '><span></span></span></label>' +
     '<div class="f2" id="promoF"' + (p.promo ? '' : ' hidden') + '><div class="f"><label for="p_pt">Belgi matni</label><input id="p_pt" name="promoText" maxlength="20" value="' + h(p.promoText) + '" placeholder="-20% / Yangi / Hit"></div><div class="f"><label for="p_old">Eski narx (chizilgan)</label><input id="p_old" name="oldPrice" inputmode="decimal" value="' + (p.oldPrice || '') + '" placeholder="15000"></div></div></div>' +
     '<label class="tog card"><span><b>Sotuvda bor</b><br><span class="small muted">O\'chirilsa mijozlar ko\'rmaydi</span></span><span class="sw"><input type="checkbox" name="active"' + (p.active !== false ? ' checked' : '') + '><span></span></span></label>' +
@@ -1318,7 +1319,8 @@ document.addEventListener('submit', async ev => {
     if (await act(() => api('resetPassword', {id: S.cview, password: d.password}), 'Yangi parol: ' + d.password + ' — mijozga ayting', btn)) closeSheet();
   } else if (kind === 'prod') {
     const body = {id: f.dataset.id || undefined, name: d.name, cat: d.cat, unit: d.unit, cost: N(d.cost), price: N(d.price), desc: d.desc, active: !!d.active,
-      images: PF.imgs.slice(), promo: !!d.promo, promoText: d.promoText || '', oldPrice: N(d.oldPrice)};
+      images: PF.imgs.slice(), promo: !!d.promo, promoText: d.promoText || '', oldPrice: N(d.oldPrice),
+      vars: String(d.vars || '').split('\n').map(x => x.trim()).filter(Boolean).map(n => ({n: n}))}; // VARIANT: rasmi nomi bo'yicha saqlanadi
     if (PF.video) body.video = PF.video; else if (PF.removeVideo) body.removeVideo = true;
     if (PF.video || PF.imgs.some(x => x.indexOf('data:') === 0)) toast('Fayllar yuklanmoqda, kuting…', false, 8000);
     const r = await act(() => api('saveProduct', body), 'Tovar saqlandi', btn);
@@ -1503,7 +1505,7 @@ function kanHtml(st) {
       { x: 'Ro\'yxatdan o\'tish', h: 'Ro\'yxatdan o\'tish', d: 'Birinchi marta: raqam va parol. Bepul.' },
       { x: 'Kirish', h: 'Kirish', d: 'Keyingi safar: raqam va parol. Parolni unutsangiz — kod bilan tiklanadi.' },
       { sel: 'input[type=search],input[placeholder*="idir"]', h: '🔍 Qidiruv', d: 'Tovar nomini yozing (masalan «kabel»). Xato yozsangiz ham topadi.' },
-      { sel: '.add', h: '➕ Savatga', d: 'Tovar yonidagi shu tugma uni savatchaga soladi. Yana bossangiz soni ko\'payadi.' },
+      { sel: '.add', h: '➕ Savatga', d: 'Tovar yonidagi shu tugma uni savatchaga soladi. Yana bossangiz soni ko\'payadi. «Tanlash ›» yozilgan tovarning turi yoki o\'lchami (masalan 100W, 150W) bir nechta: ichiga kirib keraklisini tanlaysiz, rasmi tepada chiqadi.' },
       { sel: '[data-act="openCart"]', h: '🛒 Savatcha', d: 'Tanlangan tovarlar. To\'lov turini tanlab, «Buyurtma berish» ni bosasiz.' },
       { x: 'Buyurtmalarim', h: '📦 Buyurtmalarim', d: 'Buyurtmangiz qayerdaligi: qabul qilindi → yo\'lda → yetib keldi.' },
       { x: 'Hisobim', h: '💳 Hisobim', d: 'Qarzingiz va to\'lovlaringiz.' },

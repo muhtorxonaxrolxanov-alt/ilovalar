@@ -869,16 +869,22 @@ const products = () => (S.cat && S.cat.products) || [];
 const showPrices = () => !!(S.cat && S.cat.showPrices);
 const pById = id => products().find(p => p.id === id);
 const imgsOf = p => (p.images && p.images.length ? p.images : (p.img ? [p.img] : []));
-const cartItems = () => Object.entries(S.cart).map(([pid, q]) => ({p: pById(pid), qty: N(q)})).filter(i => i.p && i.qty > 0);
+// VARIANT (2026-12-07): savatcha kaliti «pid|variant» — bitta tovarning har o'lchami alohida qator
+const varsOf = p => (p && Array.isArray(p.vars) ? p.vars : []);
+const pvSel = p => { const v = varsOf(p); if (!v.length) return ''; S.pv = S.pv || {}; return v.some(x => x.n === S.pv[p.id]) ? S.pv[p.id] : v[0].n; };
+const ckey = p => varsOf(p).length ? p.id + '|' + pvSel(p) : p.id;
+const cartItems = () => Object.entries(S.cart).map(([k, q]) => { const i = k.indexOf('|'), p = pById(i < 0 ? k : k.slice(0, i)), v = i < 0 ? '' : k.slice(i + 1), vv = varsOf(p).find(x => x.n === v);
+  return {k: k, p: p && vv ? Object.assign({}, p, {name: p.name + ' (' + v + ')', img: vv.img || p.img}) : p, pid: p && p.id, v: vv ? v : '', qty: N(q)}; }).filter(i => i.p && i.qty > 0);
 const cartCount = () => cartItems().reduce((s, i) => s + i.qty, 0);
 const cartTotal = () => cartItems().reduce((s, i) => s + N(i.p.price) * i.qty, 0);
 const canOrder = () => S.token && (S.me || {}).active !== false;
 const priceHtml = (p, cls) => showPrices() && p.price != null ? '<div class="' + (cls || 'pr') + ' num">' + som(p.price) + (p.oldPrice > p.price ? '<span class="old">' + fmt(p.oldPrice) + '</span>' : '') + '</div>' : '<div class="pr hid">Narxi kelishiladi</div>';
 const stepper = (p, big) => {
-  const n = N(S.cart[p.id]);
+  if (!big && varsOf(p).length) return '<button class="add" data-act="openProd" data-id="' + p.id + '">Tanlash ›</button>'; // o'lcham ichkarida tanlanadi
+  const k = h(ckey(p)), n = N(S.cart[ckey(p)]);
   if (!canOrder()) return '<button class="add" disabled' + (big ? ' style="height:52px"' : '') + '>Savatga</button>';
-  return n > 0 ? '<div class="step"' + (big ? ' style="height:52px;flex:1"' : '') + '><button data-act="dec" data-id="' + p.id + '" aria-label="Kamaytirish">−</button><span class="q num">' + fmt(n) + ' ' + h(p.unit || '') + '</span><button data-act="inc" data-id="' + p.id + '" aria-label="Ko\'paytirish">+</button></div>'
-    : '<button class="add" data-act="inc" data-id="' + p.id + '"' + (big ? ' style="height:52px;flex:1;font-size:16px"' : '') + '>+ Savatga</button>';
+  return n > 0 ? '<div class="step"' + (big ? ' style="height:52px;flex:1"' : '') + '><button data-act="dec" data-id="' + k + '" aria-label="Kamaytirish">−</button><span class="q num">' + fmt(n) + ' ' + h(p.unit || '') + '</span><button data-act="inc" data-id="' + k + '" aria-label="Ko\'paytirish">+</button></div>'
+    : '<button class="add" data-act="inc" data-id="' + k + '"' + (big ? ' style="height:52px;flex:1;font-size:16px"' : '') + '>+ Savatga</button>';
 };
 
 /* ---------- chizish ---------- */
@@ -1043,7 +1049,7 @@ function vShop() {
   return top + catChips(all, S.catF) + (list.length ? '<div class="grid">' + list.map(p => {
     const im = imgsOf(p);
     return '<div class="prod"><div class="tap" data-act="openProd" data-id="' + p.id + '" style="position:relative">' + (p.promo ? '<span class="badge">' + h(p.promoText || 'Aksiya') + '</span>' : '') + thumb(p) + '</div>' +
-      '<div class="b"><div class="n tap" data-act="openProd" data-id="' + p.id + '">' + h(p.name) + '</div><div class="small muted tap" data-act="openProd" data-id="' + p.id + '">' + h(p.unit || 'dona') + (im.length > 1 ? ' · ' + im.length + ' rasm' : '') + (p.video ? ' · video' : '') + '</div>' +
+      '<div class="b"><div class="n tap" data-act="openProd" data-id="' + p.id + '">' + h(p.name) + '</div><div class="small muted tap" data-act="openProd" data-id="' + p.id + '">' + h(p.unit || 'dona') + (varsOf(p).length ? ' · ' + varsOf(p).length + ' xil' : im.length > 1 ? ' · ' + im.length + ' rasm' : '') + (p.video ? ' · video' : '') + '</div>' +
       priceHtml(p) + '<div class="foot">' + stepper(p) + '</div></div></div>';
   }).join('') + '</div>' : '<div class="empty"><b>Topilmadi</b><span>Boshqa so\'z bilan qidirib ko\'ring.</span></div>');
 }
@@ -1052,7 +1058,8 @@ function vShop() {
 function vProduct() {
   const p = pById(S.pid);
   if (!p) { S.view = null; return vShop(); }
-  const im = imgsOf(p), sp = showPrices();
+  const sp = showPrices(), vs = varsOf(p), sv = pvSel(p), vi = (vs.find(x => x.n === sv) || {}).img;
+  let im = imgsOf(p); if (vi) im = [vi].concat(im.filter(u => u !== vi)); // tanlangan o'lcham rasmi tepada
   const list = JSON.stringify(im).replace(/"/g, '&quot;');
   return '<div class="pd"><button class="back" data-act="closeProd">' + I.back + 'Orqaga</button>' +
     '<div class="gal">' + (p.promo ? '<span class="badge">' + h(p.promoText || 'Aksiya') + '</span>' : '') + '<div class="gal-track" id="galTrack">' +
@@ -1061,6 +1068,7 @@ function vProduct() {
     (im.length > 1 ? '<span class="gal-n" id="galN">1 / ' + im.length + '</span>' : '') + '</div>' +
     (im.length > 1 ? '<div class="thumbs">' + im.map((u, i) => '<button data-act="galGo" data-i="' + i + '" aria-label="' + (i + 1) + '-rasm"><img src="' + h(u) + '" alt=""' + IMGERR + '></button>').join('') + '</div>' : '') +
     '<div><div class="lbl">' + h(p.cat || 'Boshqa') + '</div><h1 style="margin-top:6px">' + h(p.name) + '</h1></div>' +
+    (vs.length ? '<div class="card pad" id="pvBox"><div class="lbl">Qaysi biri kerak?</div><div class="row wrapr" style="gap:8px;margin-top:8px">' + vs.map(v => '<button class="btn sm' + (v.n === sv ? ' pri' : '') + '" data-act="pv" data-id="' + p.id + '" data-k="' + h(v.n) + '" style="min-height:40px">' + h(v.n) + (N(S.cart[p.id + '|' + v.n]) ? ' · ' + fmt(N(S.cart[p.id + '|' + v.n])) : '') + '</button>').join('') + '</div></div>' : '') +
     (sp && p.price != null ? '<div class="price num">' + som(p.price) + ' <span class="small muted" style="font-weight:500">/ ' + h(p.unit || 'dona') + '</span>' + (p.oldPrice > p.price ? '<span class="old" style="font-size:16px">' + som(p.oldPrice) + '</span>' : '') + '</div>' : '<div class="note">Narxi buyurtma tasdiqlanganda aytiladi.</div>') +
     (p.desc ? '<div class="card pad"><div class="lbl">Tavsif</div><p style="margin:6px 0 0;white-space:pre-wrap">' + h(p.desc) + '</p></div>' : '') +
     (p.video ? '<div class="lbl">Video</div><video controls playsinline preload="metadata" src="' + h(p.video) + '"></video>' + (p.videoView ? '<a class="btn sm" href="' + h(p.videoView) + '">' + I.play + 'Videoni alohida ochish</a>' : '') : '') +
@@ -1074,7 +1082,7 @@ function cartSheet() {
   const pay = S.cpay || 'naqd';
   openSheet(sheetHead('Savatcha') + '<form data-form="order"><div class="list">' + items.map(i => '<div class="li">' + thumb(i.p, 'width:48px;height:48px;border-radius:8px;flex:none;aspect-ratio:auto') +
     '<div class="grow"><div class="t" style="white-space:normal">' + h(i.p.name) + '</div><div class="s num">' + (sp && i.p.price != null ? som(i.p.price) + ' × ' + fmt(i.qty) + ' = ' + som(i.p.price * i.qty) : h(i.p.unit || 'dona')) + '</div></div>' +
-    '<div class="step" style="width:124px;flex:none"><button type="button" data-act="dec" data-id="' + i.p.id + '" data-in="1">−</button><input data-act="qty" data-id="' + i.p.id + '" inputmode="decimal" value="' + i.qty + '" style="width:44px;text-align:center;border:0;background:transparent;font-weight:700" aria-label="Soni"><button type="button" data-act="inc" data-id="' + i.p.id + '" data-in="1">+</button></div></div>').join('') + '</div>' +
+    '<div class="step" style="width:124px;flex:none"><button type="button" data-act="dec" data-id="' + h(i.k) + '" data-in="1">−</button><input data-act="qty" data-id="' + h(i.k) + '" inputmode="decimal" value="' + i.qty + '" style="width:44px;text-align:center;border:0;background:transparent;font-weight:700" aria-label="Soni"><button type="button" data-act="inc" data-id="' + h(i.k) + '" data-in="1">+</button></div></div>').join('') + '</div>' +
     (sp ? '<div class="row between"><span class="muted">Jami</span><b class="num" style="font-size:20px">' + som(cartTotal()) + '</b></div>' : '<div class="note">Narxni sotuvchi tasdiqlaydi va yetkazganda aytadi.</div>') +
     '<div class="f"><label>To\'lov turi</label><div class="seg">' + [['naqd', 'Naqd', "qo'lga beraman"], ['nasiya', 'Nasiya', "keyin to'layman"], ['karta', 'Karta', "o'tkazma"]].map(([k, l, s]) => '<label><input type="radio" name="pay" value="' + k + '"' + (pay === k ? ' checked' : '') + '>' + l + '<small>' + s + '</small></label>').join('') + '</div></div>' +
     '<div id="cardBox"' + (pay === 'karta' ? '' : ' hidden') + '>' + cardBoxHtml(sh, sp ? cartTotal() : null) +
@@ -1190,6 +1198,7 @@ document.addEventListener('click', async ev => {
     case 'otab': S.otab = k; render(); break;
     case 'openProd': S.view = 'product'; S.pid = id; S.lastScroll = window.scrollY; window.scrollTo(0, 0); render(); break;
     case 'closeProd': S.view = null; render(); requestAnimationFrame(() => window.scrollTo(0, S.lastScroll || 0)); break;
+    case 'pv': S.pv = S.pv || {}; S.pv[id] = el.dataset.k; render(); { const g = $('#galTrack'); if (g) g.scrollLeft = 0; } break;
     case 'galGo': { const g = $('#galTrack'); if (g) g.scrollTo({left: Number(el.dataset.i) * g.clientWidth, behavior: 'smooth'}); break; }
     case 'reload': S.loaded.catErr = 0; loadCatalog(); render(); break;
     case 'reloadOrders': loadOrders(); flushQueue(); toast('Yangilanmoqda…'); break;
@@ -1200,7 +1209,7 @@ document.addEventListener('click', async ev => {
     case 'clearCart': S.cart = {}; save('cart'); closeSheet(); render(); break;
     case 'copyCard': { const v = String(S.shop.card || '').replace(/\s/g, ''); try { await navigator.clipboard.writeText(v); toast('Karta raqami nusxalandi'); } catch (e) { toast(v); } break; }
     case 'rmRcpt': S.creceipt = null; cartSheet(); break;
-    case 'repeat': { const o = S.orders.find(x => x.id === id); (o.items || []).forEach(it => { if (pById(it.pid)) S.cart[it.pid] = N(S.cart[it.pid]) + N(it.qty); }); save('cart'); S.tab = 'shop'; S.view = null; render(); cartSheet(); break; }
+    case 'repeat': { const o = S.orders.find(x => x.id === id); (o.items || []).forEach(it => { const p = pById(it.pid); if (!p) return; const m = String(it.name || '').match(/ \(([^()]+)\)$/), v = m && varsOf(p).some(x => x.n === m[1]) ? m[1] : (varsOf(p)[0] || {}).n, k = v ? p.id + '|' + v : p.id; S.cart[k] = N(S.cart[k]) + N(it.qty); }); save('cart'); S.tab = 'shop'; S.view = null; render(); cartSheet(); break; }
     case 'cancel': try { const r = await api('cancelOrder', {id}); S.orders = S.orders.map(o => o.id === id ? r.order : o); save('orders'); toast('Buyurtma bekor qilindi'); render(); } catch (e) { errToast(e); } break;
     case 'retryQ': { const q = S.queue.find(x => x.clientOrderId === id); if (q) { delete q.error; save('queue'); flushQueue(); } break; }
     case 'dropQ': S.queue = S.queue.filter(x => x.clientOrderId !== id); save('queue'); render(); break;
@@ -1237,7 +1246,7 @@ document.addEventListener('submit', async ev => {
   const d = Object.fromEntries(new FormData(f).entries()), btn = f.querySelector('button:not([type=button])');
   if (kind === 'order') {
     const items = cartItems(); if (!items.length) return;
-    const q = {clientOrderId: 'c' + rid(), items: items.map(i => ({pid: i.p.id, qty: i.qty})), pay: d.pay || 'naqd', note: (d.note || '').trim(), at: new Date().toISOString(),
+    const q = {clientOrderId: 'c' + rid(), items: items.map(i => ({pid: i.pid, v: i.v || undefined, qty: i.qty})), pay: d.pay || 'naqd', note: (d.note || '').trim(), at: new Date().toISOString(),
       receipt: d.pay === 'karta' ? S.creceipt : null, view: items.map(i => ({name: i.p.name, unit: i.p.unit, qty: i.qty, price: i.p.price}))};
     S.queue.push(q); save('queue'); S.cart = {}; save('cart'); S.cnote = ''; S.cpay = ''; S.creceipt = null;
     closeSheet(); S.tab = 'orders'; S.otab = 'active'; S.view = null; render();
@@ -1457,7 +1466,7 @@ lockNow();
       { x: 'Ro\'yxatdan o\'tish', h: 'Ro\'yxatdan o\'tish', d: 'Birinchi marta: raqam va parol. Bepul.' },
       { x: 'Kirish', h: 'Kirish', d: 'Keyingi safar: raqam va parol. Parolni unutsangiz — kod bilan tiklanadi.' },
       { sel: 'input[type=search],input[placeholder*="idir"]', h: '🔍 Qidiruv', d: 'Tovar nomini yozing (masalan «kabel»). Xato yozsangiz ham topadi.' },
-      { sel: '.add', h: '➕ Savatga', d: 'Tovar yonidagi shu tugma uni savatchaga soladi. Yana bossangiz soni ko\'payadi.' },
+      { sel: '.add', h: '➕ Savatga', d: 'Tovar yonidagi shu tugma uni savatchaga soladi. Yana bossangiz soni ko\'payadi. «Tanlash ›» yozilgan tovarning turi yoki o\'lchami (masalan 100W, 150W) bir nechta: ichiga kirib keraklisini tanlaysiz, rasmi tepada chiqadi.' },
       { sel: '[data-act="openCart"]', h: '🛒 Savatcha', d: 'Tanlangan tovarlar. To\'lov turini tanlab, «Buyurtma berish» ni bosasiz.' },
       { x: 'Buyurtmalarim', h: '📦 Buyurtmalarim', d: 'Buyurtmangiz qayerdaligi: qabul qilindi → yo\'lda → yetib keldi.' },
       { x: 'Hisobim', h: '💳 Hisobim', d: 'Qarzingiz va to\'lovlaringiz.' },
