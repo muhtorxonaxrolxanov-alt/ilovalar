@@ -20,13 +20,13 @@
     if (!id) return null; if (IC[id]) return IC[id];
     let u = null; try { u = await idb('get', id); } catch (e) { /* */ }
     if (!u) { // boshqa telefonda olingan bo'lsa — e'lon qilingan nusxadan
-      const o = (S.objects || []).find((x) => x.pub && JSON.stringify(x.mt || {}).indexOf(id) >= 0) || ((S.prof || {}).pub && JSON.stringify(S.prof).indexOf(id) >= 0 ? S.objects.find((x) => x.pub) : null);
+      const o = (S.objects || []).find((x) => x.pub && (JSON.stringify(x.mt || {}) + JSON.stringify(x.exp || [])).indexOf(id) >= 0) || ((S.prof || {}).pub && JSON.stringify(S.prof).indexOf(id) >= 0 ? S.objects.find((x) => x.pub) : null);
       if (o && o.pub) try { const j = await jf(FS() + o.pub + '_' + id); u = ((j.fields || {}).i || {}).stringValue || null; if (u) idb('put', u, id).catch(() => {}); } catch (e) { /* */ }
     }
     if (u) IC[id] = u; return u;
   }
   async function imgPut(u) { const id = 'i' + uid(); IC[id] = u; await idb('put', u, id); return id; }
-  MT.img = imgGet;
+  MT.img = imgGet; MT.put = imgPut;
   function shrink(file, max, q) { return new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); ok({ u: cv.toDataURL('image/jpeg', q || 0.82), w: cv.width, h: cv.height }); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Rasmni ochib bo\'lmadi')); }; im.src = u; }); }
   function pick(multi) { return new Promise((ok) => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (multi) i.multiple = true; else i.setAttribute('capture', 'environment'); i.style.display = 'none'; document.body.appendChild(i); i.onchange = () => { const L = [...(i.files || [])]; i.remove(); ok(L); }; i.click(); }); }
   /* ---------- holat ---------- */
@@ -270,7 +270,7 @@
     (P.ph || []).forEach((id) => imgs.add(id));
     return { d: { v: 1, t: Date.now(), n: o.name, cl: o.client || '', c: { total: c.total, got: c.got, left: c.left, work: c.work, bz: c.bz },
       rc: rcL(c).map((x) => ({ date: x.date || '', n: x.n || '', a: +x.a || 0 })), it: c.it.map((i) => ({ d: i.d, q: i.q, p: i.p })),
-      bz: bzSort(c.bzL).map((x) => ({ date: x.date || '', a: +x.a || 0, it: (x.it || []).map((i) => ({ n: i.n, q: bzQ(i), p: +i.p || 0, s: (+i.q || 0) * (+i.p || 0) })) })),
+      bz: bzSort(c.bzL).map((x) => ({ date: x.date || '', a: +x.a || 0, ph: (x.ph || []).map((p) => (imgs.add(p), p)), it: (x.it || []).map((i) => ({ n: i.n, q: bzQ(i), p: +i.p || 0, s: (+i.q || 0) * (+i.p || 0) })) })),
       dg: m.dg || '', sh, rm, sxN: sx ? (sx.name || 'Shit') : '', sx: sx ? sx.S : null,
       pr: { name: P.name || '', role: P.role || '', phone: P.phone || '', yr: P.yr || '', ab: P.ab || '', sv: P.sv || '', tg: P.tg || '', ig: P.ig || '', ph: P.ph || [] }, ttl: S.title || '' }, imgs: [...imgs] };
   }
