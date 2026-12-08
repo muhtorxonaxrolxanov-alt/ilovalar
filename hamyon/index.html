@@ -240,14 +240,16 @@ function alerts(data, today, entry) {
   return out;
 }
 
-function report(data, per, today) {
+function report(data, per, today, inc) {
   data = norm(data); const R = range(per, today);
   const x = sum(data, R.a, R.b), i = sum(data, R.a, R.b, 'i'), px = sum(data, R.pa, R.pb), p = pct(x, px);
   let s = '<b>📊 ' + R.name + '</b> (' + R.a + (R.a !== R.b ? ' — ' + R.b : '') + ')\n\n';
-  s += '➖ Xarajat: <b>' + money(x) + '</b>\n➕ Kirim: <b>' + money(i) + '</b>\n💼 Qoldiq: <b>' + money(i - x) + '</b>\n';
-  if (px > 0 && p !== null) s += (p > 0 ? '📈 ' : '📉 ') + R.pname + ' ' + money(px) + ' edi (' + (p > 0 ? '+' : '') + p + '%)\n';
+  s += inc ? '➕ Kirim: <b>' + money(i) + '</b>\n➖ Xarajat: <b>' + money(x) + '</b>\n💼 Qoldiq: <b>' + money(i - x) + '</b>\n'
+    : '➖ Xarajat: <b>' + money(x) + '</b>\n➕ Kirim: <b>' + money(i) + '</b>\n💼 Qoldiq: <b>' + money(i - x) + '</b>\n';
+  if (inc) { const ci = byCat(data, R.a, R.b, 'i'); if (ci.length) { s += '\n<b>Kirim turlari:</b>\n'; for (const [c, v] of ci.slice(0, 10)) s += catName(c) + ' — ' + money(v) + ' (' + Math.round(v / i * 100) + '%)\n'; } }
+  if (!inc && px > 0 && p !== null) s += (p > 0 ? '📈 ' : '📉 ') + R.pname + ' ' + money(px) + ' edi (' + (p > 0 ? '+' : '') + p + '%)\n';
   const cs = byCat(data, R.a, R.b);
-  if (cs.length) { s += '\n<b>Turkumlar:</b>\n'; for (const [c, v] of cs.slice(0, 10)) s += catName(c) + ' — ' + money(v) + ' (' + Math.round(v / x * 100) + '%)\n'; }
+  if (cs.length) { s += '\n<b>' + (inc ? 'Xarajat turkumlari' : 'Turkumlar') + ':</b>\n'; for (const [c, v] of cs.slice(0, 10)) s += catName(c) + ' — ' + money(v) + ' (' + Math.round(v / x * 100) + '%)\n'; }
   if (per === 'm' || per === 'd') {
     const L = data.lim, M = range('m', today), mx = sum(data, M.a, M.b);
     if (L.m > 0) s += '\n🎯 Oylik limit: ' + money(mx) + ' / ' + money(L.m) + (mx > L.m ? ' 🔴 oshdi' : ' — qoldi ' + money(L.m - mx));
