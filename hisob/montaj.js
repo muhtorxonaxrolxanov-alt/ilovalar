@@ -288,10 +288,29 @@
     }
     msg && msg('⏳ Hisob yuborilmoqda…');
     await fsSet(o.pub, { u: { stringValue: me }, d: { stringValue: JSON.stringify(d) }, t: { integerValue: String(d.t) } });
-    o.pubT = d.t; save();
+    o.pubT = d.t; o.pubD = 1; save();
+    try { const H = JSON.parse(localStorage.getItem('hk_pubh') || '{}'); const d2 = Object.assign({}, d); delete d2.t; H[o.pub] = JSON.stringify(d2); localStorage.setItem('hk_pubh', JSON.stringify(H)); } catch (e) { /* */ }
     return PAGE + o.pub;
   }
   MT.publish = publish;
+  /* Havola o'zi yangilanadi (2026-12-08): havolasi bor obyekt o'zgarsa — 15 soniyada bir tekshirib, jimgina qayta e'lon qilinadi (havola o'sha-o'sha) */
+  const PHK = 'hk_pubh', hsh = (o) => { const d = data(o).d; delete d.t; return JSON.stringify(d); };
+  let apB = false;
+  async function autoPub() {
+    if (apB || !C.rt || !navigator.onLine) return; apB = true;
+    try {
+      let H = {}; try { H = JSON.parse(localStorage.getItem(PHK) || '{}'); } catch (e) { /* */ }
+      for (const o of (S.objects || []).filter((x) => x.pub)) {
+        const h = hsh(o); if (H[o.pub] === h) continue;
+        if (H[o.pub] === undefined && o.pubT && !o.pubD) { H[o.pub] = h; continue; } // boshqa telefonda e'lon qilingan — birinchi marta solishtirish uchun eslab qolamiz
+        try { await publish(o); H[o.pub] = h; o.pubD = 1; } catch (e) { break; }
+      }
+      try { localStorage.setItem(PHK, JSON.stringify(H)); } catch (e) { /* */ }
+    } finally { apB = false; }
+  }
+  MT.autoPub = autoPub;
+  setInterval(autoPub, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') autoPub(); });
   MT.text = function (o, link) {
     const c = oc(o), P = S.prof || {};
     return 'Assalomu alaykum' + (o.client ? ', ' + o.client : '') + '!\n«' + o.name + '» obyekti bo\'yicha hisob-kitob, montaj (3D) va kelishuvlar shu havolada:\n' + link +
