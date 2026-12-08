@@ -4082,10 +4082,12 @@ if(document.body)go();else addEventListener("DOMContentLoaded",go);
       { sel: '#t3', h: '📊 Hisobot', d: 'Jami olingan pul, mijozlardan qolgan qarz, shogirtlarga berilgan pul va qarz, obyektlar bo\'yicha shogirdlar.' },
       { sel: '[data-a="gear"]', h: '⚙ Sozlamalar', d: 'Profil, ilova nomi va belgisi, ko\'rinish, zaxira nusxa.' }] },
     'hk-sg': { t: '👷 Shogird', i: 'Ustangizning obyektlarida ishlagan kunlaringizni yozasiz. Ustangiz ham ko\'radi. ↔ Barmoq bilan yonga suring: o‘ngdan chapga — keyingi bo‘lim, chapdan o‘ngga — oldingi bo‘lim; bo‘limi yo‘q ichki oynada — bir qadam orqaga. «Orqaga» tugmasi ham har safar bitta qadam qaytaradi. ⟳ Tepadan pastga tortsangiz — ma‘lumot serverdan yangilanadi, turgan joyingiz o‘zgarmaydi. ✕ Yarim ekran oynani yopsangiz («Yopish», «✕» yoki tashqarisini bosish) — bitta qadam orqaga: oldingi oyna qaytadi, bosh menyuga chiqib ketmaydi.', s: [
-      { sel: '.obj', h: '🏗 Obyekt', d: 'Qaysi obyektda ishlagan bo\'lsangiz, shuni bosing → necha kun → «Yozish».' },
-      { sel: '#tM', h: '💰 Hisobim', d: 'Kunlik haqingiz, ishlagan kunlaringiz, olgan va olishingiz kerak bo\'lgan pul.' },
-      { sel: '#pulb', h: '💸 Pul oldim', d: 'Ustangizdan pul olsangiz shu tugmani bosing va summani yozing. Usta «✅ Ha» desa hisobingizga qo‘shiladi, shungacha «⏳ ustada» turadi. Botga ovoz bilan «30 ming pul oldim» deb aytsangiz ham bo‘ladi — bot «To‘g‘rimi?» deb so‘raydi.' },
-      { sel: '#tS', h: '⚙ Sozlamalar', d: 'Yangilash va ilovadan chiqish.' }] },
+      { sel: '#sgSum', h: '💼 Hisobim', d: 'Tepada: jami ishlagan pulingiz, olgan pulingiz va olishingiz kerak bo‘lgan pul.' },
+      { sel: '#fP', h: '💰 Olgan pullarim', d: 'Bir bossangiz ro‘yxat ochiladi, yana bossangiz yopiladi.' },
+      { sel: '#fD', h: '📅 Ish kunlarim', d: 'Qaysi kuni qaysi obyektda necha kun ishlaganingiz. Bir bossangiz ochiladi, yana bossangiz yopiladi.' },
+      { sel: '#sgW', h: '🏗 Ishladim', d: 'Bosing → obyektni tanlang → 0.5, 0.75 yoki 1 kun → «✅ Ishladim». Kunlik haqingiz shu yerda ko‘rinadi. Bir kunda bitta obyektga bir marta yoziladi; boshqa obyektda ham ishlasangiz (masalan 0.5 + 0.5) — kun jami 1 dan oshmaydi.' },
+      { sel: '#pulb', h: '💸 Pul oldim', d: 'Ustangizdan pul olsangiz, summani yozasiz — darhol hisobingizga qo‘shiladi.' },
+      { sel: '#yrdg', h: '⚙ Sozlamalar', d: 'Fon rangi, yozuv kattaligi va akkaunt.' }] },
     gate: { t: '🔐 Kirish', i: 'Birinchi marta «Ro\'yxatdan o\'tish», keyingi safar «Kirish» (raqam va parol). ↔ Barmoq bilan yonga suring: o‘ngdan chapga — keyingi bo‘lim, chapdan o‘ngga — oldingi bo‘lim; bo‘limi yo‘q ichki oynada — bir qadam orqaga. «Orqaga» tugmasi ham har safar bitta qadam qaytaradi. ⟳ Tepadan pastga tortsangiz — ma‘lumot serverdan yangilanadi, turgan joyingiz o‘zgarmaydi. ✕ Yarim ekran oynani yopsangiz («Yopish», «✕» yoki tashqarisini bosish) — bitta qadam orqaga: oldingi oyna qaytadi, bosh menyuga chiqib ketmaydi.', s: [
       { sel: '#tL', h: 'Kirish', d: 'Oldin ro\'yxatdan o\'tgan bo\'lsangiz: telefon raqam va parol.' },
       { sel: '#tR', h: 'Ro\'yxatdan o\'tish', d: 'Birinchi marta shu yerni bosing.' },
@@ -4164,7 +4166,7 @@ if(document.body)go();else addEventListener("DOMContentLoaded",go);
     'hk-i': { on: function () { return !!document.getElementById('prof'); }, set: clk('#prof'), gd: 'Sozlamalar: raqamingiz va muddatingiz, 💳 To\'lov, 🆘 Yordam markazi, soha, parolni o\'zgartirish va ilovadan chiqish.' },
     'hk-h': { hide: '.top .gear', pad: '.top{padding-right:96px}', on: function () { return true; }, set: clk('[data-a="gear"]'), gd: 'Profil, ilova nomi va belgisi, ko\'rinish, zaxira nusxa. Har ekranda shu yerda turadi.' },
     'hk-sx': { pad: 'header{padding-right:48px}' },
-    'hk-sg': { hide: '#tS', on: function () { return !!document.querySelector('#tabs') && vis0('#tO'); }, set: clk('#tS'), gd: 'Yangilash va ilovadan chiqish.' },
+    'hk-sg': { on: function () { return !!document.getElementById('sgBar'); }, set: clk('#tS'), gd: 'Fon rangi, yozuv kattaligi va akkaunt (yangilash, chiqish).' },
     em: { pad: '#topActions{margin-right:90px}', on: function () { var s = gS(); return !!(s && s.token); }, set: function () { var s = gS(); s.tab = 'profile'; s.view = null; render(); scrollTo(0, 0); }, gd: 'Profilingiz: ism, manzil, xaritadagi joyingiz, parol.' },
     hm: { hide: 'nav [data-tab=set]', pad: '.top{padding-right:96px}', on: function () { var s = gS(); return !!(s && s.rt); }, set: function () { go('set'); }, gd: 'Muddat va to\'lov, Telegram bot, ko\'rinish (kunduzgi/tungi, rang, fon), Excel va chiqish.' },
     es: { hide: '#topActions [data-k="settings"]', pad: '#topActions{margin-right:90px}', on: function () { var s = gS(); return !!(s && s.token); }, set: clk('#topActions [data-k="settings"]'), gd: 'Do\'kon nomi, logo, karta raqami, printer, Telegram xabar.' }
