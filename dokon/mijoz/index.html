@@ -903,6 +903,7 @@ function draw() {
   $('#main').innerHTML = html;
   drawCartBar();
   afterDraw();
+  try { applyUI(); } catch (e) {}
 }
 function drawTop() {
   let s = '';
@@ -1046,6 +1047,7 @@ function vShop() {
   if (S.catF !== 'all' && !all.some(p => (p.cat || 'Boshqa') === S.catF)) S.catF = 'all';
   const q = S.q.trim();
   const list = all.filter(p => (S.catF === 'all' || (p.cat || 'Boshqa') === S.catF) && (!q || matchText(p.name + ' ' + p.cat + ' ' + (p.desc || ''), q) || matchScore(p.name, q) > 0));
+  uiSort(list);
   return top + catChips(all, S.catF) + (list.length ? '<div class="grid">' + list.map(p => {
     const im = imgsOf(p);
     return '<div class="prod"><div class="tap" data-act="openProd" data-id="' + p.id + '" style="position:relative">' + (p.promo ? '<span class="badge">' + h(p.promoText || 'Aksiya') + '</span>' : '') + thumb(p) + '</div>' +
@@ -1347,6 +1349,52 @@ lockNow();
   document.head.appendChild(sc);
 })();
 
+
+/* ---------- ILOVA KO'RINISHI (2026-12-08): egasi botda aytadi («katalog 3 qator», «aksiyani yashir»…) → server shop.ui ---------- */
+const uiG = () => (S.shop && S.shop.ui) || {};
+function uiSort(list) {
+  const t = uiG().tartib; if (!t) return;
+  const pr = p => (p.price == null ? Infinity : +p.price);
+  if (t === 'nomi') list.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  else if (t === 'arzon') list.sort((a, b) => pr(a) - pr(b));
+  else if (t === 'qimmat') list.sort((a, b) => (b.price || 0) - (a.price || 0));
+  else if (t === 'yangi') list.reverse();
+}
+const UI_Y = {aksiya: '.car,.hero', bolimlar: '.chips', qidiruv: '#searchBar', izohlar: '#main .note:not(.uiB)', birlik: '.prod .b .small.muted', narx: '.pr,.price,.car .p',
+  buyurtmalar_tab: '#navIn [data-k="orders"]', hisob_tab: '#navIn [data-k="account"]'};
+let uiKey = null, uiObs = null;
+function uiTxt(root) {
+  const M = uiG().matnlar; if (!M || !Object.keys(M).length || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null); let n;
+  while ((n = w.nextNode())) { const v = n.nodeValue, t = v.trim(); if (t && Object.prototype.hasOwnProperty.call(M, t) && M[t] !== t) n.nodeValue = v.replace(t, M[t]); }
+  root.querySelectorAll && root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(e => { const t = e.placeholder.trim(); if (M[t]) e.placeholder = M[t]; });
+}
+function applyUI() {
+  const u = uiG(), k = JSON.stringify(u);
+  if (k !== uiKey) {
+    uiKey = k; let c = '';
+    if (u.ustun) c += '.grid{grid-template-columns:repeat(' + u.ustun + ',minmax(0,1fr))!important;gap:' + (u.ustun > 2 ? 6 : 10) + 'px}' + (u.ustun > 2 ? '.grid .prod .n{font-size:12.5px}.grid .prod .b{padding:6px}.grid .add{font-size:12px;height:34px}.grid .pr{font-size:13px}.grid .step button{width:28px}' : '');
+    if (u.rang) c += ':root,:root[data-theme="dark"]{--accent:' + u.rang + '}';
+    (u.yashir || []).forEach(x => { if (UI_Y[x]) c += UI_Y[x] + '{display:none!important}'; });
+    if (u.rasm) c += '.prod .ph{aspect-ratio:' + ({kvadrat: '1/1', tik: '3/4', keng: '16/9'}[u.rasm]) + '}';
+    if (u.shrift) c += 'body{zoom:' + u.shrift + '}';
+    if (u.burchak != null) c += '.prod,.card,.car,.hero{border-radius:' + u.burchak + 'px!important}';
+    if (u.css) c += String(u.css).replace(/<\/?style/gi, '');
+    let st = document.getElementById('uiCss'); if (!st) { st = document.createElement('style'); st.id = 'uiCss'; document.head.appendChild(st); }
+    st.textContent = c;
+  }
+  // e'lon va qo'shimcha bo'limlar — faqat do'kon sahifasida
+  const m = $('#main');
+  if (m && S.tab === 'shop' && !S.view && (S.token || S.guest) && !m.querySelector('.uiB')) {
+    const blk = b => '<div class="card pad uiB">' + (b.rasm ? '<img src="' + h(b.rasm) + '" alt="" style="width:100%;border-radius:10px;margin-bottom:8px"' + IMGERR + '>' : '') + (b.sarlavha ? '<b>' + h(b.sarlavha) + '</b>' : '') +
+      (b.matn ? '<div style="white-space:pre-wrap;margin-top:4px">' + h(b.matn) + '</div>' : '') + (b.havola ? '<a class="btn sm pri" style="margin-top:8px" href="' + h(b.havola) + '" target="_blank" rel="noopener">Ochish</a>' : '') + '</div>';
+    const B = u.bloklar || [], tepa = (u.elon ? '<div class="note uiB uiE" style="font-weight:600">📢 ' + h(u.elon) + '</div>' : '') + B.filter(b => b.joy !== 'past').map(blk).join(''), past = B.filter(b => b.joy === 'past').map(blk).join('');
+    if (tepa) m.insertAdjacentHTML('afterbegin', tepa); if (past) m.insertAdjacentHTML('beforeend', past);
+  }
+  uiTxt(document.body);
+  if (!uiObs && uiG().matnlar) { let tm = 0; uiObs = new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => uiTxt(document.body), 60); }); uiObs.observe(document.body, {childList: true, subtree: true}); }
+}
+
 </script>
 <script>if("serviceWorker"in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script><script>window.YAPP="em";</script><script>/* Yordam: o'ng tepada doimiy sozlamalar va ? tugmasi; ? har bir ekrandagi joylarni birma-bir ko'rsatib tushuntiradi.
  * Ilova yig'ilganda: window.YAPP="tr" + shu fayl. Tugmalar matni yoki selektori bo'yicha topiladi;
@@ -1485,7 +1533,8 @@ lockNow();
       { sel: '[data-act*="set"],[aria-label*="ozlama"]', h: '⚙ Sozlamalar', d: 'Do\'kon nomi, logo, karta raqami, printer, Telegram xabar.' },
        { sel: '#egaBox', h: '🤖 Botda boshqarish', d: "Do‘kon botiga o‘z raqamingiz bilan kirsangiz, pastda tugmalar chiqadi: 🆕 Yangi buyurtmalar, ✅ Bajarilganlar, 👥 Foydalanuvchilar (narxni yashirish, bloklash, o‘chirish), 📊 Hisobot, 💰 Qarzdorlar, ➕ Tovar qo‘shish. Tovar qo‘shish: rasm yuborasiz → «Shunday qo‘y» yoki «Tuzatib qo‘y» → bot nomi, narxi, bo‘limi va boshqasini ketma-ket so‘raydi → «Ilovaga joylash». 🎤 Ovozli xabar ham tushunadi: «bugungi hisobot», «Alining qarzi qancha», «lampa narxini 27 ming qil» — o‘zgartirishdan oldin tasdiq so‘raydi. Har qanday savolga javob beradi: internetdan qidiradi (manbalari bilan), «rasm chiz: …» desangiz noldan chizadi, izohli rasm yuborsangiz tahlil qiladi; kurs, ob-havo, hisob-kitobni o‘zi hisoblaydi." },
        { sel: '#sherikBox', h: '🤝 Sheriklar', d: "Sherikning raqamini yozib «➕ Sherik qo‘shish» ni bosasiz. U o‘z raqami bilan kirsa (ilovada yoki do‘kon botida) — sotuvchi ilovasi ochiladi: buyurtma, tovar, mijozlarni boshqaradi. Egalik sizda qoladi: do‘konni topshirish va sheriklarni faqat siz boshqarasiz. «O‘chirish» bosilsa — u darhol chiqib ketadi." },
-       { sel: '#egaBox', h: '👑 Do‘kon egasi', d: "Do‘konni (tovarlari, mijozlari bilan) boshqa odamga topshirish: raqamini yozib «Topshirish» ni bosasiz. U do‘kon botida «✅ Qabul qilaman» bosadi yoki siz yuborgan havolani ochib raqamini yuboradi — shundan keyin do‘kon uniki, siz boshqaruvdan chiqasiz. Bot har kimni raqamidan taniydi: egasiga «🧑‍💼 Boshqaruv», mijozga «🛒 Do‘kon» ochiladi." },
+       { sel: '#egaBox', h: '📱 Ilovani botdan o‘zgartirish', d: "Botga yozing yoki ovoz bilan ayting: «katalogni 3 qator qil», «aksiyalarni yashir», «tepaga e‘lon qo‘y: bugun chegirma», «tugma rangini ko‘k qil», «Savatga yozuvini Olish qil», «arzonidan boshlab ko‘rsat», «ish vaqtini 9 dan 20 gacha qil». Bot nima o‘zgarishini ko‘rsatadi — ✅ bossangiz mijoz ilovasida o‘zgaradi. Yoqmasa: «oldingi holatiga qaytar». Butunlay yangi funksiya so‘rasangiz — dasturchi navbatiga yoziladi. Buyurtmaning tovar rasmlari: «1004 buyurtma rasmini tashla», «oxirgi buyurtma» yoki buyurtma kartasidagi «🖼 Tovar rasmlari»; yangi buyurtma kelganda rasmlari ham o‘zi keladi." },
+      { sel: '#egaBox', h: '👑 Do‘kon egasi', d: "Do‘konni (tovarlari, mijozlari bilan) boshqa odamga topshirish: raqamini yozib «Topshirish» ni bosasiz. U do‘kon botida «✅ Qabul qilaman» bosadi yoki siz yuborgan havolani ochib raqamini yuboradi — shundan keyin do‘kon uniki, siz boshqaruvdan chiqasiz. Bot har kimni raqamidan taniydi: egasiga «🧑‍💼 Boshqaruv», mijozga «🛒 Do‘kon» ochiladi." },
       { sel: '#qeslat', h: '🔔 Qarzdorlarga eslatma', d: "Yoqsangiz, har dushanba soat 10:00 da bot qarzi bor har bir mijozga o‘zi yozadi: «… do‘konidagi qarzingiz: X so‘m», karta raqamingiz va telefoningiz bilan. Faqat botga raqamini ulashgan mijozlarga boradi (Telegramdagi «🛒 Do‘kon» orqali kirganlar). Necha kishiga yuborilgani sizga Telegramda yoziladi. «Hozir yuborish» — kutmasdan darhol." },
       { sel: '#tgkan', h: '📢 Telegram kanal → tovarlar', d: "Kanalingizga botni admin qilsangiz, kanalga qo‘ygan har bir tovar posti (rasm + nomi + narxi) katalogda O‘ZI paydo bo‘ladi: 1-qator — nomi, keyingi qator — narxi («85 000 so‘m»), #bo‘lim — ixtiyoriy. Bir nechta rasm (albom) — bitta tovar. Postni tahrirlasangiz narx ham yangilanadi. Post tagiga «🛒 Buyurtma berish» tugmasi qo‘shiladi. Mijozlar botdagi «🛒 Do‘kon» tugmasidan ilova o‘rnatmasdan, Telegramning o‘zida buyurtma beradi: raqamini bir marta «Ulashish» qiladi, parol yo‘q." }] },
     /* ---------- Hamyon (kunlik xarajatlar) ---------- */
