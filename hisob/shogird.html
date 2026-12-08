@@ -169,7 +169,7 @@ function sync(){if(busy||!C||!U.uid)return Promise.resolve();busy=true;
       jf(BASE,H).then(function(j){var f=j.fields||{};try{D.o=JSON.parse((f.o||{}).stringValue||'[]')}catch(e){}D.until=+((f.until||{}).integerValue||0);D.un=(f.un||{}).stringValue||D.un}),
       jf(BASE+'/pay/'+C.uid,H).then(function(j){try{D.p=JSON.parse(((j.fields||{}).p||{}).stringValue||'{}')}catch(e){}}).catch(function(e){if(e.code!==404)throw e}),
       D.dirty?null:jf(BASE+'/log/'+C.uid,H).then(function(j){try{D.e=JSON.parse(((j.fields||{}).e||{}).stringValue||'[]');D.r=JSON.parse(((j.fields||{}).r||{}).stringValue||'[]')}catch(e){}}).catch(function(e){if(e.code!==404)throw e})])})
-  }).then(function(){D.at=Date.now();saveD();$('note').hidden=true;render()}).catch(function(e){
+  }).then(function(){D.at=Date.now();saveD();$('note').hidden=true;render();var dd=$('dlg');if(dd.open&&dd.dataset.pk==='1')pickObj()}).catch(function(e){
     var m=/PERMISSION|403/.test(e.message)?'Ustangiz sizni jamoadan chiqargan yoki ruxsat yo\'q.':'Internet yo\'q. Yozganlaringiz telefonda saqlanadi va internet kelganda yuboriladi.';
     $('note').textContent=m;$('note').hidden=false;render()}).then(function(){busy=false})}
 /* ---- Ko'rinishlar ---- */
@@ -206,15 +206,15 @@ function renderSet(){
   $('rf').onclick=function(){sync().then(function(){toast('Yangilandi')})};
   $('out').onclick=function(){if(!confirm('Ilovadan chiqasizmi? Keyin raqam va parol bilan kirasiz.'))return;HK.clear();try{localStorage.removeItem('cloud_v1');localStorage.removeItem(KEY)}catch(e){}location.replace('gate.html')}
 }
-function addPay(){var dd=$('dlg');dd.innerHTML='<h3>💸 Pul oldim</h3><label for="pa">Necha pul oldingiz (so\'m)</label><input id="pa" type="number" inputmode="numeric" placeholder="30000"><label for="pd">Sana</label><input id="pd" type="date" value="'+today()+'"><button class="go" id="ok">✅ Yozish</button><button class="lnk" id="no">Bekor</button>';
+function addPay(){var dd=$('dlg');dd.dataset.pk='0';dd.innerHTML='<h3>💸 Pul oldim</h3><label for="pa">Necha pul oldingiz (so\'m)</label><input id="pa" type="number" inputmode="numeric" placeholder="30000"><label for="pd">Sana</label><input id="pd" type="date" value="'+today()+'"><button class="go" id="ok">✅ Yozish</button><button class="lnk" id="no">Bekor</button>';
  dd.showModal();setTimeout(function(){$('pa').focus()},50);$('no').onclick=function(){dd.close()};
  $('ok').onclick=function(){var a=Math.round(+$('pa').value||0);if(!(a>0)){toast('Summani yozing');return}var d=$('pd').value||today();(D.r=D.r||[]).push({id:uid(),a:a,date:d,ts:Date.now()});D.dirty=true;saveD();dd.close();render();toast('✅ Yozildi: '+fm(a));sync()}}
 function dayUsed(d){return D.e.filter(function(e){return e.date===d}).reduce(function(a,e){return a+(+e.days||0)},0)}
-function pickObj(){var dd=$('dlg');
+function pickObj(){var dd=$('dlg');dd.dataset.pk='1';
   dd.innerHTML='<h3>🏗 Qaysi obyektda ishladingiz?</h3>'+(D.o.length?D.o.map(function(o){return '<button class="obj" data-po="'+esc(o.id)+'"><span>🏗</span><span>'+esc(o.name)+'</span></button>'}).join(''):'<div class="empty">Ustangiz hali obyekt qo\'shmagan.</div>')+'<button class="lnk" id="no">Bekor</button>';
   if(!dd.open)dd.showModal();$('no').onclick=function(){dd.close()};
   dd.querySelectorAll('[data-po]').forEach(function(b){b.onclick=function(){var o=D.o.filter(function(x){return x.id===b.dataset.po})[0];if(o)addDay(o)}})}
-function addDay(o){var dd=$('dlg'),n='',rate=+(D.p&&D.p.rate)||0;
+function addDay(o){var dd=$('dlg'),n='';dd.dataset.pk='0',rate=+(D.p&&D.p.rate)||0;
   dd.innerHTML='<h3>🏗 '+esc(o.name)+'</h3><label for="dt">Sana</label><input id="dt" type="date" value="'+today()+'" max="'+today()+'"><label>Necha kun ishladingiz</label><div class="days">'+['0.5','0.75','1'].map(function(x){return '<button data-n="'+x+'">'+x+'</button>'}).join('')+'</div>'+
     '<div class="rate">💵 Kunlik haqingiz: <b>'+(rate?fm(rate):'belgilanmagan')+'</b><div id="pay" class="sub" style="margin:4px 0 0"></div></div><div id="wr" class="warn" hidden></div><button class="go gr" id="ok" disabled>✅ Ishladim</button><button class="lnk" id="bk2">← Boshqa obyekt</button>';
   function upd(){var d=$('dt').value||today(),bor=D.e.some(function(e){return e.date===d&&e.oid===o.id}),qol=Math.round((1-dayUsed(d))*100)/100,w=$('wr');
