@@ -460,6 +460,7 @@ function bzView(){
     '<label for="bzd">Sana</label><input id="bzd" type="date" value="'+esc(BZD.date)+'">'+
     '<div class="bzact"><label class="b p" for="bzcam">📷 Rasmga olish</label><label class="b" for="bzgal">🖼 Rasm tanlash</label><button class="b" data-a="bztxt">✍️ Matndan</button></div>'+
     '<input id="bzcam" type="file" accept="image/*" capture="environment" hidden><input id="bzgal" type="file" accept="image/*" multiple hidden>'+
+    (BZD.it.length?'<label class="b" for="bzatt" style="display:block;text-align:center;margin-top:8px">📎 Faqat rasmini biriktirish (ro\'yxat o\'zgarmaydi)</label><input id="bzatt" type="file" accept="image/*" multiple hidden>':'')+
     '<div class="hint" id="bzst" style="margin:6px 0 0">Chek, nakladnoy yoki qo\'lda yozilgan ro\'yxatni rasmga oling — har bir tovar, soni va narxi o\'zi yoziladi. Keyin tekshirib, kerak bo\'lsa to\'g\'rilang.</div>'+
     ((BZD.ph||[]).length?'<div class="hint" style="margin:10px 0 4px">📷 Ro\'yxatning haqiqiy rasmi (mijoz havolasida ko\'rinadi):</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+BZD.ph.map((p,k)=>'<div style="position:relative"><img data-bzimg="'+esc(p)+'" alt="Ro\'yxat rasmi" style="width:84px;height:84px;object-fit:cover;border-radius:10px;background:#cbd5e1;display:block"><button class="x" data-a="bzph" data-k="'+k+'" aria-label="Rasmni olib tashlash" style="position:absolute;top:-6px;right:-6px">✕</button></div>').join('')+'</div>':'')+'</div>'+
     '<div class="card"><h3>Ro\'yxat'+(BZD.it.length?' ('+BZD.it.length+' ta)':'')+'</h3>'+
@@ -481,7 +482,8 @@ document.addEventListener('input',function(e){if(!BZD||bzi==null)return;const t=
   const np=BZD.it.filter(x=>x.n&&!bzNum(x.p)).length,N=$('bznp');if(N)N.textContent=np?np+' ta tovarning narxi yozilmagan':''});
 document.addEventListener('change',function(e){if(!BZD||bzi==null)return;const t=e.target;
   if(t.id==='bzmz'){BZD.mz=t.checked;return}
-  if((t.id==='bzcam'||t.id==='bzgal')&&t.files&&t.files.length){const L=[...t.files];t.value='';bzPhotos(L)}});
+  if((t.id==='bzcam'||t.id==='bzgal')&&t.files&&t.files.length){const L=[...t.files];t.value='';bzPhotos(L)}
+  if(t.id==='bzatt'&&t.files&&t.files.length){const L=[...t.files];t.value='';(async()=>{for(const fl of L){try{await bzKeep(await bzImg(fl))}catch(e){}}render();bzSt('📎 '+L.length+' ta rasm biriktirildi. «✓ Saqlash» ni bosing.')})()}});
 function bzSt(m,bad){const e=$('bzst');if(e){e.textContent=m;e.style.color=bad?'var(--bad)':''}}
 function bzImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',0.85).split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Rasmni ochib bo\'lmadi'))};im.src=u})}
 async function bzAsk(body){
