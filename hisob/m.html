@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a"><title>Obyekt hisob-kitobi</title>
+<meta property="og:title" content="Obyekt: hisob-kitob, 3D montaj, usta"><meta property="og:description" content="Hisob-kitob, shit va kabellarning 3D ko'rinishi, kelishuvlar">
+<!-- Mijoz sahifasi (2026-12-08): Hisob-kitob ilovasidan «📤 Mijozga yuborish» havolasi. Kirishsiz, faqat ko'rish. Ma'lumot: Firestore pub/<id>. -->
+<style>
+:root{--bg:#eef2f7;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--acc:#1d4ed8;--ok:#16a34a;--bad:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#151e30;--text:#e8eef8;--muted:#94a3b8;--line:#26324a;--acc:#60a5fa}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:0 12px 60px}
+.hero{background:linear-gradient(135deg,#0f172a,#1d4ed8);color:#fff;padding:22px 16px 18px;border-radius:0 0 22px 22px;margin:0 -12px 12px}
+.hero small{opacity:.8;font-size:13px}.hero h1{margin:4px 0 2px;font-size:23px;line-height:1.25}.hero .cl{opacity:.9;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs button{border:0;border-radius:16px;padding:12px 4px;background:var(--card);color:var(--text);font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(15,23,42,.08);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button i{font-style:normal;font-size:26px}.tabs button.on{background:var(--acc);color:#fff}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 1px 4px rgba(15,23,42,.06)}
+.card h3{margin:0 0 8px;font-size:17px}.hint{color:var(--muted);font-size:14px;line-height:1.45}
+.sum3 .r{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}.sum3 .r:last-child{border:0}
+.sum3 .r span{font-size:15px;color:var(--muted)}.sum3 .r b{font-size:24px}.sum3 .g b{color:var(--ok)}.sum3 .q b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--muted);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}.row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.pic{position:relative;border-radius:12px;overflow:hidden;background:#0f172a}.pic img{display:block;width:100%}.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.nm{position:absolute;min-width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:12px;background:#f59e0b;color:#111;font:800 13px system-ui;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 4px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.v3{height:62vh;min-height:300px;border-radius:14px;overflow:hidden;background:#dfe7f1;margin-top:8px}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:700;background:var(--acc);color:#fff;text-decoration:none;margin-top:8px}
+.btn.s{background:var(--card);color:var(--text);border:2px solid var(--line)}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#cbd5e1;display:block}
+.lg{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:13px;margin-top:8px}.lg span{display:inline-flex;align-items:center;gap:5px}.lg i{width:14px;height:6px;border-radius:3px;display:inline-block}
+.ld{text-align:center;padding:60px 20px;color:var(--muted)}.pre{white-space:pre-wrap;line-height:1.5}
+.wall{margin-top:12px}.wall h4{margin:0 0 6px;font-size:15px}
+.ifr{width:100%;height:70vh;border:0;border-radius:14px;background:#fff;margin-top:8px}
+</style></head><body><main id="app"><div class="ld">⏳ Yuklanmoqda…</div></main>
+<script src="xona3d.js"></script>
+<script>
+(function(){
+const FS='https://firestore.googleapis.com/v1/projects/elektrik-hisob/databases/(default)/documents/pub/';
+const id=(location.hash.slice(1)||new URLSearchParams(location.search).get('o')||'').replace(/[^a-z0-9]/g,'');
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fn=n=>Math.round(+n||0).toLocaleString('ru-RU').replace(/ /g,' '),f=n=>fn(n)+" so'm";
+const IC={};
+function img(k){if(!k)return Promise.resolve(null);if(IC[k])return IC[k];return IC[k]=fetch(FS+id+'_'+k).then(r=>r.ok?r.json():null).then(j=>j&&j.fields&&j.fields.i?j.fields.i.stringValue:null).catch(()=>null)}
+function fill(root){(root||document).querySelectorAll('img[data-img]').forEach(im=>{if(im.src)return;img(im.dataset.img).then(u=>{if(u)im.src=u})})}
+let D=null,tab=0,x3=[];
+const st=document.createElement('style');st.textContent=window.X3CSS||'';document.head.appendChild(st);
+async function load(){
+  if(!id){app.innerHTML='<div class="ld">Havola to\'liq emas.</div>';return}
+  try{const r=await fetch(FS+id);if(!r.ok)throw new Error(r.status);const j=await r.json();D=JSON.parse(j.fields.d.stringValue)}
+  catch(e){app.innerHTML='<div class="ld">😕 Ma\'lumot topilmadi yoki internet yo\'q.<br><br><button class="btn" onclick="location.reload()">Qayta urinish</button></div>';return}
+  document.title=D.n+' — hisob-kitob';
+  const t0=+(new URLSearchParams(location.search).get('t')||0);tab=[0,1,2].includes(t0)?t0:0;draw();
+}
+function draw(){
+  x3.forEach(x=>x&&x.dispose&&x.dispose());x3=[];
+  const P=D.pr||{};
+  app.innerHTML='<div class="hero"><small>'+esc(D.ttl||'Hisob-kitob')+'</small><h1>'+esc(D.n)+'</h1>'+(D.cl?'<div class="cl">Mijoz: '+esc(D.cl)+'</div>':'')+'<div class="cl" style="margin-top:6px;font-size:13px;opacity:.75">Yangilangan: '+new Date(D.t).toLocaleString('ru-RU').slice(0,17)+'</div></div>'+
+  '<div class="tabs">'+[['🏠','3D va montaj'],['💰','Hisob-kitob'],['👷','Usta haqida']].map((x,i)=>'<button data-t="'+i+'" class="'+(tab===i?'on':'')+'"><i>'+x[0]+'</i>'+x[1]+'</button>').join('')+'</div>'+
+  '<div id="body">'+[v3d,vHisob,vUsta][tab]()+'</div>';
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw();window.scrollTo({top:0})});
+  fill(app);after();
+}
+/* ---- 1) 3D va montaj ---- */
+function v3d(){
+  let h='';const sh=D.sh||[],rm=D.rm||[];
+  if(!sh.length&&!rm.length&&!D.sx)return'<div class="card"><div class="hint">Usta hali montaj ma\'lumotlarini qo\'shmagan.</div></div>';
+  if(D.sx)h+='<div class="card"><h3>📐 Shit sxemasi — 3D</h3><div class="hint">'+esc(D.sxN||'Shit')+': qurilmalar va simlar 3D ko\'rinishda. Barmoq bilan aylantiring.</div><button class="btn" id="sx3">⚡ Shitni 3D ochish</button><div id="sxf"></div></div>';
+  sh.forEach((s,i)=>{h+='<div class="card"><h3>⚡ Shit'+(sh.length>1?' '+(i+1):'')+' — qaysi avtomat qayerga</h3><div class="pic"><img data-img="'+esc(s.img)+'" alt="Shit">'+(s.d||[]).map((x,n)=>'<div class="nm" style="left:'+x.x*100+'%;top:'+x.y*100+'%">'+(n+1)+'</div>').join('')+'</div>'+
+    ((s.d||[]).length?'<table style="margin-top:8px"><tr><th>№</th><th style="text-align:left">Avtomat</th><th style="text-align:left">Qayerga</th></tr>'+(s.d||[]).map((x,n)=>'<tr><td><b>'+(n+1)+'</b></td><td style="text-align:left"><b>'+esc(x.t||'—')+'</b></td><td style="text-align:left">'+esc(x.to||'—')+'</td></tr>').join('')+'</table>':'')+'</div>'});
+  rm.forEach((r,i)=>{const ws=(r.w||[]).slice().sort((a,b)=>a.s-b.s),KS={};ws.forEach(w=>(w.cb||[]).forEach(c=>KS[c.k]=1));
+    h+='<div class="card"><h3>🧱 '+esc(r.n)+'</h3><div class="hint">'+r.W+' × '+r.L+' sm, balandligi '+r.H+' sm. Devorlardagi kabellar va o\'lchamlar (sm).</div>'+
+    '<div class="v3" id="v3_'+i+'"></div>'+
+    (Object.keys(KS).length?'<div class="lg">'+Object.keys(KS).map(k=>'<span><i style="background:'+(X3K[k]||'#475569')+'"></i>'+esc(k)+'</span>').join('')+'<span><i style="background:'+X3P.r+';height:10px;width:10px"></i>rozetka</span><span><i style="background:'+X3P.v+';height:10px;width:10px"></i>viklyuchatel</span></div>':'')+
+    ws.map(w=>{const W=w.s%2?r.L:r.W;return'<div class="wall"><h4>'+(w.s+1)+'-devor · '+W+' sm</h4><div class="pic"><img data-img="'+esc(w.rimg)+'" alt=""><svg viewBox="0 0 '+W+' '+r.H+'" preserveAspectRatio="none">'+X3wall(w,W,r.H,esc)+'</svg></div>'+
+      ((w.cb||[]).length?'<div style="margin-top:6px">'+w.cb.map(c=>{let L=0;for(let k=1;k<c.p.length;k++)L+=Math.hypot(c.p[k][0]-c.p[k-1][0],c.p[k][1]-c.p[k-1][1]);return'<div class="row"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+(X3K[c.k]||'#475569')+'"></i> '+esc(c.k)+(c.n?' · '+esc(c.n):'')+'</span><b>'+Math.round(L)+' sm</b></div>'}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'});
+  return h;
+}
+async function after(){
+  if(tab!==0)return;
+  const b=$('#sx3');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='⏳';try{const s=JSON.stringify(D.sx);const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'));const u8=new Uint8Array(await new Response(cs).arrayBuffer());let t='';for(let i=0;i<u8.length;i+=8192)t+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+    const code=btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');$('#sxf').innerHTML='<iframe class="ifr" src="3d.html#n='+encodeURIComponent(D.sxN||'Shit')+'&s='+code+'" title="Shit 3D"></iframe>';b.remove()}catch(e){b.disabled=false;b.textContent='⚡ Shitni 3D ochish';alert('Brauzer eski: 3D ochilmadi')}};
+  for(let i=0;i<(D.rm||[]).length;i++){const el=$('#v3_'+i);if(!el)continue;try{x3.push(await X3(el,D.rm[i],img))}catch(e){el.innerHTML='<div class="hint" style="padding:20px">3D ochilmadi: '+esc(e.message)+'</div>'}}
+}
+/* ---- 2) Hisob-kitob ---- */
+function vHisob(){
+  const c=D.c||{},L=c.left||0;
+  let h='<div class="card sum3"><div class="r"><span>Jami summa</span><b>'+f(c.total)+'</b></div><div class="r g"><span>Olingan</span><b>'+f(c.got)+'</b></div><div class="r '+(L>0?'q':'g')+'"><span>'+(L>=0?'Qolgan':'Ortiqcha olingan')+'</span><b>'+f(Math.abs(L))+'</b></div></div>';
+  h+='<div class="card"><h3>💵 Olingan pullar</h3>'+((D.rc||[]).length?D.rc.map(x=>'<div class="row"><span>📅 '+esc(x.date)+(x.n?' · '+esc(x.n):'')+'</span><b style="color:var(--ok)">'+f(x.a)+'</b></div>').join(''):'<div class="hint">Hali pul olinmagan</div>')+'</div>';
+  if((D.it||[]).length)h+='<div class="card"><h3>🔧 Qilingan ishlar</h3><table><tr><th>Ish</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr>'+D.it.map(i=>'<tr><td>'+esc(i.d)+'</td><td>'+esc(i.q)+'</td><td>'+fn(i.p)+'</td><td><b>'+fn(i.q*i.p)+'</b></td></tr>').join('')+'</table><div class="row" style="margin-top:6px"><b>Ishlar jami</b><b>'+f(c.work)+'</b></div></div>';
+  if((D.bz||[]).length)h+='<div class="card"><h3>🛒 Bozorlik</h3>'+D.bz.map(x=>(D.bz.length>1?'<div class="hint" style="margin-top:8px">📅 '+esc(x.date)+'</div>':'')+'<table><tr><th>Tovar</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr>'+(x.it||[]).map(i=>'<tr><td>'+esc(i.n)+'</td><td>'+esc(i.q)+'</td><td>'+fn(i.p)+'</td><td><b>'+fn(i.s)+'</b></td></tr>').join('')+'</table>').join('')+'<div class="row" style="margin-top:6px"><b>Bozorlik jami</b><b>'+f(c.bz)+'</b></div></div>';
+  h+='<div class="card"><h3>🧾 Jami hisob-kitob</h3>'+(c.bz?'<div class="row"><span>🔧 Ishlar</span><b>'+f(c.work)+'</b></div><div class="row"><span>🛒 Bozorlik</span><b>'+f(c.bz)+'</b></div>':'')+'<div class="row"><span>Jami</span><b>'+f(c.total)+'</b></div><div class="row"><span>Olingan</span><b style="color:var(--ok)">'+f(c.got)+'</b></div><div class="row"><span>'+(L>=0?'Qolgan':'Ortiqcha olingan')+'</span><b style="color:'+(L>0?'var(--bad)':'var(--ok)')+'">'+f(Math.abs(L))+'</b></div></div>';
+  if(D.dg)h+='<div class="card"><h3>📝 Kelishuv</h3><div class="pre">'+esc(D.dg)+'</div></div>';
+  return h;
+}
+/* ---- 3) Usta haqida ---- */
+function vUsta(){
+  const P=D.pr||{},ph=String(P.phone||'').replace(/[^\d+]/g,''),tg=String(P.tg||'').replace(/^@|https?:\/\/t\.me\//g,'').trim(),ig=String(P.ig||'').replace(/^@|https?:\/\/(www\.)?instagram\.com\//g,'').replace(/\/$/,'').trim();
+  let h='<div class="card" style="text-align:center"><div style="font-size:54px">👷</div><h3 style="font-size:21px;margin:4px 0">'+esc(P.name||'Usta')+'</h3><div class="hint">'+esc([P.role,P.yr?P.yr+' yillik tajriba':''].filter(Boolean).join(' · '))+'</div>'+
+    (ph?'<a class="btn" href="tel:'+esc(ph)+'">📞 Qo\'ng\'iroq qilish · '+esc(P.phone)+'</a>':'')+(tg?'<a class="btn s" href="https://t.me/'+encodeURIComponent(tg)+'" target="_blank" rel="noopener">✈️ Telegram</a>':'')+(ig?'<a class="btn s" href="https://instagram.com/'+encodeURIComponent(ig)+'" target="_blank" rel="noopener">📸 Instagram</a>':'')+'</div>';
+  if(P.ab)h+='<div class="card"><h3>Men haqimda</h3><div class="pre">'+esc(P.ab)+'</div></div>';
+  if(P.sv)h+='<div class="card"><h3>🛠 Xizmatlar</h3>'+String(P.sv).split(/\n+/).filter(Boolean).map(x=>'<div class="row"><span>✓ '+esc(x)+'</span></div>').join('')+'</div>';
+  if((P.ph||[]).length)h+='<div class="card"><h3>📸 Qilgan ishlarimiz</h3><div class="gal">'+P.ph.map(k=>'<img data-img="'+esc(k)+'" alt="Ish">').join('')+'</div></div>';
+  if(!P.ab&&!P.sv&&!(P.ph||[]).length&&!P.name)h+='<div class="card"><div class="hint">Usta hali o\'zi haqida yozmagan.</div></div>';
+  return h;
+}
+window.addEventListener('hashchange',()=>location.reload());
+load();
+})();
+</script><script id="ytez">(function(){var N=navigator.serviceWorker;if(!N||!(location.protocol=='https:'||location.hostname=='localhost'))return;var had=!!N.controller,tc=0,t0=Date.now(),up=0,hid=0,done=0;
+['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){tc=1},{capture:true,passive:true})});
+function safe(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;return !document.querySelector('dialog[open],#di_o,#w_o,#wk_o,#ed_o,.sh-bg,.sheet:not([hidden])')}
+function go(){if(done||!safe())return;done=1;location.reload()}
+N.register('sw.js',{updateViaCache:'none'}).then(function(r){var f=function(){if(!document.hidden)r.update().catch(function(){})};document.addEventListener('visibilitychange',f);setInterval(f,1800000)}).catch(function(){});
+N.addEventListener('controllerchange',function(){if(!had)return had=true;up=1;if(!tc&&Date.now()-t0<9000)go()});
+document.addEventListener('visibilitychange',function(){if(document.hidden)hid=Date.now();else if(up&&Date.now()-hid>60000)go()})})();</script></body></html>
