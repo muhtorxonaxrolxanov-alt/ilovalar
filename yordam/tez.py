@@ -9,13 +9,16 @@ APPS = {'hisob': 'hk-', 'shogird': 'hs-', 'hamyon': 'hamyon-', 'jarvis': 'jarvis
 MAIN = {'index.html', 'hisob.html', 'shogird.html'}
 SKIP = {'o.html', 'sw.js', 'ilova.mobileconfig'}
 SW = r"""/* tez.py: avval saqlangan nusxa, yangisi orqada. Versiya — fayllar mazmuni xeshi. */
-const P='__P__',C=P+'__V__',FILES=__F__;
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>{if(!r.ok)throw 0;return c.put(new Request(new URL(f,self.registration.scope).href),r)})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const P='__P__',C=P+'__V__',FILES=__F__,LAZY=__L__;
+/* 2026-12-09: o'rnatishda faqat kichik asosiy fayllar (katta 3D/sxema birinchi ochilganda saqlanadi) — telefonda tez va uzilsa ham buzilmaydi */
+const put=(c,f)=>fetch(new Request(f,{cache:'reload'})).then(r=>{if(r.ok)return c.put(new Request(new URL(f,self.registration.scope).href),r)}).catch(()=>{});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>put(c,f))).then(()=>c.match(new URL(FILES[0]||'./',self.registration.scope).href))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+ setTimeout(()=>caches.open(C).then(c=>LAZY.reduce((p,f)=>p.then(()=>c.match(new URL(f,self.registration.scope).href).then(m=>m||put(c,f))),Promise.resolve())),3000)});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin||!u.href.startsWith(self.registration.scope))return;
  if(/\/(sw\.js|o\.html|ilova\.mobileconfig)$/.test(u.pathname))return;
  const key=u.origin+u.pathname.replace(/\/index\.html$/,'/');
- e.respondWith(caches.open(C).then(c=>c.match(key)).then(m=>m||fetch(r).catch(x=>{if(r.mode==='navigate')return caches.match(self.registration.scope).then(z=>{if(z)return z;throw x});throw x})))});
+ e.respondWith(caches.open(C).then(c=>c.match(key).then(m=>m||fetch(r).then(res=>{if(res&&res.ok&&res.type==='basic')c.put(key,res.clone()).catch(()=>{});return res}).catch(x=>{if(r.mode==='navigate')return caches.match(self.registration.scope).then(z=>{if(z)return z;throw x});throw x}))))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=e.notification.data&&e.notification.data.url;e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{if(url)return self.clients.openWindow(url);if(cs[0])return cs[0].focus();return self.clients.openWindow('./')}))});
 """
 UPD = r"""<script id="ytez">(function(){var N=navigator.serviceWorker;if(!N||!(location.protocol=='https:'||location.hostname=='localhost'))return;var had=!!N.controller,tc=0,t0=Date.now(),up=0,hid=0,done=0;
@@ -37,7 +40,7 @@ for app, pre in APPS.items():
     d = os.path.join(SITE, *app.split('/'))
     if not os.path.isdir(d): print('tez: yo\'q', app); continue
     man = json.load(open(os.path.join(d, 'manifest.webmanifest'), encoding='utf-8'))
-    sp = splash(d, man); files = []; hsh = hashlib.sha1(SW.encode())
+    sp = splash(d, man); files = []; lazy = []; hsh = hashlib.sha1(SW.encode())
     for fn in sorted(os.listdir(d)):
         p = os.path.join(d, fn)
         if fn in SKIP or not os.path.isfile(p): continue
@@ -56,7 +59,7 @@ for app, pre in APPS.items():
                         else: print('tez: splash joyi topilmadi', app, fn)
                 i = h.rfind('</body>'); h = h[:i] + UPD + h[i:] if i >= 0 else h + UPD
                 raw = h.encode('utf-8'); open(p, 'wb').write(raw)
-        files.append('./' if fn == 'index.html' else './' + fn)
+        (files if len(raw) <= 300000 else lazy).append('./' if fn == 'index.html' else './' + fn)
         hsh.update(fn.encode()); hsh.update(re.sub(rb'\b1[789]\d{8}(\d{3})?\b', b'T', raw))
-    open(os.path.join(d, 'sw.js'), 'w', encoding='utf-8', newline='\n').write(SW.replace('__P__', pre).replace('__V__', hsh.hexdigest()[:12]).replace('__F__', json.dumps(files)))
+    open(os.path.join(d, 'sw.js'), 'w', encoding='utf-8', newline='\n').write(SW.replace('__P__', pre).replace('__V__', hsh.hexdigest()[:12]).replace('__F__', json.dumps(files)).replace('__L__', json.dumps(lazy)))
 print('tez: hamma ilova sw.js + ochilish ekrani tayyor')
