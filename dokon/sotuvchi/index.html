@@ -1256,8 +1256,13 @@ document.addEventListener('click', async ev => {
       if (!confirm("Do'kon (tovarlar, mijozlar, buyurtmalar bilan) " + v + " raqamiga topshirilsinmi? U botda «Qabul qilaman» bosgach, siz boshqaruvdan chiqasiz.")) break;
       const r = await act(() => api('egaTopshir', {phone: v}), null, el); if (r) { S.egaR = r; S.ega = null; toast(r.sent ? '✅ Botda unga xabar ketdi' : 'Havolani unga yuboring'); render(); } break; }
     case 'shQosh': { const v = ($('#sh_tel') || {}).value || ''; if (String(v).replace(/\D/g, '').length < 9) { toast("Telefon raqamni to'liq yozing", true); break; }
-      const r = await act(() => api('sherikQosh', {phone: v, name: ($('#sh_nom') || {}).value || ''}), null, el); if (r) { S.shR = r; S.ega = null; toast(r.sent ? '✅ Sherik qo\'shildi, botda unga xabar ketdi' : '✅ Sherik qo\'shildi'); render(); } break; }
-    case 'shOchir': if (confirm(id + ' sheriklikdan o\'chirilsinmi? U boshqaruvdan chiqadi.') && await act(() => api('sherikOchir', {phone: id}), 'O\'chirildi', el)) { S.ega = null; S.shR = null; render(); } break;
+      const r = await act(() => api('sherikQosh', {phone: v, name: ($('#sh_nom') || {}).value || '', edit: !!($('#sh_o') || {}).checked}), null, el); if (r) { S.shR = r; S.ega = null; toast(r.sent ? '✅ Hamkor qo\'shildi, botda unga xabar ketdi' : '✅ Hamkor qo\'shildi'); render(); } break; }
+    case 'shHuq': { const on = el.dataset.k === '1';
+      if (!confirm(on ? id + " ga ma'lumotlarni (tovar, narx, buyurtma, mijoz) o'zgartirish huquqi berilsinmi?" : id + " dan o'zgartirish huquqi olinsinmi? U faqat ko'radi.")) break;
+      if (await act(() => api('sherikHuquq', {phone: id, edit: on}), on ? '✏️ Huquq berildi' : '👁 Endi faqat ko\'radi', el)) { S.ega = null; render(); } break; }
+    case 'shEga': { if (!confirm("Do'kon (tovarlar, mijozlar, buyurtmalar bilan) TO'LIQ " + id + " hamkoriga topshirilsinmi?\n\nU botda «Qabul qilaman» bosgach, do'kon uniki bo'ladi, siz boshqaruvdan chiqasiz.")) break;
+      const r = await act(() => api('egaTopshir', {phone: id}), null, el); if (r) { S.egaR = r; S.ega = null; toast(r.sent ? '✅ Botda unga «Qabul qilaman» tugmasi ketdi' : 'Havolani unga yuboring (pastda)'); render(); } break; }
+    case 'shOchir': if (confirm(id + ' hamkorlikdan o\'chirilsinmi? U boshqaruvdan chiqadi.') && await act(() => api('sherikOchir', {phone: id}), 'O\'chirildi', el)) { S.ega = null; S.shR = null; render(); } break;
     case 'egaBekor': if (await act(() => api('egaBekor'), 'Bekor qilindi', el)) { S.egaR = null; S.ega = null; render(); } break;
     case 'egaNus': { try { await navigator.clipboard.writeText(S.egaR.link); toast('Havola nusxalandi'); } catch (e) { toast(S.egaR.link); } break; }
     case 'brandForm': brandSheet(); break;
@@ -1373,14 +1378,22 @@ lockNow();
 function egaHtml() {
   if (S.ega === undefined || S.ega === null) { if (!S.egaL) { S.egaL = 1; api('egaHolat').then(r => { S.ega = r; S.egaL = 0; render(); }).catch(() => { S.egaL = 0; }); } }
   const e = S.ega || {}, r = S.egaR;
-  if (e.men === 'sherik') return '<div class="lbl">🤝 Siz sheriksiz</div><div class="card pad small" id="egaBox">Do\'kon egasi: <b>' + h(e.ega || '') + '</b>. Siz buyurtma, tovar, mijozlarni boshqarasiz; egalik va sheriklar — faqat egasida.</div>';
+  if (e.men === 'sherik') return '<div class="lbl">🤝 Siz hamkorsiz</div><div class="card pad small" id="egaBox">Do\'kon egasi: <b>' + h(e.ega || '') + '</b>.<br>' +
+    (e.o ? '✏️ Sizda <b>o\'zgartirish huquqi</b> bor: buyurtma, tovar, narx, mijozlarni boshqarasiz.' : '👁 Sizda <b>faqat ko\'rish</b> huquqi bor. O\'zgartirish uchun do\'kon egasi ruxsat berishi kerak.') +
+    '<br>Egalik va hamkorlar — faqat egasida.</div>';
   const sh = e.sheriklar || [], sr = S.shR;
-  const sherik = '<div class="lbl">🤝 Sheriklar</div><div class="card pad" id="sherikBox" style="display:flex;flex-direction:column;gap:10px">' +
-    '<div class="small muted">Sherik o\'z raqami bilan kirsa (ilovada yoki botda) — sotuvchi ilovasi ochiladi. Egalik sizda qoladi, istalgan vaqt o\'chirasiz.</div>' +
-    (sh.length ? '<div class="list">' + sh.map(x => '<div class="li"><div class="grow"><div class="t">' + h(x.name || 'Sherik') + '</div><div class="s">' + h(x.phone) + (x.bot ? ' · botda ✓' : ' · botga hali kirmagan') + '</div></div><button class="btn sm ghost" data-act="shOchir" data-id="' + h(x.phone) + '">O\'chirish</button></div>').join('') + '</div>' : '') +
-    (sr && !sr.sent && sr.link ? '<div class="note">Sherik hali botga raqamini yubormagan. Unga bot havolasini yuboring: <b>' + h(sr.link) + '</b> — /start bosib raqamini yuborsa, «Boshqaruv» chiqadi. Yoki ilovadan o\'z raqami bilan kiradi.</div>' : '') +
-    '<div class="f2"><div class="f"><label for="sh_tel">Sherik raqami</label><input id="sh_tel" type="tel" inputmode="tel" placeholder="+998 90 123 45 67"></div><div class="f"><label for="sh_nom">Ismi (ixtiyoriy)</label><input id="sh_nom" placeholder="Masalan: Akam"></div></div>' +
-    '<button class="btn" data-act="shQosh">➕ Sherik qo\'shish</button></div>';
+  /* HAMKOR (2026-12-08, egasi): savdogar hamkor qo'shish → o'zgartirish huquqi berish/olish → egalikni to'liq hamkorga topshirish */
+  const sherik = '<div class="lbl">🤝 Hamkorlar (savdogar sheriklar)</div><div class="card pad" id="sherikBox" style="display:flex;flex-direction:column;gap:10px">' +
+    '<div class="small muted">Hamkor o\'z raqami bilan kirsa (ilovada yoki botda) — sotuvchi ilovasi ochiladi. <b>👁 Faqat ko\'rish</b> — buyurtma, tovar, hisobotni ko\'radi, lekin hech narsani o\'zgartira olmaydi. <b>✏️ O\'zgartirish</b> — tovar, narx, buyurtma, mijozlarni o\'zgartiradi. Egalik sizda qoladi.</div>' +
+    (sh.length ? '<div class="list">' + sh.map(x => '<div class="li" style="flex-wrap:wrap;gap:8px"><div class="grow"><div class="t">' + h(x.name || 'Hamkor') + '</div><div class="s">' + h(x.phone) + (x.bot ? ' · botda ✓' : ' · botga hali kirmagan') + '</div>' +
+      '<div class="s" style="margin-top:2px">' + (x.o ? '✏️ <b>O\'zgartira oladi</b>' : '👁 <b>Faqat ko\'radi</b>') + '</div></div>' +
+      '<div class="row wrapr" style="gap:6px"><button class="btn sm' + (x.o ? ' ghost' : '') + '" data-act="shHuq" data-id="' + h(x.phone) + '" data-k="' + (x.o ? '0' : '1') + '">' + (x.o ? '👁 Huquqni olish' : '✏️ O\'zgartirish huquqini berish') + '</button>' +
+      '<button class="btn sm ghost" data-act="shEga" data-id="' + h(x.phone) + '">👑 Egalikni topshirish</button>' +
+      '<button class="btn sm ghost" data-act="shOchir" data-id="' + h(x.phone) + '">O\'chirish</button></div></div>').join('') + '</div>' : '') +
+    (sr && !sr.sent && sr.link ? '<div class="note">Hamkor hali botga raqamini yubormagan. Unga bot havolasini yuboring: <b>' + h(sr.link) + '</b> — /start bosib raqamini yuborsa, «Boshqaruv» chiqadi. Yoki ilovadan o\'z raqami bilan kiradi.</div>' : '') +
+    '<div class="f2"><div class="f"><label for="sh_tel">Hamkor raqami</label><input id="sh_tel" type="tel" inputmode="tel" placeholder="+998 90 123 45 67"></div><div class="f"><label for="sh_nom">Ismi (ixtiyoriy)</label><input id="sh_nom" placeholder="Masalan: Akam"></div></div>' +
+    '<label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="sh_o" style="width:22px;height:22px"> <span>✏️ Darhol o\'zgartirish huquqini berish</span></label>' +
+    '<button class="btn" data-act="shQosh">➕ Hamkor qo\'shish</button></div>';
   return sherik + '<div class="lbl">👑 Do\'kon egasi</div><div class="card pad" id="egaBox" style="display:flex;flex-direction:column;gap:10px">' +
     '<div class="small">Hozirgi egasi: <b>' + h(e.ega || '…') + '</b>. Shu raqam bilan kirgan odam boshqaruvga kiradi (ilovadan ham, botdan ham).</div>' +
     (e.kut ? '<div class="note warn">⏳ <b>' + h(e.kut) + '</b> raqamiga topshirilmoqda — u hali qabul qilmadi.</div>' : '') +
@@ -1519,7 +1532,7 @@ function kanHtml(st) {
       { sel: '#hkSum', h: '💼 Obyekt hisobi', d: 'Tepada katta: jami summa, olingan pul va qolgan pul. Pastda bo‘limlar — 🔧 Ishlar, 💵 Olingan pullar, 🛒 Bozorlik, 💸 O‘z xarajatlarim: bir bossangiz ochiladi, yana bossangiz yopiladi.' },
       { sel: '[data-a="plus"]', h: '＋ Qo‘shish', d: 'Obyekt ichida pastdagi ＋ ni bosing: 🔧 Ish (🔌 Tochka, ⚡ Shit yig‘ish, 🛠 Boshqa ish — nechta va bittasi necha pul), 🛒 Bozorlik (mijoz to‘laydi — mijoz hisobiga qo‘shiladi), 💸 O‘z xarajatim (🍽 Obed, 🛍 Bozordan o‘zimga, 🚕 Yo‘l, 🧱 Material, 📦 Boshqa — mijozga ko‘rinmaydi).' },
       { sel: '[data-a="client"]', h: '👁 Mijozga ko‘rsatish', d: 'Mijoz ko‘radigan qisqa hisob: tepada jami summa, olingan va qolgan pul katta; pastda olingan pullar (sana, nima uchun), ishlar jadvali (nomi, soni, narxi, jami), bozorlik ro‘yxati va oxirida jami hisob-kitob. «Ulashish» endi mijozga HAVOLA va qisqa yozuv yuboradi.' },
-      { sel: '[data-a="mt"]', h: '🏠 Montaj, shit, 3D · mijoz sahifasi', d: 'Bu yerda: ⚡ shit rasmi — 🤖 avtomatlarni o‘zi topadi, siz faqat qaysi avtomat qayerga ketganini yozasiz; 📐 shit sxemasi (3D); 🧱 xonalar — har devorni rasmga olib, 4 burchagini belgilaysiz va kabel yo‘lini barmoq bilan chizasiz (o‘lchamlar sm da o‘zi chiqadi, 3D xona yig‘iladi); 📝 kelishuv; 👷 men haqimda. «📤 Mijozga yuborish» — mijozga havola ketadi: unda 3 tugma — 🏠 3D va montaj, 💰 Hisob-kitob, 👷 Usta haqida. Havola bir marta yuboriladi: keyin ilovada nima o‘zgartirsangiz (pul, ish, kabel), mijozning sahifasi o‘zi yangilanadi.' },
+      { sel: '[data-a="mt"]', h: '🏠 Montaj, shit, 3D · mijoz sahifasi', d: 'Bu yerda: ⚡ shit rasmi — 🤖 avtomatlarni o‘zi topadi, siz faqat qaysi avtomat qayerga ketganini yozasiz; 📐 shit sxemasi (3D); 🧱 xonalar — har devorni rasmga olib, 4 burchagini belgilaysiz va kabel yo‘lini barmoq bilan chizasiz (o‘lchamlar sm da o‘zi chiqadi, 3D xona yig‘iladi); 📝 kelishuv; 👷 men haqimda — rasmlar va 🎬 videolar (telefondan 20 MB gacha yoki YouTube/Instagram havolasi). «📤 Mijozga yuborish» — mijozga bitta havola va qisqa yozuv ketadi. Havola darhol 💰 Hisob-kitob bo‘limida ochiladi (bozorlik ro‘yxati qisqa, bosilsa ochiladi); 🏠 3D va montaj — avval ro‘yxat: ⚡ Shit va xonalar, bosilganda devor rasmlari o‘lchamlari bilan, eng pastda 3D; 👷 Usta haqida — rasmlar va videolar. Havola bir marta yuboriladi: keyin ilovada nima o‘zgartirsangiz (pul, ish, kabel), mijozning sahifasi o‘zi yangilanadi.' },
       { sel: '#wkSum', h: '👷 Shogirdlar jami', d: 'Hamma shogird: jami ishlagani, bergan pulingiz va berishingiz kerak bo‘lgan pul.' },
       { sel: '.card.wk', h: '👷 Shogird kartochkasi', d: 'Har shogird: ishlagani, berganingiz, berishingiz kerak — katta. «💰 Bergan pullarim» va «📅 Ish kunlari» — bosganda ochiladi.' },
       { sel: '[data-a="addrecv"]', h: '💵 Olingan pul', d: 'Mijozdan olingan pulni yozasiz (nima uchunligini ham yozsa bo‘ladi, masalan: avans). Keyin mijozga chek yuborish taklif qilinadi.' },
@@ -1888,7 +1901,7 @@ function kanHtml(st) {
     window.onBack = doBack; if (ORIGH) window.__back = doBack;
     /* Brauzer / o'rnatilgan veb-ilova: tarixga bitta "qo'riqchi" qadam qo'yiladi */
     var lastEx = 0;
-    var guard = function () { try { history.pushState({ yb: 1 }, ''); } catch (e) {} };
+    var guard = function () { if (window.top !== window) return; /* boshqa sahifa ichida (iframe) — tarixga qo'shmaydi, aks holda «Orqaga» ota sahifada ishlamay qoladi (2026-12-09) */ try { history.pushState({ yb: 1 }, ''); } catch (e) {} };
     setTimeout(guard, 500);
     window.addEventListener('popstate', function () {
       if (doBack()) return guard();

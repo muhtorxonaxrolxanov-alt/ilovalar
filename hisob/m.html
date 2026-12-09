@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f172a"><title>Obyekt hisob-kitobi</title>
+<meta name="theme-color" content="#0f172a"><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<script>/* 2026-12-09: ma'lumot sahifa bilan birga so'raladi (tezroq) */window.__id=(location.hash.slice(1)||new URLSearchParams(location.search).get('o')||'').replace(/[^a-z0-9]/g,'');window.__pd=window.__id?fetch('https://firestore.googleapis.com/v1/projects/elektrik-hisob/databases/(default)/documents/pub/'+window.__id).then(r=>r.ok?r.json():Promise.reject(new Error(r.status))):null;if(window.__pd)window.__pd.catch(()=>{})</script><title>Obyekt hisob-kitobi</title>
 <meta property="og:title" content="Obyekt: hisob-kitob, 3D montaj, usta"><meta property="og:description" content="Hisob-kitob, shit va kabellarning 3D ko'rinishi, kelishuvlar">
 <!-- Mijoz sahifasi (2026-12-08): Hisob-kitob ilovasidan «📤 Mijozga yuborish» havolasi. Kirishsiz, faqat ko'rish. Ma'lumot: Firestore pub/<id>. -->
 <style>
@@ -29,50 +30,81 @@ th:first-child,td:first-child{text-align:left}.row{display:flex;justify-content:
 .ld{text-align:center;padding:60px 20px;color:var(--muted)}.pre{white-space:pre-wrap;line-height:1.5}
 .wall{margin-top:12px}.wall h4{margin:0 0 6px;font-size:15px}
 .ifr{width:100%;height:70vh;border:0;border-radius:14px;background:#fff;margin-top:8px}
+.lst{display:block;width:100%;text-align:left;border:0;border-radius:16px;padding:16px;margin:10px 0;background:var(--card);color:var(--text);font-size:18px;font-weight:800;box-shadow:0 1px 4px rgba(15,23,42,.08)}.lst small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:3px}.lst:after{content:'›';float:right;font-size:24px;line-height:18px;color:var(--muted)}
+.bk{border:0;background:none;color:var(--acc);font-size:16px;font-weight:700;padding:10px 0}
+details.bzd{border-bottom:1px solid var(--line)}details.bzd summary{list-style:none;display:flex;justify-content:space-between;gap:8px;padding:11px 0;cursor:pointer;font-size:15px}details.bzd summary::-webkit-details-marker{display:none}details.bzd summary span:before{content:'▸ ';color:var(--acc)}details.bzd[open] summary span:before{content:'▾ '}details.bzd table{margin-bottom:8px}
+.vd{position:relative;border-radius:12px;overflow:hidden;background:#0f172a;margin-top:8px;aspect-ratio:9/16;max-height:70vh;display:flex;align-items:center;justify-content:center}.vd video,.vd iframe{width:100%;height:100%;border:0;display:block}.vd button{border:0;border-radius:30px;background:#fff;color:#111;font-size:17px;font-weight:800;padding:14px 22px}
 </style></head><body><main id="app"><div class="ld">⏳ Yuklanmoqda…</div></main>
-<script src="xona3d.js"></script>
 <script>
 (function(){
 const FS='https://firestore.googleapis.com/v1/projects/elektrik-hisob/databases/(default)/documents/pub/';
-const id=(location.hash.slice(1)||new URLSearchParams(location.search).get('o')||'').replace(/[^a-z0-9]/g,'');
+const id=window.__id||'';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fn=n=>Math.round(+n||0).toLocaleString('ru-RU').replace(/ /g,' '),f=n=>fn(n)+" so'm";
 const IC={};
-function img(k){if(!k)return Promise.resolve(null);if(IC[k])return IC[k];return IC[k]=fetch(FS+id+'_'+k).then(r=>r.ok?r.json():null).then(j=>j&&j.fields&&j.fields.i?j.fields.i.stringValue:null).catch(()=>null)}
-function fill(root){(root||document).querySelectorAll('img[data-img]').forEach(im=>{if(im.src)return;img(im.dataset.img).then(u=>{if(u)im.src=u})})}
-let D=null,tab=0,x3=[];
-const st=document.createElement('style');st.textContent=window.X3CSS||'';document.head.appendChild(st);
+function img(k){if(!k)return Promise.resolve(null);if(IC[k])return IC[k];return IC[k]=fetch(FS+id+'_'+k).then(r=>r.ok?r.json():null).then(j=>j&&j.fields&&j.fields.i?j.fields.i.stringValue:null).catch(()=>null).then(u=>{if(!u)delete IC[k];return u})}
+/* rasm yuklanmasa (internet uzilsa) — 1,5 s dan keyin yana urinadi */
+function fill(root,n){(root||document).querySelectorAll('img[data-img]').forEach(im=>{if(im.src)return;img(im.dataset.img).then(u=>{if(u)im.src=u;else if((n||0)<3&&im.isConnected)setTimeout(()=>fill(im.parentNode,(n||0)+1),1500)})})}
+let D=null,tab=1,x3=[],sub=null;
+/* 3D kutubxonasi faqat 3D bo'limida yuklanadi */
+let x3p=null;const need3=()=>x3p||(x3p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='xona3d.js';s.onload=()=>{const st=document.createElement('style');st.textContent=window.X3CSS||'';document.head.appendChild(st);ok()};s.onerror=()=>{x3p=null;no(new Error('yuklanmadi'))};document.head.appendChild(s)}));
 async function load(){
   if(!id){app.innerHTML='<div class="ld">Havola to\'liq emas.</div>';return}
-  try{const r=await fetch(FS+id);if(!r.ok)throw new Error(r.status);const j=await r.json();D=JSON.parse(j.fields.d.stringValue)}
+  try{const j=await (window.__pd||fetch(FS+id).then(r=>r.ok?r.json():Promise.reject(new Error(r.status))));D=JSON.parse(j.fields.d.stringValue)}
   catch(e){app.innerHTML='<div class="ld">😕 Ma\'lumot topilmadi yoki internet yo\'q.<br><br><button class="btn" onclick="location.reload()">Qayta urinish</button></div>';return}
   document.title=D.n+' — hisob-kitob';
-  const t0=+(new URLSearchParams(location.search).get('t')||0);tab=[0,1,2].includes(t0)?t0:0;draw();
+  const t0=+(new URLSearchParams(location.search).get('t')||1);tab=[0,1,2].includes(t0)?t0:1;draw();
 }
 function draw(){
   x3.forEach(x=>x&&x.dispose&&x.dispose());x3=[];
   const P=D.pr||{};
   app.innerHTML='<div class="hero"><small>'+esc(D.ttl||'Hisob-kitob')+'</small><h1>'+esc(D.n)+'</h1>'+(D.cl?'<div class="cl">Mijoz: '+esc(D.cl)+'</div>':'')+'<div class="cl" style="margin-top:6px;font-size:13px;opacity:.75">Yangilangan: '+new Date(D.t).toLocaleString('ru-RU').slice(0,17)+'</div></div>'+
-  '<div class="tabs">'+[['🏠','3D va montaj'],['💰','Hisob-kitob'],['👷','Usta haqida']].map((x,i)=>'<button data-t="'+i+'" class="'+(tab===i?'on':'')+'"><i>'+x[0]+'</i>'+x[1]+'</button>').join('')+'</div>'+
+  '<div class="tabs">'+[[1,'💰','Hisob-kitob'],[0,'🏠','3D va montaj'],[2,'👷','Usta haqida']].map(x=>'<button data-t="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>').join('')+'</div>'+
   '<div id="body">'+[v3d,vHisob,vUsta][tab]()+'</div>';
-  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw();window.scrollTo({top:0})});
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;sub=null;draw();window.scrollTo({top:0})});
   fill(app);after();
 }
-/* ---- 1) 3D va montaj ---- */
+/* ---- 1) 3D va montaj (2026-12-09): avval ro'yxat — ⚡ Shit, keyin xonalar; bosilganda: devor rasmlari (o'lchamlari bilan), eng pastda 3D ---- */
 function v3d(){
   let h='';const sh=D.sh||[],rm=D.rm||[];
   if(!sh.length&&!rm.length&&!D.sx)return'<div class="card"><div class="hint">Usta hali montaj ma\'lumotlarini qo\'shmagan.</div></div>';
-  if(D.sx)h+='<div class="card"><h3>📐 Shit sxemasi — 3D</h3><div class="hint">'+esc(D.sxN||'Shit')+': qurilmalar va simlar 3D ko\'rinishda. Barmoq bilan aylantiring.</div><button class="btn" id="sx3">⚡ Shitni 3D ochish</button><div id="sxf"></div></div>';
-  sh.forEach((s,i)=>{h+='<div class="card"><h3>⚡ Shit'+(sh.length>1?' '+(i+1):'')+' — qaysi avtomat qayerga</h3><div class="pic"><img data-img="'+esc(s.img)+'" alt="Shit">'+(s.d||[]).map((x,n)=>'<div class="nm" style="left:'+x.x*100+'%;top:'+x.y*100+'%">'+(n+1)+'</div>').join('')+'</div>'+
-    ((s.d||[]).length?'<table style="margin-top:8px"><tr><th>№</th><th style="text-align:left">Avtomat</th><th style="text-align:left">Qayerga</th></tr>'+(s.d||[]).map((x,n)=>'<tr><td><b>'+(n+1)+'</b></td><td style="text-align:left"><b>'+esc(x.t||'—')+'</b></td><td style="text-align:left">'+esc(x.to||'—')+'</td></tr>').join('')+'</table>':'')+'</div>'});
-  rm.forEach((r,i)=>{const ws=(r.w||[]).slice().sort((a,b)=>a.s-b.s),KS={};ws.forEach(w=>(w.cb||[]).forEach(c=>KS[c.k]=1));
-    h+='<div class="card"><h3>🧱 '+esc(r.n)+'</h3><div class="hint">'+r.W+' × '+r.L+' sm, balandligi '+r.H+' sm. Devorlardagi kabellar va o\'lchamlar (sm).</div>'+
-    '<div class="v3" id="v3_'+i+'"></div>'+
-    (Object.keys(KS).length?'<div class="lg">'+Object.keys(KS).map(k=>'<span><i style="background:'+(X3K[k]||'#475569')+'"></i>'+esc(k)+'</span>').join('')+'<span><i style="background:'+X3P.r+';height:10px;width:10px"></i>rozetka</span><span><i style="background:'+X3P.v+';height:10px;width:10px"></i>viklyuchatel</span></div>':'')+
+  if(sub===null){
+    if(sh.length||D.sx)h+='<button class="lst" data-sub="s">⚡ Shit<small>'+esc([D.sx?(D.sxN||'Shit')+' — 3D':'',sh.length?sh.reduce((n,s)=>n+(s.d||[]).length,0)+' ta avtomat, qayerga ketgani':''].filter(Boolean).join(' · '))+'</small></button>';
+    rm.forEach((r,i)=>{h+='<button class="lst" data-sub="'+i+'">🧱 '+esc(r.n)+'<small>'+r.W+' × '+r.L+' sm · '+(r.w||[]).length+' ta devor rasmi · 3D</small></button>'});
+    return h;
+  }
+  h='<button class="bk" data-sub="-">← Orqaga</button>';
+  if(sub==='s'){
+    if(D.sx)h+='<div class="card"><h3>📐 '+esc(D.sxN||'Shit')+' — 3D</h3><div class="hint">Barmoq bilan aylantiring.</div><div id="sxf"><div class="hint" style="padding:20px;text-align:center">⏳ 3D ochilmoqda…</div></div></div>';
+    sh.forEach((s,i)=>{h+='<div class="card"><h3>⚡ Shit'+(sh.length>1?' '+(i+1):'')+' — qaysi avtomat qayerga</h3><div class="pic"><img data-img="'+esc(s.img)+'" alt="Shit">'+(s.d||[]).map((x,n)=>'<div class="nm" style="left:'+x.x*100+'%;top:'+x.y*100+'%">'+(n+1)+'</div>').join('')+'</div>'+
+      ((s.d||[]).length?'<table style="margin-top:8px"><tr><th>№</th><th style="text-align:left">Avtomat</th><th style="text-align:left">Qayerga</th></tr>'+(s.d||[]).map((x,n)=>'<tr><td><b>'+(n+1)+'</b></td><td style="text-align:left"><b>'+esc(x.t||'—')+'</b></td><td style="text-align:left">'+esc(x.to||'—')+'</td></tr>').join('')+'</table>':'')+'</div>'});
+    return h;
+  }
+  const i=+sub,r=rm[i];if(!r)return h;
+  const ws=(r.w||[]).slice().sort((a,b)=>a.s-b.s),KS={};ws.forEach(w=>(w.cb||[]).forEach(c=>KS[c.k]=1));
+  h+='<div class="card"><h3>🧱 '+esc(r.n)+'</h3><div class="hint">'+r.W+' × '+r.L+' sm, balandligi '+r.H+' sm. Har devordagi kabellar va o\'lchamlar (sm).</div>'+
     ws.map(w=>{const W=w.s%2?r.L:r.W;return'<div class="wall"><h4>'+(w.s+1)+'-devor · '+W+' sm</h4><div class="pic"><img data-img="'+esc(w.rimg)+'" alt=""><svg viewBox="0 0 '+W+' '+r.H+'" preserveAspectRatio="none">'+X3wall(w,W,r.H,esc)+'</svg></div>'+
-      ((w.cb||[]).length?'<div style="margin-top:6px">'+w.cb.map(c=>{let L=0;for(let k=1;k<c.p.length;k++)L+=Math.hypot(c.p[k][0]-c.p[k-1][0],c.p[k][1]-c.p[k-1][1]);return'<div class="row"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+(X3K[c.k]||'#475569')+'"></i> '+esc(c.k)+(c.n?' · '+esc(c.n):'')+'</span><b>'+Math.round(L)+' sm</b></div>'}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'});
+      ((w.cb||[]).length?'<div style="margin-top:6px">'+w.cb.map(c=>{let L=0;for(let k=1;k<c.p.length;k++)L+=Math.hypot(c.p[k][0]-c.p[k-1][0],c.p[k][1]-c.p[k-1][1]);return'<div class="row"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+(X3K[c.k]||'#475569')+'"></i> '+esc(c.k)+(c.n?' · '+esc(c.n):'')+'</span><b>'+Math.round(L)+' sm</b></div>'}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'+
+    '<div class="card"><h3>🧊 3D ko\'rinishi</h3><div class="hint">Barmoq bilan aylantiring.</div><div class="v3" id="v3_'+i+'"></div>'+
+    (Object.keys(KS).length?'<div class="lg">'+Object.keys(KS).map(k=>'<span><i style="background:'+(X3K[k]||'#475569')+'"></i>'+esc(k)+'</span>').join('')+'<span><i style="background:'+X3P.r+';height:10px;width:10px"></i>rozetka</span><span><i style="background:'+X3P.v+';height:10px;width:10px"></i>viklyuchatel</span></div>':'')+'</div>';
   return h;
+}
+async function openSub(v){
+  if(v==='-'){try{history.back()}catch(e){sub=null;draw()}return}
+  if(v!=='s'){try{await need3()}catch(e){alert('Internet sekin: 3D ochilmadi. Qayta bosing.');return}}
+  sub=v==='s'?'s':+v;try{history.pushState({sub:1},'')}catch(e){}draw();window.scrollTo({top:0});
+}
+window.addEventListener('popstate',()=>{if(document.getElementById('phv')||sub===null)return;sub=null;draw()});
+async function after(){
+  const pb=$('#bzph');if(pb)pb.onclick=bzPh;
+  app.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>openSub(b.dataset.sub));
+  app.querySelectorAll('[data-vd]').forEach(b=>b.onclick=()=>playV(b));
+  if(tab!==0||sub===null)return;
+  const f0=$('#sxf');if(f0&&sub==='s')try{const s=JSON.stringify(D.sx);const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'));const u8=new Uint8Array(await new Response(cs).arrayBuffer());let t='';for(let i=0;i<u8.length;i+=8192)t+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+    const code=btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');/* src o'rniga location.replace — iPhone (Safari) tarixiga qo'shimcha qadam qo'shilmasin, «Orqaga» to'g'ri ishlasin */
+    f0.innerHTML='<iframe class="ifr" title="Shit 3D"></iframe>';const fr=f0.firstChild,u='3d.html#n='+encodeURIComponent(D.sxN||'Shit')+'&s='+code;try{fr.contentWindow.location.replace(new URL(u,location.href).href)}catch(e){fr.src=u}}catch(e){f0.innerHTML='<div class="hint" style="padding:20px">Brauzer eski: 3D ochilmadi</div>'}
+  if(sub!=='s'){const i=+sub,el=$('#v3_'+i);if(el&&D.rm[i])try{await need3();x3.push(await X3(el,D.rm[i],img))}catch(e){el.innerHTML='<div class="hint" style="padding:20px">3D ochilmadi: '+esc(e.message)+'</div>'}}
 }
 /* Bozorlik ro'yxatining haqiqiy rasmi (usta rasmga olgan ro'yxat/chek) — butun ekranda */
 function bzPh(){const L=[];(D.bz||[]).forEach(x=>(x.ph||[]).forEach(p=>L.push([p,x.date])));
@@ -84,20 +116,13 @@ function bzPh(){const L=[];(D.bz||[]).forEach(x=>(x.ph||[]).forEach(p=>L.push([p
   try{history.pushState({ph:1},'')}catch(e){}window.addEventListener('popstate',cl);
   v.querySelector('#phx').onclick=()=>{try{history.back()}catch(e){cl()}};
 }
-async function after(){
-  const pb=$('#bzph');if(pb)pb.onclick=bzPh;
-  if(tab!==0)return;
-  const b=$('#sx3');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='⏳';try{const s=JSON.stringify(D.sx);const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'));const u8=new Uint8Array(await new Response(cs).arrayBuffer());let t='';for(let i=0;i<u8.length;i+=8192)t+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
-    const code=btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');$('#sxf').innerHTML='<iframe class="ifr" src="3d.html#n='+encodeURIComponent(D.sxN||'Shit')+'&s='+code+'" title="Shit 3D"></iframe>';b.remove()}catch(e){b.disabled=false;b.textContent='⚡ Shitni 3D ochish';alert('Brauzer eski: 3D ochilmadi')}};
-  for(let i=0;i<(D.rm||[]).length;i++){const el=$('#v3_'+i);if(!el)continue;try{x3.push(await X3(el,D.rm[i],img))}catch(e){el.innerHTML='<div class="hint" style="padding:20px">3D ochilmadi: '+esc(e.message)+'</div>'}}
-}
 /* ---- 2) Hisob-kitob ---- */
 function vHisob(){
   const c=D.c||{},L=c.left||0;
   let h='<div class="card sum3"><div class="r"><span>Jami summa</span><b>'+f(c.total)+'</b></div><div class="r g"><span>Olingan</span><b>'+f(c.got)+'</b></div><div class="r '+(L>0?'q':'g')+'"><span>'+(L>=0?'Qolgan':'Ortiqcha olingan')+'</span><b>'+f(Math.abs(L))+'</b></div></div>';
   h+='<div class="card"><h3>💵 Olingan pullar</h3>'+((D.rc||[]).length?D.rc.map(x=>'<div class="row"><span>📅 '+esc(x.date)+(x.n?' · '+esc(x.n):'')+'</span><b style="color:var(--ok)">'+f(x.a)+'</b></div>').join(''):'<div class="hint">Hali pul olinmagan</div>')+'</div>';
   if((D.it||[]).length)h+='<div class="card"><h3>🔧 Qilingan ishlar</h3><table><tr><th>Ish</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr>'+D.it.map(i=>'<tr><td>'+esc(i.d)+'</td><td>'+esc(i.q)+'</td><td>'+fn(i.p)+'</td><td><b>'+fn(i.q*i.p)+'</b></td></tr>').join('')+'</table><div class="row" style="margin-top:6px"><b>Ishlar jami</b><b>'+f(c.work)+'</b></div></div>';
-  if((D.bz||[]).length)h+='<div class="card"><h3>🛒 Bozorlik</h3>'+D.bz.map(x=>(D.bz.length>1?'<div class="hint" style="margin-top:8px">📅 '+esc(x.date)+'</div>':'')+'<table><tr><th>Tovar</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr>'+(x.it||[]).map(i=>'<tr><td>'+esc(i.n)+'</td><td>'+esc(i.q)+'</td><td>'+fn(i.p)+'</td><td><b>'+fn(i.s)+'</b></td></tr>').join('')+'</table>').join('')+'<div class="row" style="margin-top:6px"><b>Bozorlik jami</b><b>'+f(c.bz)+'</b></div>'+(D.bz.some(x=>(x.ph||[]).length)?'<button class="btn s" id="bzph">📷 Haqiqiy rasmi</button>':'')+'</div>';
+  if((D.bz||[]).length)h+='<div class="card"><h3>🛒 Bozorlik</h3><div class="hint">Ro\'yxatni ko\'rish uchun ustiga bosing.</div>'+D.bz.map(x=>'<details class="bzd"><summary><span>📅 '+esc(x.date)+' · '+(x.it||[]).length+' ta tovar</span><b>'+f(x.a||(x.it||[]).reduce((n,i)=>n+(+i.s||0),0))+'</b></summary><table><tr><th>Tovar</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr>'+(x.it||[]).map(i=>'<tr><td>'+esc(i.n)+'</td><td>'+esc(i.q)+'</td><td>'+fn(i.p)+'</td><td><b>'+fn(i.s)+'</b></td></tr>').join('')+'</table></details>').join('')+'<div class="row" style="margin-top:6px"><b>Bozorlik jami</b><b>'+f(c.bz)+'</b></div>'+(D.bz.some(x=>(x.ph||[]).length)?'<button class="btn s" id="bzph">📷 Haqiqiy rasmi</button>':'')+'</div>';
   h+='<div class="card"><h3>🧾 Jami hisob-kitob</h3>'+(c.bz?'<div class="row"><span>🔧 Ishlar</span><b>'+f(c.work)+'</b></div><div class="row"><span>🛒 Bozorlik</span><b>'+f(c.bz)+'</b></div>':'')+'<div class="row"><span>Jami</span><b>'+f(c.total)+'</b></div><div class="row"><span>Olingan</span><b style="color:var(--ok)">'+f(c.got)+'</b></div><div class="row"><span>'+(L>=0?'Qolgan':'Ortiqcha olingan')+'</span><b style="color:'+(L>0?'var(--bad)':'var(--ok)')+'">'+f(Math.abs(L))+'</b></div></div>';
   if(D.dg)h+='<div class="card"><h3>📝 Kelishuv</h3><div class="pre">'+esc(D.dg)+'</div></div>';
   return h;
@@ -110,9 +135,16 @@ function vUsta(){
   if(P.ab)h+='<div class="card"><h3>Men haqimda</h3><div class="pre">'+esc(P.ab)+'</div></div>';
   if(P.sv)h+='<div class="card"><h3>🛠 Xizmatlar</h3>'+String(P.sv).split(/\n+/).filter(Boolean).map(x=>'<div class="row"><span>✓ '+esc(x)+'</span></div>').join('')+'</div>';
   if((P.ph||[]).length)h+='<div class="card"><h3>📸 Qilgan ishlarimiz</h3><div class="gal">'+P.ph.map(k=>'<img data-img="'+esc(k)+'" alt="Ish">').join('')+'</div></div>';
-  if(!P.ab&&!P.sv&&!(P.ph||[]).length&&!P.name)h+='<div class="card"><div class="hint">Usta hali o\'zi haqida yozmagan.</div></div>';
+  if((P.vd||[]).length)h+='<div class="card"><h3>🎬 Videolar</h3>'+P.vd.map((v,i)=>{if(v.l){const y=v.l.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/);return y?'<div class="vd" style="aspect-ratio:16/9"><iframe src="https://www.youtube.com/embed/'+y[1]+'" title="Video" loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>':'<a class="btn s" href="'+esc(v.l)+'" target="_blank" rel="noopener">▶ Videoni ko\'rish ('+esc((v.l.match(/^https?:\/\/(?:www\.)?([^\/]+)/)||[])[1]||'havola')+')</a>'}
+    return'<div class="vd"><button data-vd="'+i+'">▶ Videoni ko\'rish</button></div>'}).join('')+'</div>';
+  if(!P.ab&&!P.sv&&!(P.ph||[]).length&&!(P.vd||[]).length&&!P.name)h+='<div class="card"><div class="hint">Usta hali o\'zi haqida yozmagan.</div></div>';
   return h;
 }
+/* video bo'laklardan yig'iladi (pub/<id>_<video>_<n>) */
+async function playV(b){const v=((D.pr||{}).vd||[])[+b.dataset.vd];if(!v||!v.id)return;const box=b.parentNode;b.disabled=true;
+  try{let k=0;const L=await Promise.all(Array.from({length:v.n},(_,i)=>fetch(FS+id+'_'+v.id+'_'+i).then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(j=>{b.textContent='⏳ '+Math.round(++k/v.n*100)+'%';return j.fields.i.stringValue})));
+    const bl=await (await fetch(L.join(''))).blob();box.innerHTML='<video controls autoplay playsinline src="'+URL.createObjectURL(bl)+'"></video>'}
+  catch(e){b.disabled=false;b.textContent='⚠️ Ochilmadi — qayta bosing'}}
 window.addEventListener('hashchange',()=>location.reload());
 /* Usta ilovada o'zgartirsa — sahifa o'zi yangilanadi (havola o'sha-o'sha) */
 let pollB=false;

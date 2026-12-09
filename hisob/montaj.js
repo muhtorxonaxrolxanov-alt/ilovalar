@@ -5,7 +5,7 @@
    Rasmlar telefonda IndexedDB (hk_img) da, S ga kirmaydi (bulut hujjati 1 MB dan oshmasin). */
 (function () {
   const MT = {}; window.MT = MT;
-  const PAGE = SITE_HISOB + 'm.html#';
+  const PAGE = SITE_HISOB + 'm.html?o=';
   const FS = () => 'https://firestore.googleapis.com/v1/projects/' + ((C.cfg && C.cfg.projectId) || 'elektrik-hisob') + '/databases/(default)/documents/pub/';
   const KN = [['3x2.5', 'Rozetka kabeli 3×2.5'], ['3x1.5', 'Chiroq kabeli 3×1.5'], ['2x1.5', '2×1.5'], ['3x4', 'Kuchli 3×4'], ['3x6', 'Kuchli 3×6'], ['UTP', 'Internet (UTP)'], ['TV', 'TV kabeli'], ['boshqa', 'Boshqa']];
   const PK = [['r', '🔌 Rozetka'], ['v', '💡 Viklyuchatel'], ['l', '🔆 Chiroq'], ['q', '📦 Quti']];
@@ -138,7 +138,27 @@
     return hdr('👷 Men haqimda') + '<div class="card mtme">' + inp('name', 'Ismingiz', 'Muhtorxon') + inp('role', 'Kasbingiz', 'Elektrik usta') + inp('phone', 'Telefon', '+998 90 123 45 67') +
       inp('yr', 'Tajriba (yil)', '10') + inp('ab', 'O\'zingiz haqingizda', 'Uy va ofislarda elektr montaj, shit yig\'ish…', 'a') + inp('sv', 'Xizmatlar (har qatorga bittadan)', 'Elektr montaj\nShit yig\'ish\nChiroq o\'rnatish', 'a') +
       inp('tg', 'Telegram (@nom)', '@usta') + inp('ig', 'Instagram (@nom)', '@usta') + '</div>' +
-      '<div class="card"><h3>📸 Qilgan ishlarimiz</h3><div class="hint">Eng yaxshi ishlaringiz rasmlari (12 tagacha). Bosib o\'chirasiz.</div><div class="mtg">' + P.ph.map((id, i) => '<button class="th" data-m="phdel" data-i="' + i + '"><img data-img="' + id + '" alt=""><span>✕ o\'chirish</span></button>').join('') + '</div><div class="acts">' + btn('phadd', '+ Rasm qo\'shish') + '</div></div>';
+      '<div class="card"><h3>📸 Qilgan ishlarimiz</h3><div class="hint">Eng yaxshi ishlaringiz rasmlari (12 tagacha). Bosib o\'chirasiz.</div><div class="mtg">' + P.ph.map((id, i) => '<button class="th" data-m="phdel" data-i="' + i + '"><img data-img="' + id + '" alt=""><span>✕ o\'chirish</span></button>').join('') + '</div><div class="acts">' + btn('phadd', '+ Rasm qo\'shish') + '</div></div>' +
+      '<div class="card"><h3>🎬 Videolar</h3><div class="hint">Ishlaringiz videosi — telefondan (qisqa, ' + VMAX + ' MB gacha) yoki havola (YouTube, Instagram, Telegram). Mijoz «Usta haqida» da ko\'radi.</div>' +
+      (P.vd || []).map((v, i) => '<div class="row"><span>' + (v.l ? '🔗 ' + esc(v.l.replace(/^https?:\/\/(www\.)?/, '').slice(0, 38)) : '🎬 Video ' + (i + 1) + ' · ' + (v.s / 1048576).toFixed(1) + ' MB') + '</span><button class="x" data-m="vddel" data-i="' + i + '" aria-label="Videoni o\'chirish">✕</button></div>').join('') +
+      '<div class="acts">' + btn('vdadd', '🎬 Video qo\'shish') + btn('vdlink', '🔗 Video havolasi') + '</div></div>';
+  }
+  /* 🎬 videolar (2026-12-09): fayl IndexedDB da (data URL), e'londa pub/<id>_<video>_<n> bo'laklarga bo'linadi */
+  const VMAX = 20, VCH = 900000;
+  function pickV() { return new Promise((ok) => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'video/*'; i.style.display = 'none'; document.body.appendChild(i); i.onchange = () => { const f0 = (i.files || [])[0]; i.remove(); ok(f0 || null); }; i.click(); }); }
+  async function vdAdd() {
+    const f0 = await pickV(); if (!f0) return;
+    if (f0.size > VMAX * 1048576) { yesno('Video juda katta', (f0.size / 1048576).toFixed(0) + ' MB. ' + VMAX + ' MB gacha qisqa video tanlang yoki videoni Instagram/YouTube ga joylab «🔗 Video havolasi» bilan qo\'shing.', 'Tushunarli', () => {}); return; }
+    toast('⏳ Video saqlanmoqda…');
+    const u = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(f0); });
+    const id = 'v' + uid(); IC[id] = u; await idb('put', u, id);
+    const P = S.prof; (P.vd = P.vd || []).push({ id, t: f0.type || 'video/mp4', s: f0.size, n: Math.ceil(u.length / VCH) }); save(); draw(); toast('🎬 Video qo\'shildi');
+  }
+  function vdLink() {
+    const d = e$('dlg');
+    d.innerHTML = '<h3 style="margin:0">🔗 Video havolasi</h3><div class="hint">YouTube, Instagram yoki Telegram dagi video havolasini qo\'ying.</div><input id="vdl" inputmode="url" placeholder="https://…" style="width:100%;margin-top:8px"><div class="acts" style="margin-top:12px"><button class="b p" id="ok" style="flex:1">Qo\'shish</button><button class="b" id="no">Bekor</button></div>';
+    d.showModal(); e$('no').onclick = () => d.close();
+    e$('ok').onclick = () => { const v = e$('vdl').value.trim(); if (!/^https?:\/\/\S+$/i.test(v)) { toast('Havola https:// bilan boshlansin'); return; } d.close(); const P = S.prof; (P.vd = P.vd || []).push({ l: v }); save(); draw(); };
   }
   /* ---------- chizilgandan keyin ---------- */
   function after() {
@@ -236,6 +256,9 @@
     if (a === 'cbdel' || a === 'ptdel') { const r = m.rm[V.i], w = r.w.find((x) => +x.s === V.s); (a === 'cbdel' ? w.cb : w.pt).splice(+b.dataset.i, 1); save(); return draw(); }
     if (a === 'me') return go({ p: 'me' });
     if (a === 'phadd') { const L = await pick(1); const P = S.prof; P.ph = P.ph || []; for (const f0 of L.slice(0, 12 - P.ph.length)) { const z = await shrink(f0, 1280, 0.8); P.ph.push(await imgPut(z.u)); } save(); return draw(); }
+    if (a === 'vdadd') return vdAdd().catch((x) => toast('Video saqlanmadi: ' + x.message));
+    if (a === 'vdlink') return vdLink();
+    if (a === 'vddel') return yesno('O\'chirasizmi?', 'Video «Usta haqida» dan olinadi.', 'Ha', () => { S.prof.vd.splice(+b.dataset.i, 1); MT.re(); });
     if (a === 'phdel') return yesno('O\'chirasizmi?', 'Rasm «Qilgan ishlarimiz» dan olinadi.', 'Ha', () => { S.prof.ph.splice(+b.dataset.i, 1); MT.re(); });
   }
   function onChange(e) {
@@ -272,18 +295,24 @@
       rc: rcL(c).map((x) => ({ date: x.date || '', n: x.n || '', a: +x.a || 0 })), it: c.it.map((i) => ({ d: i.d, q: i.q, p: i.p })),
       bz: bzSort(c.bzL).map((x) => ({ date: x.date || '', a: +x.a || 0, ph: (x.ph || []).map((p) => (imgs.add(p), p)), it: (x.it || []).map((i) => ({ n: i.n, q: bzQ(i), p: +i.p || 0, s: (+i.q || 0) * (+i.p || 0) })) })),
       dg: m.dg || '', sh, rm, sxN: sx ? (sx.name || 'Shit') : '', sx: sx ? sx.S : null,
-      pr: { name: P.name || '', role: P.role || '', phone: P.phone || '', yr: P.yr || '', ab: P.ab || '', sv: P.sv || '', tg: P.tg || '', ig: P.ig || '', ph: P.ph || [] }, ttl: S.title || '' }, imgs: [...imgs] };
+      pr: { name: P.name || '', role: P.role || '', phone: P.phone || '', yr: P.yr || '', ab: P.ab || '', sv: P.sv || '', tg: P.tg || '', ig: P.ig || '', ph: P.ph || [], vd: (P.vd || []).map((v) => (v.l ? { l: v.l } : { id: v.id, t: v.t, n: v.n })) }, ttl: S.title || '' }, imgs: [...imgs], vids: (P.vd || []).filter((v) => v.id) };
   }
   async function publish(o, msg) {
     if (!C.rt) throw new Error('Havola uchun bulutga kiring (⚙ Sozlamalar → Bulut)');
     if (!o.pub) { o.pub = rnd(); save(); }
-    const { d, imgs } = data(o), done = (() => { try { return JSON.parse(localStorage.getItem(UPK) || '{}'); } catch (e) { return {}; } })(), me = C.uid;
+    const { d, imgs, vids } = data(o), done =(() => { try { return JSON.parse(localStorage.getItem(UPK) || '{}'); } catch (e) { return {}; } })(), me = C.uid;
     let n = 0;
     for (const id of imgs) {
       const k = o.pub + '_' + id; if (done[k]) continue;
       const u = await imgGet(id); if (!u) continue;
       msg && msg('⏳ Rasmlar yuklanmoqda… ' + (++n));
       await fsSet(k, { u: { stringValue: me }, i: { stringValue: u } });
+      done[k] = 1; try { localStorage.setItem(UPK, JSON.stringify(done)); } catch (e) { /* */ }
+    }
+    for (const v of vids) { // video — 900 KB lik bo'laklar
+      const k = o.pub + '_' + v.id; if (done[k]) continue;
+      const u = await imgGet(v.id); if (!u) continue;
+      for (let i = 0; i < v.n; i++) { msg && msg('⏳ Video yuklanmoqda… ' + Math.round(i / v.n * 100) + '%'); await fsSet(k + '_' + i, { u: { stringValue: me }, i: { stringValue: u.slice(i * VCH, (i + 1) * VCH) } }); }
       done[k] = 1; try { localStorage.setItem(UPK, JSON.stringify(done)); } catch (e) { /* */ }
     }
     msg && msg('⏳ Hisob yuborilmoqda…');
@@ -311,11 +340,9 @@
   MT.autoPub = autoPub;
   setInterval(autoPub, 15000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') autoPub(); });
-  MT.text = function (o, link) {
-    const c = oc(o), P = S.prof || {};
-    return 'Assalomu alaykum' + (o.client ? ', ' + o.client : '') + '!\n«' + o.name + '» obyekti bo\'yicha hisob-kitob, montaj (3D) va kelishuvlar shu havolada:\n' + link +
-      '\n\nJami: ' + f(c.total) + '\nOlindi: ' + f(c.got) + '\n' + (c.left >= 0 ? 'Qoldi: ' + f(c.left) : 'Ortiqcha olingan: ' + f(-c.left)) + ([P.name, P.phone].filter(Boolean).length ? '\n\n— ' + [P.name, P.role, P.phone].filter(Boolean).join(', ') : '');
-  };
+  /* 2026-12-09 egasi: yozuv qisqa, faqat BITTA havola */
+  MT.line = (o) => '«' + o.name + '» obyekti bo\'yicha hisob-kitob, montaj va kelishuvlar:';
+  MT.text = function (o, link) { return MT.line(o) + '\n' + link; };
   MT.share = async function (o) {
     const d = e$('dlg');
     d.innerHTML = '<h3 style="margin:0 0 4px">📤 Mijozga havola</h3><div class="hint">' + esc(o.name) + (o.phone ? ' · ' + esc(o.phone) : '') + '</div><div class="mtst" id="shst" style="margin:10px 0">⏳ Havola tayyorlanmoqda…</div><div id="shb"></div><button class="b opt" id="sh_no">Yopish</button>';
@@ -328,7 +355,7 @@
     const txt = MT.text(o, link), ph = String(o.phone || '').replace(/[^\d+]/g, '');
     s('✅ Havola tayyor. Qanday yuborasiz?');
     e$('shb').innerHTML = '<div class="msgbox" style="white-space:pre-wrap;font-size:14px;margin-bottom:8px">' + esc(txt) + '</div>' +
-      '<a class="b p opt" id="sh_tg" href="https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(txt.replace(link, '').replace(/\n\n\n/, '\n\n')) + '" target="_blank" rel="noopener">✈️ Telegram orqali</a>' +
+      '<a class="b p opt" id="sh_tg" href="https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(MT.line(o)) + '" target="_blank" rel="noopener">✈️ Telegram orqali</a>' +
       (ph ? '<a class="b p opt" href="sms:' + ph + '?body=' + encodeURIComponent(txt) + '">💬 SMS orqali</a>' : '') +
       (navigator.share ? '<button class="b opt" id="sh_any">📲 Boshqa ilova orqali</button>' : '') +
       '<button class="b opt" id="sh_cp">📋 Havola va yozuvni nusxalash</button>' +
