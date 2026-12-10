@@ -13,7 +13,7 @@ HOST = 'muhtorxonaxrolxanov-alt.github.io'
 ND = r'C:\Loyihalar\nonvoyxona\dist'
 APPS = [
     # nomi (apk), manba, internetdagi manzil, versionCode, versionName, Android ko'prigi nomi
-    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 39, '4.9', 'Android'),
+    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 40, '5.0', 'Android'),
     ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 32, '4.2', 'Android'),
     ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 39, '4.9', 'Android'),
     ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 32, '4.2', 'Android'),
@@ -323,15 +323,15 @@ def patch_geo(gdir):
         if (code == 20 || code == 21) { js("window.onPerm&&onPerm()"); return; }""")
     one('        RES = true;', '        RES = true;\n        ovRemove();\n        js("window.onPerm&&onPerm()");\n        if (ovSet) { ovSet = false; js("window.onOv&&onOv(\'perm\')"); }')
     one('        if (ACT == this) ACT = null;', '        if (ACT == this) ACT = null;\n        ovRemove();')
-    one('web.loadUrl(NV_START);', 'web.loadUrl(NV_START);\n        web.postDelayed(new Runnable() { @Override public void run() { try { if (!hasGeo() || !has(Manifest.permission.RECORD_AUDIO) || (Build.VERSION.SDK_INT >= 33 && !has("android.permission.POST_NOTIFICATIONS"))) askPerms("", 20); } catch (Exception e) {} } }, 1500);')
+    one('web.loadUrl(NV_START);', 'web.loadUrl(NV_START);\n        web.postDelayed(new Runnable() { @Override public void run() { try { if (!hasGeo() || !has(Manifest.permission.RECORD_AUDIO) || (Build.VERSION.SDK_INT >= 33 && !has("android.permission.POST_NOTIFICATIONS"))) askPerms("", 20); } catch (Exception e) {} } }, 1500);\n        web.postDelayed(new Runnable() { @Override public void run() { try { android.content.SharedPreferences sp = getSharedPreferences("nvperm", 0); if (!has("android.permission.SEND_SMS") && sp.getInt("tx1", 0) < 3) { sp.edit().putInt("tx1", sp.getInt("tx1", 0) + 1).apply(); requestPermissions(new String[]{"android.permission.SEND_SMS"}, 20); } else if (has("android.permission.SEND_SMS") && !String.valueOf(android.provider.Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners")).contains(getPackageName()) && sp.getInt("tx2", 0) < 2) { sp.edit().putInt("tx2", sp.getInt("tx2", 0) + 1).apply(); android.widget.Toast.makeText(getApplicationContext(), "Kirish kodlari SMS bilan ketishi uchun bildirishnomalarni o`qishga ruxsat bering", android.widget.Toast.LENGTH_LONG).show(); startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); } } catch (Exception e) {} } }, 6000);')
     open(main, 'w', encoding='utf-8').write(j)
     mf = os.path.join(gdir, 'app', 'src', 'main', 'AndroidManifest.xml')
     m = open(mf, encoding='utf-8').read()
-    m = m.replace('<uses-permission android:name="android.permission.INTERNET"/>', '<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n    <uses-permission android:name="android.permission.READ_SMS"/>\n    <uses-permission android:name="android.permission.RECEIVE_SMS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>\n    <uses-feature android:name="android.hardware.microphone" android:required="false"/>', 1)
+    m = m.replace('<uses-permission android:name="android.permission.INTERNET"/>', '<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n    <uses-permission android:name="android.permission.READ_SMS"/>\n    <uses-permission android:name="android.permission.RECEIVE_SMS"/>\n    <uses-permission android:name="android.permission.SEND_SMS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>\n    <uses-feature android:name="android.hardware.microphone" android:required="false"/>', 1)
     m = m.replace('</application>', '    <service android:name=".NvNotif" android:exported="true" android:label="Karta savdosi" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">\n            <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>\n        </service>\n        <service android:name=".NvJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>\n        <receiver android:name=".NvSms" android:exported="true" android:permission="android.permission.BROADCAST_SMS">\n            <intent-filter android:priority="999"><action android:name="android.provider.Telephony.SMS_RECEIVED"/></intent-filter>\n        </receiver>\n    </application>', 1)
     open(mf, 'w', encoding='utf-8').write(m)
     pkg = re.search(r'^package\s+([\w.]+);', j, re.M).group(1)
-    for _n, _t in (('NvNotif', NTF_JAVA), ('NvQ', NVQ_JAVA), ('NvJob', JOB_JAVA), ('NvSms', SMSR_JAVA)):
+    for _n, _t in (('NvNotif', NTF_JAVA), ('NvQ', NVQ_JAVA), ('NvJob', JOB_JAVA), ('NvSms', SMSR_JAVA), ('NvTx', NVTX_JAVA)):
         open(os.path.join(os.path.dirname(main), _n + '.java'), 'w', encoding='utf-8').write(_t.replace('PKG', pkg))
 
 
@@ -347,6 +347,7 @@ public class NvNotif extends NotificationListenerService {
         try {
             String pk = sbn.getPackageName();
             if (pk.equals(getPackageName())) return;
+            if (pk.contains("telegram") && NvTx.take(this, sbn)) return; // ilovaga kirish kodi SMS i (2026-12-10)
             Bundle e = sbn.getNotification().extras; if (e == null) return;
             CharSequence ti = e.getCharSequence(Notification.EXTRA_TITLE), tx = e.getCharSequence(Notification.EXTRA_BIG_TEXT);
             if (tx == null) tx = e.getCharSequence(Notification.EXTRA_TEXT);
@@ -356,6 +357,55 @@ public class NvNotif extends NotificationListenerService {
             if (b.length() < 6 || !NvQ.MON.matcher(b).find() || (!NvQ.fin(pk) && !NvQ.INC.matcher(b).find())) return;
             NvQ.add(getApplicationContext(), pk + "|" + (ti == null ? "" : ti.toString()), b, sbn.getPostTime());
         } catch (Exception x) {}
+    }
+}
+"""
+# 📲 SMS (2026-12-10): hisob boti egasiga «NVSMS:<imzo>:<raqam>:<matn>» xabarini yuboradi → shu telefon (egasining sim kartasi)
+# o'sha raqamga oddiy SMS yuboradi va bildirishnomani o'chiradi. Imzo HMAC (kalit GAS claude-koprik.js NVSMS_K bilan bir xil).
+# APK ochiq turgani uchun cheklovlar: faqat 998…, matn «kodi» so'zli, soatiga 15 ta, bitta raqamga soatiga 4 ta.
+NVTX_JAVA = r"""package PKG;
+import android.app.Notification;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.os.Parcelable;
+import android.service.notification.NotificationListenerService;
+import android.service.notification.StatusBarNotification;
+import android.telephony.SmsManager;
+import org.json.JSONArray;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+public class NvTx {
+    static final String K = "22ae3b971e0486366bdfa06a75456dc4";
+    static final Pattern P = Pattern.compile("NVSMS:([0-9a-f]{12}):(998\\d{9}):([^\\n]{1,160})");
+    static String sig(String s) throws Exception {
+        javax.crypto.Mac m = javax.crypto.Mac.getInstance("HmacSHA256"); m.init(new javax.crypto.spec.SecretKeySpec(K.getBytes("UTF-8"), "HmacSHA256"));
+        byte[] h = m.doFinal(s.getBytes("UTF-8")); StringBuilder b = new StringBuilder(); for (int i = 0; i < 6; i++) b.append(String.format("%02x", h[i] & 255)); return b.toString();
+    }
+    static boolean take(NotificationListenerService svc, StatusBarNotification sbn) {
+        Bundle e = sbn.getNotification().extras; if (e == null) return false;
+        StringBuilder all = new StringBuilder();
+        for (String k : new String[]{Notification.EXTRA_TITLE, Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT}) { CharSequence c = e.getCharSequence(k); if (c != null) all.append(c).append('\n'); }
+        CharSequence[] ln = e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES); if (ln != null) for (CharSequence c : ln) if (c != null) all.append(c).append('\n');
+        try { Parcelable[] ms = e.getParcelableArray(Notification.EXTRA_MESSAGES); if (ms != null) for (Parcelable p : ms) if (p instanceof Bundle) { CharSequence c = ((Bundle) p).getCharSequence("text"); if (c != null) all.append(c).append('\n'); } } catch (Exception x) {}
+        Matcher m = P.matcher(all); boolean any = false;
+        while (m.find()) { any = true; try { send(svc.getApplicationContext(), m.group(1), m.group(2), m.group(3).trim()); } catch (Exception x) {} }
+        if (any) try { svc.cancelNotification(sbn.getKey()); } catch (Exception x) {}
+        return any;
+    }
+    static synchronized void send(Context c, String s, String p, String t) throws Exception {
+        if (!s.equals(sig(p + "|" + t)) || !t.toLowerCase().contains("kod")) return;
+        SharedPreferences sp = c.getSharedPreferences("nvtx", 0); long now = System.currentTimeMillis();
+        JSONArray d = new JSONArray(sp.getString("d", "[]")), r = new JSONArray(); int hour = 0, mine = 0;
+        for (int i = 0; i < d.length(); i++) { String[] a = d.getString(i).split("\\|"); if (a.length < 3) continue; long at = Long.parseLong(a[2]);
+            if (a[0].equals(s)) return; // bir xil buyruq ikki marta kelsa (Telegram bildirishnomasi yangilanganda)
+            if (now - at < 36e5) { hour++; if (a[1].equals(p)) mine++; }
+            if (now - at < 864e5) r.put(d.getString(i)); }
+        if (hour >= 15 || mine >= 4) return;
+        if (c.checkSelfPermission("android.permission.SEND_SMS") != 0) return;
+        SmsManager sm = android.os.Build.VERSION.SDK_INT >= 31 ? c.getSystemService(SmsManager.class) : SmsManager.getDefault();
+        sm.sendMultipartTextMessage("+" + p, null, sm.divideMessage(t), null, null);
+        r.put(s + "|" + p + "|" + now); sp.edit().putString("d", r.toString()).apply();
     }
 }
 """
