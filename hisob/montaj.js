@@ -72,6 +72,9 @@
   function vMain(m) {
     const PJ = pjList(), sx = m.sx && PJ.find((p) => p.id === m.sx.id);
     return hdr('🏠 ' + esc(O.name)) +
+      (window.PLAN ? '<div class="card"><h3>📐 Uy chizmasi → 3D</h3><div class="hint">Butun kvartira yoki uyni barmoq bilan chizasiz: devorlar, eshik, derazalar. Keyin har devorni metr bilan o\'lchab yozasiz — chizma o\'zi to\'g\'rilanadi, pol va shifti bilan 3D uy paydo bo\'ladi.</div>' +
+        (m.pl || []).map((p, i) => '<button class="b opt" data-m="pl" data-i="' + i + '" style="text-align:left">📐 <b>' + esc(p.n) + '</b> · ' + PLAN.sum(p) + '</button>').join('') +
+        '<div class="acts">' + btn('pladd', '+ Yangi chizma') + '</div></div>' : '') +
       '<div class="card"><h3>🔗 Mijoz sahifasi</h3><div class="hint">Mijozga havola yuborasiz. Havolada 3 ta tugma: <b>🏠 3D va montaj</b>, <b>💰 Hisob-kitob</b>, <b>👷 Usta haqida</b>.</div>' +
       (O.pub ? '<div class="hint" style="margin-top:6px">Havola: <a href="' + PAGE + O.pub + '" target="_blank" rel="noopener">' + esc(PAGE + O.pub) + '</a>' + (O.pubT ? '<br>Oxirgi yangilangan: ' + new Date(O.pubT).toLocaleString('ru-RU').slice(0, 17) : '') + '</div>' : '') +
       '<div class="acts">' + btn('send', '📤 Mijozga yuborish', 'p') + (O.pub ? btn('pub', '🔄 Yangilash') : '') + '</div><div class="mtst" id="mtst"></div></div>' +
@@ -84,9 +87,6 @@
       '<div class="card"><h3>🧱 Xonalar va kabellar</h3><div class="hint">Har devorni rasmga olasiz, 4 burchagini belgilaysiz — kabel yo\'lini chizasiz. O\'lchamlar (sm) o\'zi chiqadi, 3D xona yig\'iladi.</div>' +
       m.rm.map((r, i) => '<button class="b opt" data-m="rm" data-i="' + i + '" style="text-align:left">🧱 <b>' + esc(r.n) + '</b> · ' + r.W + '×' + r.L + '×' + r.H + ' sm · ' + (r.w || []).filter((w) => w.rimg).length + '/4 devor · ' + sm((r.w || []).map((w) => (w.cb || []).length)) + ' kabel</button>').join('') +
       '<div class="acts">' + btn('rmadd', '+ Xona qo\'shish') + '</div></div>' +
-      (window.PLAN ? '<div class="card"><h3>📐 Uy chizmasi → 3D</h3><div class="hint">Butun kvartira yoki uyni barmoq bilan chizasiz: devorlar, eshik, derazalar. Keyin har devorni metr bilan o\'lchab yozasiz — chizma o\'zi to\'g\'rilanadi, pol va shifti bilan 3D uy paydo bo\'ladi.</div>' +
-        (m.pl || []).map((p, i) => '<button class="b opt" data-m="pl" data-i="' + i + '" style="text-align:left">📐 <b>' + esc(p.n) + '</b> · ' + PLAN.sum(p) + '</button>').join('') +
-        '<div class="acts">' + btn('pladd', '+ Yangi chizma') + '</div></div>' : '') +
       '<div class="card"><h3>📝 Kelishuv (dogovor)</h3><div class="hint">Mijoz bilan nimalarga kelishdingiz: muddat, kafolat, narx shartlari. Mijoz sahifasida «Hisob-kitob» ichida chiqadi.</div>' +
       '<textarea id="mtdg" rows="5" style="width:100%;margin-top:8px;font-size:15px;padding:10px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--card);color:var(--text)" placeholder="Masalan: Ish 10 kunda tugaydi. Kafolat 1 yil. Materialni mijoz oladi.">' + esc(m.dg || '') + '</textarea></div>' +
       '<div class="card"><h3>👷 Men haqimda</h3><div class="hint">Hamma mijoz sahifasida «Usta haqida» tugmasida chiqadi: o\'zingiz, tajriba, qilgan ishlaringiz rasmlari.</div><div class="acts">' + btn('me', '✏️ To\'ldirish') + '</div></div>';
@@ -370,7 +370,7 @@
   /* ---------- obyekt kartochkasi (ilovaning obyekt ichida) ---------- */
   MT.card = function (o) {
     const m = o.mt || {}, n = (m.sh || []).length, r = (m.rm || []).length;
-    return '<button class="b opt" data-a="mt" style="text-align:left;margin:0 0 10px"><b>🏠 Montaj, shit, 3D · mijoz sahifasi</b><small style="display:block;font-weight:400;color:var(--muted);margin-top:2px">' + (n || r || m.sx ? [n ? '⚡ ' + n + ' shit rasmi' : '', m.sx ? '📐 sxema' : '', r ? '🧱 ' + r + ' xona' : '', o.pub ? '🔗 havola bor' : ''].filter(Boolean).join(' · ') : 'Shit rasmi, kabellar, 3D xona, kelishuv') + '</small></button>';
+    return '<button class="b opt" data-a="mt" style="text-align:left;margin:0 0 10px"><b>🏠 Montaj, shit, 3D · uy chizmasi · mijoz sahifasi</b><small style="display:block;font-weight:400;color:var(--muted);margin-top:2px">' + (n || r || m.sx || (m.pl || []).length ? [n ? '⚡ ' + n + ' shit rasmi' : '', m.sx ? '📐 sxema' : '', r ? '🧱 ' + r + ' xona' : '', (m.pl || []).length ? '📐 ' + m.pl.length + ' uy chizmasi' : '', o.pub ? '🔗 havola bor' : ''].filter(Boolean).join(' · ') : '📐 Uy chizmasi → 3D, shit rasmi, kabellar, kelishuv') + '</small></button>';
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-a="mt"]'); if (!b) return; const o = (S.objects || []).find((x) => x.id === cur); if (o) { e.stopPropagation(); MT.open(o); } }, true);
 })();

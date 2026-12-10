@@ -1,5 +1,5 @@
 /* tez.py: avval saqlangan nusxa, yangisi orqada. Versiya — fayllar mazmuni xeshi. */
-const P='hk-',C=P+'0f9e5b4249d8',FILES=["./gate.html", "./gate.js", "./hisob.html", "./icon-192.png", "./icon-512.png", "./", "./m.html", "./manifest.webmanifest", "./montaj.js", "./murojaat.html", "./ochirish.html", "./plan.js", "./reja.js", "./santex.html", "./shogird.html", "./sx3d.js", "./sxplus2.js", "./xona3d.js"],LAZY=["./3d.html", "./sxema.html", "./three.min.js"];
+const P='hk-',C=P+'620828d67f3d',FILES=["./gate.html", "./gate.js", "./hisob.html", "./icon-192.png", "./icon-512.png", "./", "./m.html", "./manifest.webmanifest", "./montaj.js", "./murojaat.html", "./ochirish.html", "./plan.js", "./reja.js", "./santex.html", "./shogird.html", "./sx3d.js", "./sxplus2.js", "./xona3d.js"],LAZY=["./3d.html", "./sxema.html", "./three.min.js"];
 /* 2026-12-09: o'rnatishda faqat kichik asosiy fayllar (katta 3D/sxema birinchi ochilganda saqlanadi) — telefonda tez va uzilsa ham buzilmaydi */
 const put=(c,f)=>fetch(new Request(f,{cache:'reload'})).then(r=>{if(r.ok)return c.put(new Request(new URL(f,self.registration.scope).href),r)}).catch(()=>{});
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>put(c,f))).then(()=>c.match(new URL(FILES[0]||'./',self.registration.scope).href))).then(()=>self.skipWaiting()))});
