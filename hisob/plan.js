@@ -675,11 +675,24 @@
     return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'three.min.js'; s.onload = ok; s.onerror = () => no(new Error('3D kutubxona yuklanmadi')); document.head.appendChild(s); });
   }
   function stop3() { if (r3) { r3.dispose(); r3 = null; } const el = e$('pl3'); if (el) el.innerHTML = ''; }
-  function parquet(T) {
-    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-    for (let r = 0; r < 8; r++) { const off = (r % 2) * 64; for (let k = -1; k < 3; k++) { x.fillStyle = 'hsl(' + (28 + (r * 7 + k * 13) % 9) + ',' + (45 + (r * 3 + k) % 10) + '%,' + (52 + (r * 5 + k * 3) % 9) + '%)'; x.fillRect(k * 128 + off, r * 32, 128, 32); x.strokeStyle = 'rgba(60,30,10,.35)'; x.strokeRect(k * 128 + off + .5, r * 32 + .5, 127, 31); } }
-    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(0.8, 0.8); return t;
+  function rnd(n) { let z = n * 9301 + 49297; return () => { z = (z * 9301 + 49297) % 233280; return z / 233280; }; }
+  function parquet(T) { // laminat: taxtachalar, yog'och tolalari, choklar
+    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), r = rnd(7), PH = 512 / 8;
+    for (let row = 0; row < 8; row++) { const off = r() * 512; for (let k = -1; k < 3; k++) {
+      const x0 = k * 256 + off % 256, y0 = row * PH, L = 30 + r() * 8; x.fillStyle = 'hsl(' + (27 + r() * 6) + ',' + (38 + r() * 12) + '%,' + L + '%)'; x.fillRect(x0, y0, 256, PH);
+      for (let g = 0; g < 14; g++) { x.strokeStyle = 'rgba(' + (r() < .5 ? '60,32,12' : '255,225,180') + ',' + (0.05 + r() * 0.09) + ')'; x.lineWidth = 0.6 + r() * 1.6; x.beginPath(); const yy = y0 + r() * PH; x.moveTo(x0, yy); x.bezierCurveTo(x0 + 80, yy + (r() - .5) * 8, x0 + 170, yy + (r() - .5) * 8, x0 + 256, yy + (r() - .5) * 6); x.stroke(); }
+      x.strokeStyle = 'rgba(35,18,6,.55)'; x.lineWidth = 1.4; x.strokeRect(x0 + .7, y0 + .7, 254.6, PH - 1.4); } }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(0.55, 0.55); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
   }
+  function plaster(T, base) { // bo'yalgan devor: juda mayda notekislik
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = rnd(3);
+    x.fillStyle = base; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2600; i++) { const v = r(); x.fillStyle = v < .5 ? 'rgba(0,0,0,' + (0.012 + r() * 0.02) + ')' : 'rgba(255,255,255,' + (0.02 + r() * 0.03) + ')'; const sz = 1 + r() * 3; x.fillRect(r() * 256, r() * 256, sz, sz); }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; return t;
+  }
+  function wood(T) { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), r = rnd(11); x.fillStyle = '#7a4a26'; x.fillRect(0, 0, 64, 256);
+    for (let g = 0; g < 26; g++) { x.strokeStyle = 'rgba(' + (r() < .5 ? '40,20,6' : '200,150,100') + ',' + (0.08 + r() * 0.12) + ')'; x.lineWidth = 0.5 + r() * 2; x.beginPath(); const xx = r() * 64; x.moveTo(xx, 0); x.bezierCurveTo(xx + (r() - .5) * 10, 90, xx + (r() - .5) * 10, 170, xx + (r() - .5) * 6, 256); x.stroke(); }
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; }
   async function start3() {
     stop3(); const el = e$('pl3');
     try { await three(); } catch (x) { el.innerHTML = '<div style="padding:20px">⚠️ ' + x.message + '</div>'; return; }
@@ -691,18 +704,21 @@
     if (md !== '3d') return;
     const R = new T.WebGLRenderer({ antialias: true });
     R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); el.appendChild(R.domElement);
-    const sc = new T.Scene(); sc.background = new T.Color(0xdfe7f1);
-    sc.add(new T.HemisphereLight(0xffffff, 0x8a7a66, 0.9)); const dl = new T.DirectionalLight(0xffffff, 0.55); dl.position.set(4, 9, 6); sc.add(dl);
+    R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    const sc = new T.Scene(); sc.background = new T.Color(0xe9eef4);
+    sc.add(new T.HemisphereLight(0xf4f7ff, 0x9c8770, 0.62)); sc.add(new T.AmbientLight(0xffffff, 0.16));
+    const dl = new T.DirectionalLight(0xfff4e2, 0.95); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048); dl.shadow.bias = -0.0004; dl.shadow.normalBias = 0.02; dl.shadow.radius = 4; sc.add(dl); sc.add(dl.target);
     const G = new T.Group(); sc.add(G);
-    const mW = new T.MeshLambertMaterial({ color: 0xf3efe6 }), mD = new T.MeshLambertMaterial({ color: 0x8b5a2b }), mG = new T.MeshLambertMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.45 }), mF = new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide }), mC = new T.MeshBasicMaterial({ color: 0xf1f5f9, side: T.DoubleSide }), mR = new T.MeshLambertMaterial({ color: 0xe7e2d6 }), lm = new T.LineBasicMaterial({ color: 0x94a3b8 });
+    const tW = plaster(T, '#f1ede6'), tWd = wood(T);
+    const mW = new T.MeshStandardMaterial({ color: 0xffffff, map: tW, roughness: 0.92, metalness: 0 }), mD = new T.MeshStandardMaterial({ map: tWd, roughness: 0.55 }), mG = new T.MeshStandardMaterial({ color: 0xbfe3f7, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1 }), mF = new T.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.45 }), mC = new T.MeshStandardMaterial({ color: 0xfbfbfa, roughness: 0.95, side: T.DoubleSide }), mR = new T.MeshStandardMaterial({ color: 0xe9e4da, map: tW, roughness: 0.9 }), mPl = new T.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.5 }), mH = new T.MeshStandardMaterial({ color: 0xb8bcc2, roughness: 0.25, metalness: 0.85 }), lm = new T.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.18 });
     const mats = [];
     let bx0 = 1e9, bz0 = 1e9, bx1 = -1e9, bz1 = -1e9;
     P.P.forEach((q) => { bx0 = Math.min(bx0, q[0] / 100); bz0 = Math.min(bz0, q[1] / 100); bx1 = Math.max(bx1, q[0] / 100); bz1 = Math.max(bz1, q[1] / 100); });
     if (bx0 > bx1) { bx0 = bz0 = -2; bx1 = bz1 = 2; }
     const cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2, span = Math.max(3, bx1 - bx0, bz1 - bz0);
-    function box(w, h, d, x, y, z, ry, m, edge) { if (w <= 0.0005 || h <= 0.0005) return; const ge = new T.BoxGeometry(w, h, d), me = new T.Mesh(ge, m); me.position.set(x, y, z); me.rotation.y = ry; G.add(me); if (edge) { const l = new T.LineSegments(new T.EdgesGeometry(ge), lm); l.position.copy(me.position); l.rotation.y = ry; G.add(l); } }
-    const MC = {}; function mat(id) { return MC[id] || (MC[id] = new T.MeshLambertMaterial({ map: TX[id], side: T.DoubleSide })); }
-    function quad(P4, UV, m) { const ge = new T.BufferGeometry(), o = [0, 1, 2, 0, 2, 3]; ge.setAttribute('position', new T.BufferAttribute(new Float32Array(o.flatMap((i) => P4[i])), 3)); ge.setAttribute('uv', new T.BufferAttribute(new Float32Array(o.flatMap((i) => UV[i])), 2)); ge.computeVertexNormals(); const me = new T.Mesh(ge, m); G.add(me); return me; }
+    function box(w, h, d, x, y, z, ry, m, edge) { if (w <= 0.0005 || h <= 0.0005) return; const ge = new T.BoxGeometry(w, h, d), me = new T.Mesh(ge, m); me.position.set(x, y, z); me.rotation.y = ry; me.castShadow = me.receiveShadow = m !== mG; G.add(me); if (edge) { const l = new T.LineSegments(new T.EdgesGeometry(ge), lm); l.position.copy(me.position); l.rotation.y = ry; G.add(l); } }
+    const MC = {}; function mat(id) { if (TX[id]) TX[id].encoding = T.sRGBEncoding; return MC[id] || (MC[id] = new T.MeshStandardMaterial({ map: TX[id], roughness: 0.9, side: T.DoubleSide })); }
+    function quad(P4, UV, m) { const ge = new T.BufferGeometry(), o = [0, 1, 2, 0, 2, 3]; ge.setAttribute('position', new T.BufferAttribute(new Float32Array(o.flatMap((i) => P4[i])), 3)); ge.setAttribute('uv', new T.BufferAttribute(new Float32Array(o.flatMap((i) => UV[i])), 2)); ge.computeVertexNormals(); const me = new T.Mesh(ge, m); me.receiveShadow = true; G.add(me); return me; }
     P.E.forEach((e) => {
       const A = P.P[e.a], Bq = P.P[e.b], l = len(P, e) / 100, TH = tk(P, e) / 100; if (l < 0.005) return;
       const ux = (Bq[0] - A[0]) / 100 / l, uz = (Bq[1] - A[1]) / 100 / l, ry = -Math.atan2(uz, ux);
@@ -718,7 +734,7 @@
           quad([Wp(sOf(U0), y1), Wp(sOf(U1), y1), Wp(sOf(U1), y0), Wp(sOf(U0), y0)], [uv(U0, y1), uv(U1, y1), uv(U1, y0), uv(U0, y0)], m);
         });
       }
-      const piece = (s0, s1, y0, y1) => { if (s1 - s0 <= 0.0005 || y1 - y0 <= 0.0005) return; at((s0 + s1) / 2, (y0 + y1) / 2, s1 - s0, y1 - y0, mW, 0, 1); if (photo) photo(s0, s1, y0, y1); };
+      const piece = (s0, s1, y0, y1) => { if (s1 - s0 <= 0.0005 || y1 - y0 <= 0.0005) return; at((s0 + s1) / 2, (y0 + y1) / 2, s1 - s0, y1 - y0, mW, 0, 1); if (photo) photo(s0, s1, y0, y1); if (y0 === 0 && y1 > 0.08) at((s0 + s1) / 2, 0.035, s1 - s0, 0.07, mPl, TH + 0.024); };
       const ops = (e.op || []).slice().sort((p, q) => p.x - q.x); let c = -TH / 2;
       ops.forEach((o) => {
         const x0 = Math.max(0, (o.x - o.w / 2) / 100), x1 = Math.min(l, (o.x + o.w / 2) / 100), s = (o.k === 'w' ? o.s : 0) / 100, h = Math.min(H, o.h / 100);
@@ -726,36 +742,48 @@
         const mid = (x0 + x1) / 2, w = x1 - x0;
         if (s > 0) piece(x0, x1, 0, s);
         if (s + h < H) piece(x0, x1, s + h, H);
-        if (o.k === 'd') at(mid, h / 2, w - 0.02, h - 0.01, mD, 0.04, 1);
-        if (o.k === 'w') { at(mid, s + h / 2, w, h, mG, 0.02, 1); at(mid, s - 0.02, w + 0.06, 0.04, mF, TH + 0.06); }
+        if (o.k === 'd') { at(mid, h / 2, w - 0.02, h - 0.01, mD, 0.04); at(mid, h + 0.035, w + 0.1, 0.07, mPl, TH + 0.03); at(x0 - 0.035, h / 2, 0.07, h, mPl, TH + 0.03); at(x1 + 0.035, h / 2, 0.07, h, mPl, TH + 0.03); at(x1 - 0.09, 1.0, 0.12, 0.025, mH, 0.12); }
+        if (o.k === 'w') { at(mid, s + h / 2, w, h, mG, 0.02); at(mid, s - 0.02, w + 0.06, 0.04, mF, TH + 0.08); const fd = 0.07, fw = 0.06; at(mid, s + h - fw / 2, w, fw, mF, fd); at(mid, s + fw / 2, w, fw, mF, fd); at(x0 + fw / 2, s + h / 2, fw, h, mF, fd); at(x1 - fw / 2, s + h / 2, fw, h, mF, fd); at(mid, s + h / 2, 0.05, h - fw, mF, fd); }
         c = Math.max(c, x1);
       });
       if (l + TH / 2 > c) piece(c, l + TH / 2, 0, H);
     });
     (P.R || []).forEach((r) => box(r.w / 100, Math.min(r.h, P.H) / 100, r.d / 100, r.x / 100 - cx, r.t === 'b' ? H - Math.min(r.h, P.H) / 200 : (r.s + r.h / 2) / 100, r.y / 100 - cz, -r.a, mR, 1));
-    const CM = {}, cmat = (c) => CM[c] || (CM[c] = new T.MeshLambertMaterial({ color: new T.Color(c) })), up = new T.Vector3(0, 1, 0);
-    function seg(a, b, col) { const d = new T.Vector3().subVectors(b, a), L = d.length(); if (L < 0.002) return; const me = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, L, 6), cmat(col)); me.position.copy(a).addScaledVector(d, 0.5); me.quaternion.setFromUnitVectors(up, d.normalize()); G.add(me); return me; }
-    function dev(v, k) { const me = new T.Mesh(new T.BoxGeometry(0.08, 0.08, 0.08), cmat((PKD[k] || PKD.q)[2])); me.position.copy(v); G.add(me); return me; }
+    const CM = {}, cmat = (c) => CM[c] || (CM[c] = new T.MeshStandardMaterial({ color: new T.Color(c), roughness: 0.45 })), up = new T.Vector3(0, 1, 0);
+    function seg(a, b, col) { const d = new T.Vector3().subVectors(b, a), L = d.length(); if (L < 0.002) return; const me = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, L + 0.022, 10), cmat(col)); me.position.copy(a).addScaledVector(d, 0.5); me.quaternion.setFromUnitVectors(up, d.normalize()); me.castShadow = true; G.add(me);
+      const j = new T.Mesh(new T.SphereGeometry(0.011, 10, 8), cmat(col)); j.position.copy(b); G.add(j); return me; }
+    function dev(v, k, n) { // n — yuzaning normal yo'nalishi (xona tomonga)
+      n = n || new T.Vector3(0, -1, 0); const g = new T.Group(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), n);
+      if (k === 'l') { const d = new T.Mesh(new T.CylinderGeometry(0.16, 0.16, 0.04, 28), new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d6, emissiveIntensity: 0.9, roughness: 0.4 })); d.rotation.x = Math.PI / 2; g.add(d); }
+      else if (k === 'q') { const b = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 0.02, 20), mPl); b.rotation.x = Math.PI / 2; g.add(b); }
+      else { const pl = new T.Mesh(new T.BoxGeometry(0.086, 0.086, 0.012), mPl); pl.castShadow = true; g.add(pl);
+        if (k === 'r') { const so = new T.Mesh(new T.CylinderGeometry(0.026, 0.026, 0.008, 22), new T.MeshStandardMaterial({ color: 0xe5e5e5, roughness: 0.6 })); so.rotation.x = Math.PI / 2; so.position.z = 0.008; g.add(so);
+          [-0.011, 0.011].forEach((x) => { const h = new T.Mesh(new T.CylinderGeometry(0.0035, 0.0035, 0.01, 8), new T.MeshBasicMaterial({ color: 0x222222 })); h.rotation.x = Math.PI / 2; h.position.set(x, 0, 0.011); g.add(h); }); }
+        else { const kb = new T.Mesh(new T.BoxGeometry(0.06, 0.062, 0.01), new T.MeshStandardMaterial({ color: 0xfdfdfd, roughness: 0.35 })); kb.position.z = 0.009; g.add(kb); } }
+      g.quaternion.copy(q); g.position.copy(v); G.add(g); return g; }
     P.E.forEach((e) => {
       if (!(e.cb || []).length && !(e.pt || []).length) return;
       const A = P.P[e.a], Bq = P.P[e.b], l = len(P, e) / 100, TH = tk(P, e) / 100; if (l < 0.005) return;
       const ux = (Bq[0] - A[0]) / 100 / l, uz = (Bq[1] - A[1]) / 100 / l, sd = side(P, e, F), cr = corr(P, e, F), g0 = cr[0] / 100, g1 = l - cr[1] / 100, nx = -uz * sd, nz = ux * sd, off = TH / 2 + 0.014;
       const Wq = (U, y) => { const s = sd > 0 ? g0 + U / 100 : g1 - U / 100; return new T.Vector3(A[0] / 100 + ux * s - cx + nx * off, Math.min(H - 0.014, Math.max(0.014, y / 100)), A[1] / 100 + uz * s - cz + nz * off); };
       (e.cb || []).forEach((c) => { for (let i = 1; i < c.p.length; i++) seg(Wq(c.p[i - 1][0], c.p[i - 1][1]), Wq(c.p[i][0], c.p[i][1]), KCOL[c.k] || '#475569'); });
-      (e.pt || []).forEach((q) => dev(Wq(q.q[0], q.q[1]), q.k));
+      (e.pt || []).forEach((q) => { const v = Wq(q.q[0], q.q[1]); v.x -= nx * 0.008; v.z -= nz * 0.008; dev(v, q.k, new T.Vector3(nx, 0, nz)); });
     });
+    const fl = [], ce = [];
     const Cq = (x, z) => new T.Vector3(x / 100 - cx, H - 0.014, z / 100 - cz);
     P.cc.forEach((c) => { for (let i = 1; i < c.p.length; i++) seg(Cq(c.p[i - 1][0], c.p[i - 1][1]), Cq(c.p[i][0], c.p[i][1]), KCOL[c.k] || '#475569'); });
-    P.cp.forEach((q) => dev(Cq(q.q[0], q.q[1]), q.k));
-    const fl = [], ce = [], pq = parquet(T), mP = new T.MeshLambertMaterial({ map: pq, side: T.DoubleSide });
+    P.cp.forEach((q) => { const v = Cq(q.q[0], q.q[1]); v.y = H - 0.02; const d = dev(v, q.k); ce.push(d); });
+    const pq = parquet(T), mP = new T.MeshStandardMaterial({ map: pq, roughness: 0.55, metalness: 0, side: T.DoubleSide });
     F.forEach((f) => {
       const sh = new T.Shape(f.pts.map((k) => new T.Vector2(P.P[k][0] / 100 - cx, P.P[k][1] / 100 - cz)));
-      const g1 = new T.ShapeGeometry(sh); g1.rotateX(Math.PI / 2); const m1 = new T.Mesh(g1, mP); m1.position.y = 0.002; G.add(m1); fl.push(m1);
+      const g1 = new T.ShapeGeometry(sh); g1.rotateX(Math.PI / 2); const m1 = new T.Mesh(g1, mP); m1.position.y = 0.002; m1.receiveShadow = true; G.add(m1); fl.push(m1);
       const m2 = new T.Mesh(g1.clone(), mC); m2.position.y = H; G.add(m2); ce.push(m2);
     });
     P.C.forEach((c) => { if (!c.r || !TX[c.r]) return; const y = H - 0.004, Q = (x, z) => [x / 100 - cx, y, z / 100 - cz];
       ce.push(quad([Q(c.x0, c.y0), Q(c.x1, c.y0), Q(c.x1, c.y1), Q(c.x0, c.y1)], [[0, 1], [1, 1], [1, 0], [0, 0]], mat(c.r))); });
-    if (!F.length) { const gp = new T.Mesh(new T.PlaneGeometry(span + 2, span + 2), new T.MeshLambertMaterial({ color: 0xcbd5e1 })); gp.rotation.x = -Math.PI / 2; G.add(gp); }
+    { const gp = new T.Mesh(new T.PlaneGeometry(span * 6, span * 6), new T.MeshStandardMaterial({ color: 0xd9dee5, roughness: 1 })); gp.rotation.x = -Math.PI / 2; gp.position.y = -0.003; gp.receiveShadow = true; G.add(gp); }
+    dl.position.set(span * 0.55, H + span * 1.3, span * 0.8); dl.target.position.set(0, 0, 0); { const sc2 = dl.shadow.camera, k = span * 0.85 + 1; sc2.left = -k; sc2.right = k; sc2.top = k; sc2.bottom = -k; sc2.near = 0.5; sc2.far = span * 4 + 10; sc2.updateProjectionMatrix(); }
+    const rl = []; F.slice(0, 4).forEach((f) => { const pl = new T.PointLight(0xfff1dc, 0.0, Math.max(4, Math.sqrt(f.area) / 60), 2); pl.position.set(f.c[0] / 100 - cx, H - 0.25, f.c[1] / 100 - cz); sc.add(pl); rl.push(pl); });
     const cam = new T.PerspectiveCamera(55, 1, 0.03, 300);
     const st = { th: 0.8, ph: 0.75, d: span * 1.6, tx: 0, tz: 0, yaw: 0, pit: 0, ex: 0, ez: 0 };
     const big = F.slice().sort((a, b) => b.area - a.area)[0];
@@ -763,7 +791,7 @@
     function place() {
       if (o.ins) { cam.fov = 75; cam.position.set(st.ex, 1.6, st.ez); cam.lookAt(st.ex + Math.sin(st.yaw) * Math.cos(st.pit), 1.6 + Math.sin(st.pit), st.ez - Math.cos(st.yaw) * Math.cos(st.pit)); }
       else { cam.fov = 55; cam.position.set(st.tx + st.d * Math.sin(st.ph) * Math.sin(st.th), st.d * Math.cos(st.ph) + H / 3, st.tz + st.d * Math.sin(st.ph) * Math.cos(st.th)); cam.lookAt(st.tx, H / 3, st.tz); }
-      cam.updateProjectionMatrix(); ce.forEach((m) => { m.visible = o.ceil; }); R.render(sc, cam);
+      cam.updateProjectionMatrix(); ce.forEach((m) => { m.visible = o.ceil; }); rl.forEach((l) => { l.intensity = o.ceil || o.ins ? 0.55 : 0; }); dl.intensity = o.ceil ? 0.35 : 0.95; R.render(sc, cam);
     }
     o.upd = place;
     o.reset = function () { Object.assign(st, { th: 0.8, ph: 0.75, d: span * 1.6, tx: 0, tz: 0, yaw: 0, pit: 0 }); if (big) { st.ex = big.c[0] / 100 - cx; st.ez = big.c[1] / 100 - cz; } else { st.ex = 0; st.ez = 0; } place(); };
@@ -782,7 +810,7 @@
     const pu = (e) => { pp.delete(e.pointerId); pd = 0; const v = [...pp.values()]; if (v.length) last = v[0]; };
     cvs.addEventListener('pointerup', pu); cvs.addEventListener('pointercancel', pu);
     cvs.addEventListener('wheel', (e) => { e.preventDefault(); if (o.ins) { const k = e.deltaY < 0 ? 0.3 : -0.3; st.ex += Math.sin(st.yaw) * k; st.ez -= Math.cos(st.yaw) * k; } else st.d = Math.max(1, Math.min(80, st.d * (e.deltaY < 0 ? 0.88 : 1.14))); place(); }, { passive: false });
-    o.dispose = function () { ro.disconnect(); sc.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); pq.dispose(); Object.values(TX).forEach((t) => t.dispose()); Object.values(MC).forEach((m) => m.dispose()); Object.values(CM).forEach((m) => m.dispose()); R.dispose(); try { R.forceContextLoss(); } catch (x) { /* */ } };
+    o.dispose = function () { ro.disconnect(); sc.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); pq.dispose(); tW.dispose(); tWd.dispose(); Object.values(TX).forEach((t) => t.dispose()); Object.values(MC).forEach((m) => m.dispose()); Object.values(CM).forEach((m) => m.dispose()); R.dispose(); try { R.forceContextLoss(); } catch (x) { /* */ } };
     r3 = o; o.reset(); rs(); ui();
   }
 })();
