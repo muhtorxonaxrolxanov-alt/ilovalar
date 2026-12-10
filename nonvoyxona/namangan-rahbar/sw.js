@@ -1,5 +1,5 @@
 /* tez.py: avval saqlangan nusxa, yangisi orqada. Versiya — fayllar mazmuni xeshi. */
-const P='nv-nr-',C=P+'0677e5108b76',FILES=["./icon-192.png", "./icon-512.png", "./manifest.webmanifest"],LAZY=["./"];
+const P='nv-nr-',C=P+'5fe5796eae46',FILES=["./icon-192.png", "./icon-512.png", "./manifest.webmanifest"],LAZY=["./"];
 /* 2026-12-09: o'rnatishda faqat kichik asosiy fayllar (katta 3D/sxema birinchi ochilganda saqlanadi) — telefonda tez va uzilsa ham buzilmaydi */
 const put=(c,f)=>fetch(new Request(f,{cache:'reload'})).then(r=>{if(r.ok)return c.put(new Request(new URL(f,self.registration.scope).href),r)}).catch(()=>{});
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>put(c,f))).then(()=>c.match(new URL(FILES[0]||'./',self.registration.scope).href))).then(()=>self.skipWaiting()))});
