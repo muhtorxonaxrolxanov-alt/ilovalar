@@ -84,6 +84,9 @@
       '<div class="card"><h3>🧱 Xonalar va kabellar</h3><div class="hint">Har devorni rasmga olasiz, 4 burchagini belgilaysiz — kabel yo\'lini chizasiz. O\'lchamlar (sm) o\'zi chiqadi, 3D xona yig\'iladi.</div>' +
       m.rm.map((r, i) => '<button class="b opt" data-m="rm" data-i="' + i + '" style="text-align:left">🧱 <b>' + esc(r.n) + '</b> · ' + r.W + '×' + r.L + '×' + r.H + ' sm · ' + (r.w || []).filter((w) => w.rimg).length + '/4 devor · ' + sm((r.w || []).map((w) => (w.cb || []).length)) + ' kabel</button>').join('') +
       '<div class="acts">' + btn('rmadd', '+ Xona qo\'shish') + '</div></div>' +
+      (window.PLAN ? '<div class="card"><h3>📐 Uy chizmasi → 3D</h3><div class="hint">Butun kvartira yoki uyni barmoq bilan chizasiz: devorlar, eshik, derazalar. Keyin har devorni metr bilan o\'lchab yozasiz — chizma o\'zi to\'g\'rilanadi, pol va shifti bilan 3D uy paydo bo\'ladi.</div>' +
+        (m.pl || []).map((p, i) => '<button class="b opt" data-m="pl" data-i="' + i + '" style="text-align:left">📐 <b>' + esc(p.n) + '</b> · ' + PLAN.sum(p) + '</button>').join('') +
+        '<div class="acts">' + btn('pladd', '+ Yangi chizma') + '</div></div>' : '') +
       '<div class="card"><h3>📝 Kelishuv (dogovor)</h3><div class="hint">Mijoz bilan nimalarga kelishdingiz: muddat, kafolat, narx shartlari. Mijoz sahifasida «Hisob-kitob» ichida chiqadi.</div>' +
       '<textarea id="mtdg" rows="5" style="width:100%;margin-top:8px;font-size:15px;padding:10px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--card);color:var(--text)" placeholder="Masalan: Ish 10 kunda tugaydi. Kafolat 1 yil. Materialni mijoz oladi.">' + esc(m.dg || '') + '</textarea></div>' +
       '<div class="card"><h3>👷 Men haqimda</h3><div class="hint">Hamma mijoz sahifasida «Usta haqida» tugmasida chiqadi: o\'zingiz, tajriba, qilgan ishlaringiz rasmlari.</div><div class="acts">' + btn('me', '✏️ To\'ldirish') + '</div></div>';
@@ -229,6 +232,7 @@
     if (a === 'pub') { st('⏳ Yangilanmoqda…'); try { await publish(O, st); st('✅ Havola yangilandi'); } catch (x) { st('⚠️ ' + x.message, 1); } return; }
     if (a === 'shadd') { const L = await pick(); if (!L.length) return; const r = await shrink(L[0], 1600, 0.85), id = await imgPut(r.u); m.sh.push({ id: uid(), img: id, d: [] }); save(); go({ p: 'sh', i: m.sh.length - 1 }); return aiFind(); }
     if (a === 'sh') return go({ p: 'sh', i: +b.dataset.i });
+    if (a === 'pladd' || a === 'pl') return PLAN.open(O, a === 'pl' ? +b.dataset.i : -1, draw);
     if (a === 'ai') return aiFind();
     if (a === 'shdel') return yesno('O\'chirasizmi?', 'Shit rasmi va undagi belgilar o\'chadi.', 'Ha, o\'chirish', () => { m.sh.splice(V.i, 1); save(); MT.close(); });
     if (a === 'ndel') { const s = m.sh[V.i]; s.d.splice(+b.dataset.i, 1); save(); return draw(); }
