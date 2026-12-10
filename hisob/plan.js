@@ -19,13 +19,13 @@
   const tk = (p, e) => (e.T > 0 ? e.T : p.T);
   const fmt = (v) => String(Math.round(v));
   const m2 = (v) => v.toFixed(1).replace('.', ',') + ' m²';
-  function make(n) { return { id: uid(), n: n, H: 270, T: 12, P: [], E: [], R: [] }; }
-  function fix(p) { if (!Array.isArray(p.R)) p.R = []; if (!(p.T > 0)) p.T = 12; if (!(p.H > 0)) p.H = 270; return p; }
+  function make(n) { return { id: uid(), n: n, H: 270, T: 12, P: [], E: [], R: [], C: [], cc: [], cp: [] }; }
+  function fix(p) { if (!Array.isArray(p.R)) p.R = []; if (!Array.isArray(p.C)) p.C = []; if (!Array.isArray(p.cc)) p.cc = []; if (!Array.isArray(p.cp)) p.cp = []; p.E.forEach((e) => { if (e.ph) { e.pp = e.pp || []; if (e.ph.i) e.pp.push({ i: e.ph.i, c: e.ph.c, r: e.ph.r, a0: 0, a1: 0 }); delete e.ph; } }); if (!(p.T > 0)) p.T = 12; if (!(p.H > 0)) p.H = 270; return p; }
   function sum(p) {
     fix(p); const f = faces(p), a = f.reduce((s, x) => s + x.ai, 0), m = p.E.filter((e) => e.L > 0).length;
     return p.E.length + ' devor · ' + (f.length ? f.length + ' xona · ' + m2(a) : 'xona yopilmagan') + (p.E.length ? ' · o\'lchangan ' + m + '/' + p.E.length : '');
   }
-  PL.sum = sum; PL.make = make; PL._t = { faces: (p) => faces(p), corr: (p, e) => corr(p, e, faces(p)), side: (p, e) => side(p, e, faces(p)), solve: (p) => solve(p) };
+  PL.sum = sum; PL.make = make; PL._t = { faces: (p) => faces(p), corr: (p, e) => corr(p, e, faces(p)), side: (p, e) => side(p, e, faces(p)), solve: (p) => solve(p), s2: (q) => { const r = cv.getBoundingClientRect(), s = S2(q); return [r.left + s[0], r.top + s[1]]; } };
   function snap() { hist.push(JSON.stringify(P)); if (hist.length > 60) hist.shift(); }
   function keep() { try { save(); } catch (x) { /* */ } }
   function tidy(p) { // ishlatilmagan nuqtalarni olib tashlash
@@ -127,7 +127,16 @@
     const tt = Math.max(Math.min(0.5, r.w / 2 / l), Math.min(1 - r.w / 2 / l, t)); // devordan chiqib ketmasin
     r.x = A[0] + (B[0] - A[0]) * tt + nx * off; r.y = A[1] + (B[1] - A[1]) * tt + ny * off; r.a = Math.atan2(uy, ux);
   }
-  function resnapR(p, old) { (p.R || []).forEach((r) => { const w = nearWallW(p, old, r.x, r.y, 200); if (w) placeR(p, r, w.i, w.t, w.s); }); }
+  function setBeam(r) { const a = r.p[0], b = r.p[1]; r.x = (a[0] + b[0]) / 2; r.y = (a[1] + b[1]) / 2; r.a = Math.atan2(b[1] - a[1], b[0] - a[0]); r.w = Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  function resnapR(p, old) {
+    (p.R || []).forEach((r) => {
+      if (r.t === 'b') { // to'sin uchlari devor bilan birga suriladi
+        r.p = r.p.map((q) => { const w = nearWallW(p, old, q[0], q[1], 80); if (!w) return q; const e = p.E[w.i], A = p.P[e.a], B = p.P[e.b], l = len(p, e) || 1, nx = -(B[1] - A[1]) / l * w.s, ny = (B[0] - A[0]) / l * w.s; return [A[0] + (B[0] - A[0]) * w.t + nx * w.d, A[1] + (B[1] - A[1]) * w.t + ny * w.d]; });
+        return setBeam(r);
+      }
+      const w = nearWallW(p, old, r.x, r.y, 200); if (w) placeR(p, r, w.i, w.t, w.s);
+    });
+  }
 
   /* ---------- oyna ---------- */
   function shell() {
@@ -141,11 +150,11 @@
       '#plv .plb{max-height:42vh;overflow:auto;padding:8px 74px calc(10px + env(safe-area-inset-bottom)) 10px;border-top:1px solid var(--line,#e2e8f0);background:var(--card);font-size:14px}#plv .plb .hint{font-size:13px;opacity:.8}' +
       '#plv .plr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}#plv .plr label{font-size:13px;opacity:.85}#plv .plr input{width:84px;padding:9px;border-radius:10px;border:2px solid var(--line,#cbd5e1);background:var(--bg);color:var(--text);font-size:17px;font-weight:700}#plv .plr .b{padding:9px 12px}' +
       '#plv .plk button{flex:1 1 auto}#plv .plk button.on{border-color:var(--acc,#2563eb);background:var(--acc,#2563eb);color:#fff}#plv .plwarn{color:#dc2626;font-size:13px;margin-top:6px}#plv .plth{max-width:100%;max-height:120px;border-radius:8px;display:block;margin-top:6px}' +
-      '#plph{position:absolute;inset:0;z-index:6;background:var(--bg);overflow:auto;padding:10px 10px 30px}#plph[hidden]{display:none}#plph .plw{position:relative;margin-top:8px;user-select:none;-webkit-user-select:none;touch-action:none;background:#0f172a;border-radius:10px;overflow:hidden}#plph .plw img{display:block;width:100%;pointer-events:none}#plph svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}' +
+      '#plph{position:absolute;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:10px 10px 90px}#plph>.plr:first-child{padding-right:96px;min-height:44px}#plph[hidden]{display:none}#plph .plw{position:relative;margin-top:8px;user-select:none;-webkit-user-select:none;touch-action:none;background:#0f172a;border-radius:10px;overflow:hidden}#plph .plw img{display:block;width:100%;pointer-events:none}#plph svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}' +
       '#plph .plk2{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);color:#fff;font:700 13px system-ui;display:flex;align-items:center;justify-content:center;touch-action:none}';
     document.head.appendChild(st);
     d.innerHTML = '<div class="plh"><button class="b" data-p="back">←</button><h2 id="pln" data-p="ren"></h2><button class="b" data-p="undo" title="Orqaga qaytarish">↶</button><button class="b" data-p="fit" title="Hammasini ko\'rsatish">⤢</button><button class="b d" data-p="del">🗑</button></div>' +
-      '<div class="plt" id="plt"></div><div class="plc" id="plc"><canvas id="plcv"></canvas><div class="pl3" id="pl3" hidden></div><div id="plph" hidden></div></div><div class="plb" id="plb"></div>';
+      '<div class="plt" id="plt"></div><div class="plc" id="plc"><canvas id="plcv"></canvas><div class="pl3" id="pl3" hidden></div></div><div class="plb" id="plb"></div><div id="plph" hidden></div>';
     cv = e$('plcv'); g = cv.getContext('2d');
     d.addEventListener('click', onClick); d.addEventListener('change', onChange);
     d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target.id === 'plL' || e.target.id === 'plT2')) { e.preventDefault(); applyL(); } });
@@ -163,7 +172,7 @@
   };
   PL.close = function () {
     const d = e$('plv'); if (!d || d.hidden) return false;
-    if (!e$('plph').hidden) { e$('plph').hidden = true; return true; }
+    if (!e$('plph').hidden) { if (CE && CE.cur && CE.cur.p.length >= 2) { snap(); cAdd('cb', CE.cur); keep(); } CE = null; e$('plph').hidden = true; ui(); paint(); return true; }
     if (md === '3d') { setMd('tanla'); return true; }
     d.hidden = true; stop3(); O = null; P = null; if (onEnd) onEnd(); return true;
   };
@@ -197,7 +206,7 @@
     F.forEach((f, i) => { g.beginPath(); f.pts.forEach((k, j) => { const s = S2(P.P[k]); j ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]); }); g.closePath(); g.fillStyle = 'hsla(' + (30 + i * 47) % 360 + ',70%,85%,.45)'; g.fill(); });
     P.E.forEach((e, i) => {
       const a = S2(P.P[e.a]), b = S2(P.P[e.b]), on = (sel && sel.t === 'e' && sel.i === i) || (md === 'olcha' && mi === i), tw = Math.max(3, tk(P, e) * vw.z);
-      g.lineCap = 'square'; g.strokeStyle = on ? '#f97316' : (e.ph ? '#1e3a5f' : '#334155'); g.lineWidth = tw + (on ? 3 : 0); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      g.lineCap = 'square'; g.strokeStyle = on ? '#f97316' : ((e.pp || []).length ? '#1e3a5f' : '#334155'); g.lineWidth = tw + (on ? 3 : 0); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
       (e.op || []).forEach((o, j) => {
         const l = len(P, e) || 1, ux = (b[0] - a[0]) / (l * vw.z), uy = (b[1] - a[1]) / (l * vw.z), c = S2(oPos(e, o)), hw = o.w / 2 * vw.z, so = sel && sel.t === 'o' && sel.i === i && sel.j === j;
         g.lineCap = 'butt'; g.strokeStyle = '#fff'; g.lineWidth = tw + 2; g.beginPath(); g.moveTo(c[0] - ux * hw, c[1] - uy * hw); g.lineTo(c[0] + ux * hw, c[1] + uy * hw); g.stroke();
@@ -208,18 +217,20 @@
         if (so) { g.fillStyle = '#f97316'; g.beginPath(); g.arc(c[0], c[1], 6, 0, 7); g.fill(); }
       });
     });
-    (P.R || []).forEach((r, i) => { const c = rCorners(r).map(S2); g.beginPath(); c.forEach((q, j) => (j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); g.fillStyle = r.s > 0 ? 'rgba(120,113,108,.45)' : '#78716c'; g.fill(); g.lineWidth = sel && sel.t === 'r' && sel.i === i ? 3 : 1.5; g.strokeStyle = sel && sel.t === 'r' && sel.i === i ? '#f97316' : '#44403c'; g.stroke(); });
+    (P.R || []).forEach((r, i) => { const c = rCorners(r).map(S2); g.beginPath(); c.forEach((q, j) => (j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); g.fillStyle = r.t === 'b' ? 'rgba(120,113,108,.28)' : r.s > 0 ? 'rgba(120,113,108,.45)' : '#78716c'; g.fill(); g.lineWidth = sel && sel.t === 'r' && sel.i === i ? 3 : 1.5; g.strokeStyle = sel && sel.t === 'r' && sel.i === i ? '#f97316' : '#44403c'; if (r.t === 'b') g.setLineDash([6, 4]); g.stroke(); g.setLineDash([]);
+      if (r.t === 'b' && r.w * vw.z > 40) { const q = S2([r.x, r.y]); g.fillStyle = '#44403c'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText('to\'sin ↓' + fmt(r.h), q[0], q[1]); } });
     // uzunliklar
     g.font = '700 12px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
     P.E.forEach((e, i) => {
       const a = S2(P.P[e.a]), b = S2(P.P[e.b]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), cur = md === 'olcha' && mi === i; if (l < 26 && !cur) return;
       const sd = side(P, e, F), tw = Math.max(3, tk(P, e) * vw.z), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, nx = -(b[1] - a[1]) / (l || 1) * sd, ny = (b[0] - a[0]) / (l || 1) * sd, ox = mx + nx * (tw / 2 + 11), oy = my + ny * (tw / 2 + 11);
-      const t = (md === 'olcha' ? (i + 1) + ') ' : '') + (e.L > 0 ? fmt(e.L) : '~' + fmt(faceLen(P, e, F))) + (e.ph ? ' 📷' : '');
+      const t = (md === 'olcha' ? (i + 1) + ') ' : '') + (e.L > 0 ? fmt(e.L) : '~' + fmt(faceLen(P, e, F))) + ((e.pp || []).length ? ' 📷' + (e.pp.length > 1 ? e.pp.length : '') : '');
       const w = g.measureText(t).width + 8; g.fillStyle = cur ? '#f97316' : e.L > 0 ? '#16a34a' : 'rgba(100,116,139,.9)'; g.beginPath(); g.roundRect ? g.roundRect(ox - w / 2, oy - 9, w, 18, 6) : g.rect(ox - w / 2, oy - 9, w, 18); g.fill();
       g.fillStyle = '#fff'; g.fillText(t, ox, oy);
     });
-    F.forEach((f, i) => { const s = S2(f.c); g.fillStyle = '#0f172a'; g.font = '800 13px system-ui'; g.fillText((i + 1) + '-xona', s[0], s[1] - 8); g.font = '600 12px system-ui'; g.fillText(m2(f.ai), s[0], s[1] + 8); });
+    F.forEach((f, i) => { const s = S2(f.c); g.fillStyle = '#0f172a'; g.font = '800 13px system-ui'; g.fillText((i + 1) + '-xona', s[0], s[1] - 8); g.font = '600 12px system-ui'; g.fillText(m2(f.ai) + (P.C.some((c) => pip(P, f.pts, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2)) ? ' 📷' : ''), s[0], s[1] + 8); });
     P.P.forEach((q, i) => { const s = S2(q); g.fillStyle = sel && sel.t === 'p' && sel.i === i ? '#f97316' : '#fff'; g.strokeStyle = '#334155'; g.lineWidth = 2; g.beginPath(); g.arc(s[0], s[1], 4.5, 0, 7); g.fill(); g.stroke(); });
+    if (drag && drag.k === 'beam' && drag.b) { const a = S2(drag.a.q), b = S2(drag.b.q); g.strokeStyle = '#78716c'; g.lineWidth = Math.max(4, 30 * vw.z); g.setLineDash([8, 5]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); }
     if (drag && drag.k === 'line' && drag.b) {
       const a = S2(drag.a.q), b = S2(drag.b.q); g.strokeStyle = '#2563eb'; g.lineWidth = Math.max(3, P.T * vw.z); g.lineCap = 'round'; g.globalAlpha = .7; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.globalAlpha = 1;
       [drag.a, drag.b].forEach((s) => { if (s.i != null || s.e != null) { const z = S2(s.q); g.strokeStyle = '#16a34a'; g.lineWidth = 3; g.beginPath(); g.arc(z[0], z[1], 10, 0, 7); g.stroke(); } });
@@ -266,7 +277,7 @@
     const x = l * t, ops = e.op || [], e2 = { a: n, b: e.b, op: ops.filter((o) => o.x > x).map((o) => Object.assign({}, o, { x: o.x - x })) };
     if (e.T > 0) e2.T = e.T; if (e.sd) e2.sd = e.sd;
     if (e.L > 0) { e2.L = Math.round(e.L * (1 - t)); e.L = Math.round(e.L * t); }
-    if (e.ph) delete e.ph; // devor bo'lindi — rasmni qayta olish kerak
+    if (e.pp) delete e.pp; // devor bo'lindi — rasmni qayta olish kerak
     e.b = n; e.op = ops.filter((o) => o.x <= x); P.E.splice(ei + 1, 0, e2); return n;
   }
   function ptOf(s) { if (s.i != null) return s.i; if (s.e != null) return splitE(s.e, s.t, s.q); P.P.push(s.q); return P.P.length - 1; }
@@ -286,7 +297,8 @@
     if (pts.size === 2) { const a = [...pts.values()]; pinch = { d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), m: [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2], v: Object.assign({}, vw) }; drag = null; paint(); return; }
     if (pts.size > 2) return;
     if (md === 'chiz') { drag = { k: 'line', a: snapStart(p[0], p[1]), s: p }; return; }
-    if (md === 'tanla' || md === 'r') { const r = nearR(p[0], p[1]); if (r) { drag = { k: 'rg', i: r.i, s: p, m: 0 }; return; } }
+    if (md === 'tanla' || md === 'r') { const r = nearR(p[0], p[1]); if (r) { drag = { k: 'rg', i: r.i, s: p, m: 0, w0: W2(p[0], p[1]), o: JSON.parse(JSON.stringify(P.R[r.i])) }; return; } }
+    if (md === 'r') { drag = { k: 'beam', a: snapStart(p[0], p[1]), s: p, m: 0 }; return; }
     if (md === 'tanla') { const i = nearP(p[0], p[1]); if (i >= 0) { drag = { k: 'pt', i, s: p, m: 0 }; return; } }
     drag = { k: 'pan', s: p, v: Object.assign({}, vw), m: 0 };
   }
@@ -297,7 +309,10 @@
     if (!drag) return; const dm = Math.hypot(p[0] - drag.s[0], p[1] - drag.s[1]); if (dm > 6) drag.m = 1;
     if (drag.k === 'line') { drag.b = snapEnd(drag.a, p[0], p[1]); return paint(); }
     if (drag.k === 'pt' && drag.m) { if (!drag.u) { snap(); drag.u = 1; } const w = W2(p[0], p[1]), j = nearP(p[0], p[1], drag.i); P.P[drag.i] = j >= 0 ? P.P[j].slice() : [Math.round(w[0] / 5) * 5, Math.round(w[1] / 5) * 5]; drag.j = j; return paint(); }
-    if (drag.k === 'rg' && drag.m) { if (!drag.u) { snap(); drag.u = 1; } const w = W2(p[0], p[1]), r = P.R[drag.i], n = nearWallW(P, P.P, w[0], w[1], 60 / vw.z); if (n) placeR(P, r, n.i, n.t, n.s); else { r.x = w[0]; r.y = w[1]; } return paint(); }
+    if (drag.k === 'rg' && drag.m) { if (!drag.u) { snap(); drag.u = 1; } const w = W2(p[0], p[1]), r = P.R[drag.i];
+      if (r.t === 'b') { const dx = w[0] - drag.w0[0], dy = w[1] - drag.w0[1]; r.p = drag.o.p.map((q) => [q[0] + dx, q[1] + dy]); setBeam(r); return paint(); }
+      const n = nearWallW(P, P.P, w[0], w[1], 60 / vw.z); if (n) placeR(P, r, n.i, n.t, n.s); else { r.x = w[0]; r.y = w[1]; } return paint(); }
+    if (drag.k === 'beam') { if (drag.m) drag.b = snapEnd(drag.a, p[0], p[1]); return paint(); }
     if (drag.k === 'pan' && drag.m) { vw.x = drag.v.x - (p[0] - drag.s[0]) / vw.z; vw.y = drag.v.y - (p[1] - drag.s[1]) / vw.z; paint(); }
   }
   function up(e) {
@@ -307,14 +322,17 @@
     if (d.k === 'line') { if (d.b && Math.hypot(p[0] - d.s[0], p[1] - d.s[1]) > 10) { addWall(d.a, d.b); ui(); } return paint(); }
     if (d.k === 'pt') { if (d.m) { if (d.j >= 0) merge(d.i, d.j); keep(); sel = null; ui(); return paint(); } sel = { t: 'p', i: d.i }; ui(); return paint(); }
     if (d.k === 'rg') { if (d.m) keep(); sel = { t: 'r', i: d.i }; ui(); return paint(); }
+    if (d.k === 'beam' && d.m && d.b && Math.hypot(d.b.q[0] - d.a.q[0], d.b.q[1] - d.a.q[1]) >= 10) { snap(); const r = { t: 'b', p: [d.a.q.slice(), d.b.q.slice()], d: 30, h: 30, s: 0 }; setBeam(r); P.R.push(r); keep(); sel = { t: 'r', i: P.R.length - 1 }; ui(); return paint(); }
     if (d.m) return; tap(p[0], p[1]);
   }
   function merge(i, j) { P.E.forEach((e) => { if (e.a === i) e.a = j; if (e.b === i) e.b = j; }); P.E = P.E.filter((e) => e.a !== e.b); tidy(P); }
   function tap(x, y) {
     const o = nearO(x, y);
     if (md === 'olcha') { const w = nearE(x, y, 24); if (w) { mi = w.i; ui(); paint(); } return; }
-    if (md === 'foto') { const w = nearE(x, y, 24); sel = w ? { t: 'e', i: w.i } : null; ui(); return paint(); }
+    if (md === 'kab') { const w = nearE(x, y, 24); if (w) return cEd({ t: 'e', i: w.i }); const q = W2(x, y); if (faceAt(q)) return cEd({ t: 'f', q }); return toast('Devorni yoki xona o\'rtasini (shift) bosing'); }
+    if (md === 'foto') { const w = nearE(x, y, 24); if (w) sel = { t: 'e', i: w.i }; else { const q = W2(x, y); sel = faceAt(q) ? { t: 'f', q } : null; } ui(); return paint(); }
     if (md === 'r') {
+      if (nearR(x, y)) { sel = nearR(x, y); ui(); return paint(); }
       const w = W2(x, y), n = nearWallW(P, P.P, w[0], w[1], 80 / vw.z); snap();
       const r = { x: w[0], y: w[1], a: 0, w: 30, d: 10, h: P.H, s: 0 }; if (n) placeR(P, r, n.i, n.t, n.s);
       P.R.push(r); keep(); sel = { t: 'r', i: P.R.length - 1 }; ui(); return paint();
@@ -332,17 +350,33 @@
 
   /* ---------- panel ---------- */
   const B = (p, t, cls, x) => '<button class="b ' + (cls || '') + '" data-p="' + p + '"' + (x || '') + '>' + t + '</button>';
-  const TABS = [['chiz', '✏️ Chizish'], ['tanla', '✋ Tanlash'], ['d', '🚪 Eshik'], ['w', '🪟 Deraza'], ['r', '🧱 Rigel'], ['olcha', '📏 O\'lchash'], ['foto', '📷 Rasm'], ['3d', '🧊 3D']];
-  function setMd(m) { if (md === '3d' && m !== '3d') stop3(); md = m; sel = null; if (m === 'olcha') { mi = nextM(-1); if (mi >= 0) focusE(mi); } ui(); if (m === '3d') start3(); else paint(); }
+  const TABS = [['chiz', '✏️ Chizish'], ['tanla', '✋ Tanlash'], ['d', '🚪 Eshik'], ['w', '🪟 Deraza'], ['r', '🧱 Rigel'], ['olcha', '📏 O\'lchash'], ['foto', '📷 Rasm'], ['kab', '〰 Kabel'], ['3d', '🧊 3D'], ['his', '📋 Hisobot']];
+  function setMd(m) { if (md === '3d' && m !== '3d') stop3(); md = m; sel = null; if (m === 'his') setTimeout(report, 0); if (m === 'olcha') { mi = nextM(-1); if (mi >= 0) focusE(mi); } ui(); if (m === '3d') start3(); else paint(); }
   function nextM(from) { const n = P.E.length; for (let k = 1; k <= n; k++) { const i = (from + k + n) % n; if (!(P.E[i].L > 0)) return i; } return n ? -2 : -1; }
   const NUM = (id, v, ph) => '<input id="' + id + '" type="number" inputmode="decimal" step="any" value="' + (v == null ? '' : v) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + '>';
   function wallFields(e) {
     return '<div class="plr"><label>Uzunligi (ichidan, sm):</label>' + NUM('plL', e.L > 0 ? e.L : '', '~' + fmt(faceLen(P, e, faces(P)))) + '<label>Qalinligi (sm):</label>' + NUM('plT2', e.T > 0 ? e.T : '', String(P.T)) + '</div>';
   }
-  function photoBlock(i) {
-    const e = P.E[i]; if (!e) return '';
-    return '<div class="plr" style="margin-top:8px"><b>📷 ' + (i + 1) + '-devor rasmi</b></div>' + (e.ph && e.ph.r ? '<img class="plth" data-pimg="' + e.ph.r + '" alt="">' : '<div class="hint">Devorni xona ichidan, to\'liq sig\'adigan qilib rasmga oling: 4 burchagi (shift va pol) ko\'rinsin. Keyin 4 burchakni belgilaysiz — rasm to\'g\'rilanib 3D devorga yopishtiriladi.</div>') +
-      '<div class="plr">' + B('cam', '📷 Kamera', 'p') + B('gal', '🖼 Galereya') + (e.ph ? B('pcor', '📐 Burchaklar') + B('pside', '↔ Boshqa tomoni') + B('pdelph', '🗑', 'd') : '') + '</div>';
+  // rasm olinadigan yuza: devor (U — ichidan qaraganda chapdan, sm; y — poldan) yoki xona shifti (rejadagi x,y)
+  function faceAt(q) { const F = faces(P); for (let k = 0; k < F.length; k++) if (pip(P, F[k].pts, q[0], q[1])) return { f: F[k], k }; return null; }
+  function surf(ref) {
+    const F = faces(P);
+    if (ref.t === 'e') { const e = P.E[ref.i]; if (!e) return null; e.pp = e.pp || []; const W = faceLen(P, e, F); return { t: 'e', e, W, H: P.H, L: W, parts: e.pp, name: (ref.i + 1) + '-devor', ax: 'U' }; }
+    const fa = faceAt(ref.q); if (!fa) return null;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; fa.f.pts.forEach((k) => { const q = P.P[k]; x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); });
+    const t = P.T / 2; x0 += t; y0 += t; x1 -= t; y1 -= t; const ax = x1 - x0 >= y1 - y0 ? 'x' : 'y';
+    return { t: 'f', f: fa.f, k: fa.k, x0, y0, x1, y1, ax, L: ax === 'x' ? x1 - x0 : y1 - y0, parts: P.C.filter((c) => pip(P, fa.f.pts, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2)), name: (fa.k + 1) + '-xona shifti' };
+  }
+  const rng = (S, c) => (S.t === 'e' ? [c.a0 || 0, c.a1 > 0 ? c.a1 : S.W] : S.ax === 'x' ? [c.x0 - S.x0, c.x1 - S.x0] : [c.y0 - S.y0, c.y1 - S.y0]);
+  function photoBlock(ref) {
+    const S = surf(ref); if (!S) return '';
+    const next = S.parts.reduce((m, c) => Math.max(m, rng(S, c)[1]), 0), a0 = next >= S.L - 5 ? 0 : Math.round(next);
+    return '<div class="plr" style="margin-top:8px"><b>📷 ' + S.name + '</b>' + (S.t === 'e' ? '<span class="hint">· ' + fmt(S.W) + '×' + P.H + ' sm</span>' : '<span class="hint">· ' + fmt(S.x1 - S.x0) + '×' + fmt(S.y1 - S.y0) + ' sm</span>') + '</div>' +
+      (S.parts.length ? S.parts.map((c, j) => { const r = rng(S, c); return '<div class="plr">' + (c.r ? '<img class="plth" style="max-height:56px;margin:0" data-pimg="' + c.r + '" alt="">' : '⚠️') + '<span>' + (j + 1) + '-qism: ' + fmt(r[0]) + '–' + fmt(r[1]) + ' sm</span>' + B('pcor', '📐', '', ' data-j="' + j + '"') + B('pdelp', '🗑', 'd', ' data-j="' + j + '"') + '</div>'; }).join('') :
+        '<div class="hint">' + (S.t === 'e' ? 'Devorni xona ichidan rasmga oling: shift va pol chizig\'i ko\'rinsin.' : 'Shiftni pastdan, to\'g\'ri tepaga qaratib rasmga oling.') + ' Keyin rasmda 4 burchakni belgilaysiz — rasm to\'g\'rilanib 3D ga yopishtiriladi.</div>') +
+      '<div class="plr"><label>Yangi rasm: chetidan</label>' + NUM('pa0', a0) + '<label>gacha</label>' + NUM('pa1', Math.round(S.L)) + '<label>sm</label></div>' +
+      '<div class="hint">' + fmt(S.L) + ' sm bitta rasmga sig\'masa (masalan 6 m), 2–3 bo\'lib oling: chegarada devorga/shiftga qalam yoki skotch bilan belgi qo\'ying, «chetidan … gacha» ni yozib rasmga oling, keyin keyingi qism.' + (S.t === 'f' ? ' «Chetidan» — chizmadagi ' + (S.ax === 'x' ? 'chap' : 'yuqori') + ' devordan.' : '') + '</div>' +
+      '<div class="plr">' + B('cam', '📷 Kamera', 'p') + B('gal', '🖼 Galereya') + (S.t === 'e' && S.parts.length ? B('pside', '↔ Boshqa tomoni') : '') + '</div>';
   }
   function ui() {
     if (!P) return;
@@ -352,15 +386,17 @@
     let h = '';
     if (md === 'chiz') h = '<div class="hint">✏️ Barmoqni bosib, surib, qo\'yib yuboring — bitta devor. Keyingi devorni oldingisining uchidan boshlang: burchaklar o\'zi ulanadi, to\'g\'ri burchak (90°) o\'zi tekislanadi. Ichki devor mavjud devorning o\'rtasidan ham boshlanadi. Kichik do\'nglik/chuqurcha (masalan 5 sm) — kattaroq chizavering, «📏 O\'lchash» da aniq yozasiz, yoki yaqinlashtirib (ikki barmoq) chizing — yaqinda 1 sm aniqlik. Ikki barmoq — surish va kattalashtirish.</div>';
     else if (md === 'tanla') {
-      if (sel && sel.t === 'e') { const e = P.E[sel.i]; h = '<b>' + (sel.i + 1) + '-devor</b>' + wallFields(e) + '<div class="plr">' + B('lok', '✓ Saqlash', 'p') + B('addd', '🚪 Eshik') + B('addw', '🪟 Deraza') + B('edel', '🗑 Devorni o\'chirish', 'd') + '</div>' + photoBlock(sel.i); }
+      if (sel && sel.t === 'e') { const e = P.E[sel.i]; h = '<b>' + (sel.i + 1) + '-devor</b>' + wallFields(e) + '<div class="plr">' + B('lok', '✓ Saqlash', 'p') + B('addd', '🚪 Eshik') + B('addw', '🪟 Deraza') + B('edel', '🗑 Devorni o\'chirish', 'd') + '</div>' + photoBlock(sel); }
       else if (sel && sel.t === 'o') h = opPanel();
       else if (sel && sel.t === 'r') h = rPanel();
       else if (sel && sel.t === 'p') h = '<b>Burchak nuqtasi</b><div class="hint">Nuqtani surib joyini o\'zgartirasiz. Boshqa nuqta ustiga olib borsangiz — ikkalasi qo\'shiladi.</div><div class="plr">' + B('pdel', '🗑 Nuqta va unga ulangan devorlarni o\'chirish', 'd') + '</div>';
       else h = '<div class="hint">✋ Devorni bosing — uzunligi, qalinligi, rasmi, eshik/deraza. Burchak nuqtasini yoki rigelni surib joyini o\'zgartirasiz. Bo\'sh joyni surib chizmani siljitasiz.</div>' + (P.E.length ? '<div class="hint" style="margin-top:6px">' + sum(P) + '</div>' : '');
     } else if (md === 'd' || md === 'w') h = sel && sel.t === 'o' ? opPanel() : '<div class="hint">' + (md === 'd' ? '🚪 Eshik' : '🪟 Deraza') + ' qo\'yiladigan joyda devorni bosing. Keyin eni, bo\'yi' + (md === 'w' ? ', poldan balandligi' : '') + 'ni yozasiz.</div>';
-    else if (md === 'r') h = sel && sel.t === 'r' ? rPanel() : '<div class="hint">🧱 Rigel, ustun yoki devordan chiqib turgan joy (masalan burchakdagi 5 sm) qayerda bo\'lsa — o\'sha joyda devor yonini bosing. U devorga yopishadi; keyin eni, devordan chiqishi, bo\'yi va poldan balandligini sm da yozasiz. Shiftdagi to\'sin uchun «Poldan» ni shift ostiga qo\'ying.</div>';
+    else if (md === 'r') h = sel && sel.t === 'r' ? rPanel() : '<div class="hint">🧱 <b>Ustun / devordagi rigel</b> (masalan burchakda 5 sm chiqib turgan joy) — o\'sha joyda devor yonini bosing: devorga yopishadi, keyin eni, devordan chiqishi, bo\'yi, poldan balandligini yozasiz.<br>➖ <b>Shiftdan o\'tgan to\'sin (rigel)</b> — barmoq bilan bir devordan ikkinchisigacha chizing, keyin eni va shiftdan qancha pastga tushganini yozasiz.</div>';
     else if (md === 'olcha') h = mPanel();
-    else if (md === 'foto') h = sel && sel.t === 'e' ? photoBlock(sel.i) : '<div class="hint">📷 Rasmga olinadigan devorni bosing. ' + P.E.filter((e) => e.ph).length + '/' + P.E.length + ' devorda rasm bor.</div>';
+    else if (md === 'foto') h = sel && (sel.t === 'e' || sel.t === 'f') ? photoBlock(sel) : '<div class="hint">📷 <b>Devor</b> rasmi — devorni bosing. <b>Shift (patalok)</b> rasmi — xonaning o\'rtasini bosing. ' + P.E.filter((e) => (e.pp || []).length).length + '/' + P.E.length + ' devorda, ' + faces(P).filter((f) => P.C.some((c) => pip(P, f.pts, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2))).length + '/' + faces(P).length + ' shiftda rasm bor.</div>';
+    else if (md === 'kab') h = kabPanel();
+    else if (md === 'his') h = '<div class="plr">' + B('hopen', '📋 Hisobotni ochish', 'p') + '</div><div class="hint">Har xona: maydoni, devorlari o\'lchamlari, eshik/derazalar, rasmlar, kabellar uzunligi.</div>';
     else if (md === '3d') h = '<div class="plr">' + B('ceil', (r3 && r3.ceil ? '⬛ Shiftni yashirish' : '⬜ Shiftni ko\'rsatish')) + B('ins', (r3 && r3.ins ? '🦅 Tepadan ko\'rish' : '🚶 Ichidan ko\'rish')) + '</div>' +
       '<div class="plr"><label>Shift balandligi (sm):</label>' + NUM('plH', P.H) + '<label>Devor qalinligi, umumiy (sm):</label>' + NUM('plT', P.T) + '</div>' +
       '<div class="hint" style="margin-top:6px">Bir barmoq — aylantirish, ikki barmoq — ' + (r3 && r3.ins ? 'oldinga/orqaga yurish' : 'yaqinlashtirish/uzoqlashtirish') + '. ' + (faces(P).length ? sum(P) : '⚠️ Xona yopilmagan — pol va shift chiqishi uchun devorlar bir-biriga ulanib yopiq bo\'lsin.') + '</div>';
@@ -376,6 +412,7 @@
   }
   function rPanel() {
     const r = P.R[sel.i]; if (!r) { sel = null; return ''; }
+    if (r.t === 'b') return '<b>➖ Shiftdagi to\'sin (rigel)</b><div class="plr"><label>Uzunligi:</label>' + NUM('rw', Math.round(r.w)) + '<label>Eni:</label>' + NUM('rd', r.d) + '</div><div class="plr"><label>Shiftdan pastga tushishi:</label>' + NUM('rh', r.h) + B('rdel', '🗑', 'd') + '</div><div class="hint">Hammasi sm da. Joyini o\'zgartirish — to\'sinni barmoq bilan suring.</div>';
     return '<b>🧱 Rigel / ustun</b><div class="plr plk">' + B('rpre', 'Ustun (poldan shiftgacha)', r.s === 0 && r.h >= P.H ? 'on' : '', ' data-v="u"') + B('rpre', 'Shiftdagi to\'sin', r.s > 0 ? 'on' : '', ' data-v="t"') + '</div>' +
       '<div class="plr"><label>Eni:</label>' + NUM('rw', r.w) + '<label>Devordan chiqishi:</label>' + NUM('rd', r.d) + '</div>' +
       '<div class="plr"><label>Bo\'yi:</label>' + NUM('rh', r.h) + '<label>Poldan:</label>' + NUM('rs', r.s) + B('rdel', '🗑', 'd') + '</div><div class="hint">Hammasi sm da. Joyini o\'zgartirish — rigelni barmoq bilan suring.</div>';
@@ -422,29 +459,155 @@
     }
     dg.putImageData(od, 0, 0); return dc.toDataURL('image/jpeg', 0.82);
   }
-  async function corners(i) { // 4 burchakni belgilash oynasi
-    const e = P.E[i]; if (!e || !e.ph) return; const u = await MT.img(e.ph.i); if (!u) return toast('Rasm topilmadi');
-    const c = e.ph.c || [[0.08, 0.08], [0.92, 0.08], [0.92, 0.92], [0.08, 0.92]], el = e$('plph');
-    el.innerHTML = '<b>📐 ' + (i + 1) + '-devor — 4 burchak</b><div class="hint">Ko\'k doirachalarni devorning burchaklariga suring: ↖ shift-chap, ↗ shift-o\'ng, ↘ pol-o\'ng, ↙ pol-chap. Barmoqni burchak ustida aniq qo\'ying — rasm shu bo\'yicha to\'g\'rilanadi.</div>' +
-      '<div class="plw" id="plw"><img src="' + u + '" alt=""><svg viewBox="0 0 1 1" preserveAspectRatio="none"><polygon id="plpg" fill="rgba(37,99,235,.18)" stroke="#60a5fa" stroke-width=".006"/></svg>' + c.map((p, k) => '<div class="plk2" data-k="' + k + '">' + ['↖', '↗', '↘', '↙'][k] + '</div>').join('') + '</div>' +
+  const KC = ['#ef4444', '#f59e0b', '#16a34a', '#2563eb'];
+  function diag(S, j) { // kichik sxema: qaysi qism va 1-4 burchaklar qayerda
+    const c = S.parts[j], r = rng(S, c); let w = 300, h, body = '', pt = [];
+    if (S.t === 'e') {
+      h = Math.max(50, Math.min(170, w * S.H / S.W)); const k = Math.min(w / S.W, h / S.H); w = S.W * k; h = S.H * k;
+      body = '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="#f3efe6" stroke="#334155" stroke-width="2"/>';
+      const e = S.e, F = faces(P), sd = side(P, e, F), cr = corr(P, e, F), l = len(P, e);
+      (e.op || []).forEach((o) => { const u0 = sd > 0 ? o.x - o.w / 2 - cr[0] : l - cr[1] - (o.x + o.w / 2), s0 = o.k === 'w' ? o.s : 0; body += '<rect x="' + u0 * k + '" y="' + (S.H - s0 - o.h) * k + '" width="' + o.w * k + '" height="' + o.h * k + '" fill="' + (o.k === 'w' ? '#bae6fd' : o.k === 'd' ? '#a16207' : '#fff') + '" stroke="#475569"/>'; });
+      body += '<rect x="' + r[0] * k + '" y="0" width="' + (r[1] - r[0]) * k + '" height="' + h + '" fill="rgba(37,99,235,.18)" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>';
+      pt = [[r[0] * k, 0], [r[1] * k, 0], [r[1] * k, h], [r[0] * k, h]];
+      body += '<text x="' + w / 2 + '" y="' + (h + 14) + '" font-size="11" text-anchor="middle" fill="#64748b">pol · ' + S.name + ' xona ichidan</text>';
+      h += 18;
+    } else {
+      let a = 1e9, b = 1e9, cc = -1e9, d = -1e9; P.P.forEach((q) => { a = Math.min(a, q[0]); b = Math.min(b, q[1]); cc = Math.max(cc, q[0]); d = Math.max(d, q[1]); });
+      const k = Math.min(w / Math.max(1, cc - a), 200 / Math.max(1, d - b)), X = (x) => (x - a) * k, Y = (y) => (y - b) * k; w = (cc - a) * k; h = (d - b) * k;
+      body = '<polygon points="' + S.f.pts.map((i) => X(P.P[i][0]) + ',' + Y(P.P[i][1])).join(' ') + '" fill="#fde68a"/>';
+      P.E.forEach((e) => { const A = P.P[e.a], Bq = P.P[e.b]; body += '<line x1="' + X(A[0]) + '" y1="' + Y(A[1]) + '" x2="' + X(Bq[0]) + '" y2="' + Y(Bq[1]) + '" stroke="#334155" stroke-width="' + Math.max(2, tk(P, e) * k) + '"/>';
+        const l = len(P, e) || 1; (e.op || []).forEach((o) => { const t0 = (o.x - o.w / 2) / l, t1 = (o.x + o.w / 2) / l; body += '<line x1="' + X(A[0] + (Bq[0] - A[0]) * t0) + '" y1="' + Y(A[1] + (Bq[1] - A[1]) * t0) + '" x2="' + X(A[0] + (Bq[0] - A[0]) * t1) + '" y2="' + Y(A[1] + (Bq[1] - A[1]) * t1) + '" stroke="' + (o.k === 'w' ? '#0ea5e9' : '#a16207') + '" stroke-width="' + Math.max(3, tk(P, e) * k + 1) + '"/>'; }); });
+      body += '<rect x="' + X(c.x0) + '" y="' + Y(c.y0) + '" width="' + (c.x1 - c.x0) * k + '" height="' + (c.y1 - c.y0) * k + '" fill="rgba(37,99,235,.2)" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>';
+      pt = [[X(c.x0), Y(c.y0)], [X(c.x1), Y(c.y0)], [X(c.x1), Y(c.y1)], [X(c.x0), Y(c.y1)]];
+    }
+    body += pt.map((q, i) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="10" fill="' + KC[i] + '" stroke="#fff" stroke-width="2"/><text x="' + q[0] + '" y="' + (q[1] + 4) + '" font-size="12" font-weight="800" text-anchor="middle" fill="#fff">' + (i + 1) + '</text>').join('');
+    return '<svg viewBox="-14 -14 ' + (w + 28) + ' ' + (h + 28) + '" style="width:100%;max-height:230px;background:#f8fafc;border-radius:10px;margin-top:6px">' + body + '</svg>';
+  }
+  let PH = null; // {ref, j}
+  async function corners(ref, j) { // 4 burchakni belgilash oynasi
+    const S = surf(ref); if (!S) return; const c0 = S.parts[j]; if (!c0) return; const u = await MT.img(c0.i); if (!u) return toast('Rasm topilmadi');
+    const c = c0.c || [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]], el = e$('plph'), r = rng(S, c0);
+    el.innerHTML = '<b>📐 ' + S.name + ' · ' + (j + 1) + '-qism (' + fmt(r[0]) + '–' + fmt(r[1]) + ' sm) — 4 burchak</b><div class="hint">Pastdagi sxemada 1–4 raqamli burchaklar qayerdaligini ko\'ring va rasmdagi xuddi shu rangli doirachalarni o\'sha joylarga suring.' + (S.t === 'e' ? ' 1–2 — shift chizig\'ida, 3–4 — pol chizig\'ida.' : ' Eshik va derazalarga qarab yo\'nalishni toping.') + '</div>' + diag(S, j) +
+      '<div class="plw" id="plw"><img src="' + u + '" alt=""><svg viewBox="0 0 1 1" preserveAspectRatio="none"><polygon id="plpg" fill="rgba(37,99,235,.18)" stroke="#60a5fa" stroke-width=".006"/></svg>' + c.map((p, k) => '<div class="plk2" data-k="' + k + '" style="background:' + KC[k] + '">' + (k + 1) + '</div>').join('') + '</div>' +
       '<div class="plr">' + B('pok', '✓ Tayyor', 'p') + B('pno', '✕ Bekor') + '</div><div class="hint" id="plpst"></div>';
     el.hidden = false; el.scrollTop = 0; const wr = e$('plw'), cc = c.map((p) => p.slice());
     const put = () => { wr.querySelectorAll('.plk2').forEach((h) => { const p = cc[+h.dataset.k]; h.style.left = p[0] * 100 + '%'; h.style.top = p[1] * 100 + '%'; }); e$('plpg').setAttribute('points', cc.map((p) => p.join(',')).join(' ')); };
     put(); let k = -1;
     wr.onpointerdown = (ev) => { const h = ev.target.closest('.plk2'); if (!h) return; k = +h.dataset.k; wr.setPointerCapture(ev.pointerId); ev.preventDefault(); };
-    wr.onpointermove = (ev) => { if (k < 0) return; const r = wr.getBoundingClientRect(); cc[k] = [Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height))]; put(); };
+    wr.onpointermove = (ev) => { if (k < 0) return; const b = wr.getBoundingClientRect(); cc[k] = [Math.max(0, Math.min(1, (ev.clientX - b.left) / b.width)), Math.max(0, Math.min(1, (ev.clientY - b.top) / b.height))]; put(); };
     wr.onpointerup = wr.onpointercancel = () => { k = -1; };
-    el.dataset.i = i; el._c = cc;
+    PH = { ref, j, cc };
   }
-  async function photoTake(cam, i) {
-    const f = await pickF(cam); if (!f) return; const e = P.E[i]; if (!e) return;
-    try { const u = await shrink(f, 1600); snap(); e.ph = { i: await MT.put(u) }; keep(); corners(i); } catch (x) { toast(x.message); }
+  async function photoTake(cam, ref) {
+    const S = surf(ref); if (!S) return; const num = (id) => +String((e$(id) || {}).value || '').replace(',', '.');
+    let a0 = Math.max(0, num('pa0') || 0), a1 = Math.min(S.L, num('pa1') || S.L); if (a1 - a0 < 10) { a0 = 0; a1 = S.L; }
+    const f = await pickF(cam); if (!f) return;
+    try {
+      const u = await shrink(f, 1600), id = await MT.put(u); snap(); let part;
+      if (S.t === 'e') { part = { i: id, a0: Math.round(a0), a1: a1 >= S.W - 1 ? 0 : Math.round(a1) }; S.e.pp.push(part); }
+      else { part = S.ax === 'x' ? { i: id, x0: S.x0 + a0, x1: S.x0 + a1, y0: S.y0, y1: S.y1 } : { i: id, x0: S.x0, x1: S.x1, y0: S.y0 + a0, y1: S.y0 + a1 }; P.C.push(part); }
+      keep(); const S2_ = surf(ref); corners(ref, S2_.parts.indexOf(part));
+    } catch (x) { toast(x.message); }
   }
   async function photoOk() {
-    const el = e$('plph'), i = +el.dataset.i, e = P.E[i]; if (!e || !e.ph) return; const s = e$('plpst'); if (s) s.textContent = '⏳ Rasm to\'g\'rilanmoqda…';
+    if (!PH) return; const S = surf(PH.ref), c = S && S.parts[PH.j]; if (!c) return; const st = e$('plpst'); if (st) st.textContent = '⏳ Rasm to\'g\'rilanmoqda…';
     await new Promise((ok) => setTimeout(ok, 30));
-    try { e.ph.c = el._c; const F = faces(P); e.ph.r = await MT.put(await rectify(await MT.img(e.ph.i), e.ph.c, faceLen(P, e, F), P.H)); keep(); el.hidden = true; ui(); paint(); toast('✓ Rasm devorga qo\'yildi'); }
-    catch (x) { if (s) s.textContent = '⚠️ ' + x.message; }
+    try { const r = rng(S, c); c.c = PH.cc; // shift: tasvir eni = reja x, bo'yi = reja y
+      c.r = await MT.put(await rectify(await MT.img(c.i), c.c, S.t === 'e' ? r[1] - r[0] : c.x1 - c.x0, S.t === 'e' ? S.H : c.y1 - c.y0));
+      keep(); e$('plph').hidden = true; PH = null; ui(); paint(); toast('✓ Rasm qo\'yildi'); }
+    catch (x) { if (st) st.textContent = '⚠️ ' + x.message; }
+  }
+
+  /* ---------- kabellar: devor / shift ustida chiziladi (sm), 3D da ko'rinadi ---------- */
+  const KN = [['3x2.5', 'Rozetka 3×2.5'], ['3x1.5', 'Chiroq 3×1.5'], ['2x1.5', '2×1.5'], ['3x4', 'Kuchli 3×4'], ['3x6', 'Kuchli 3×6'], ['UTP', 'Internet'], ['TV', 'TV'], ['boshqa', 'Boshqa']];
+  const KCOL = { '3x2.5': '#e11d48', '3x1.5': '#f97316', '2x1.5': '#eab308', '3x4': '#7c3aed', '3x6': '#9333ea', 'UTP': '#2563eb', 'TV': '#0891b2', 'boshqa': '#475569' };
+  const PKD = { r: ['🔌', 'Rozetka', '#16a34a'], v: ['💡', 'Viklyuchatel', '#0284c7'], l: ['🔆', 'Chiroq', '#facc15'], q: ['📦', 'Quti', '#78716c'] };
+  let CE = null, CK = '3x2.5';
+  const plen = (pp) => { let t = 0; for (let i = 1; i < pp.length; i++) t += Math.hypot(pp[i][0] - pp[i - 1][0], pp[i][1] - pp[i - 1][1]); return t; };
+  const mtr = (cm) => (cm / 100).toFixed(2).replace('.', ',') + ' m';
+  function cStore(S) {
+    if (S.t === 'e') { S.e.cb = S.e.cb || []; S.e.pt = S.e.pt || []; return { cb: S.e.cb, pt: S.e.pt }; }
+    return { cb: P.cc.filter((c) => c.p.length && pip(P, S.f.pts, c.p[0][0], c.p[0][1])), pt: P.cp.filter((q) => pip(P, S.f.pts, q.q[0], q.q[1])) };
+  }
+  function cAdd(w, x) { const S = surf(CE.ref); if (!S) return; if (S.t === 'e') (w === 'cb' ? S.e.cb : S.e.pt).push(x); else (w === 'cb' ? P.cc : P.cp).push(x); }
+  function cEd(ref) { CE = { ref, cur: null, md: ref.t === 'f' ? 'l' : 'cb' }; if (ref.t === 'f') CE.md = 'cb'; e$('plph').hidden = false; e$('plph').scrollTop = 0; drawCE(); }
+  function cDims(S) { return S.t === 'e' ? [S.W, S.H] : [S.x1 - S.x0, S.y1 - S.y0]; }
+  function drawCE() {
+    const el = e$('plph'), S = CE && surf(CE.ref); if (!S) { el.hidden = true; CE = null; return; }
+    const st = cStore(S), D = cDims(S), Wd = D[0], Hd = D[1], sw = Math.max(Wd, Hd) / 170;
+    const sv = (q) => (S.t === 'e' ? [q[0], S.H - q[1]] : [q[0] - S.x0, q[1] - S.y0]);
+    let g2 = '<rect x="0" y="0" width="' + Wd + '" height="' + Hd + '" fill="' + (S.t === 'e' ? '#f3efe6' : '#f8fafc') + '"/>';
+    S.parts.forEach((c) => { if (!c.r) return; const r = rng(S, c); const x = S.t === 'e' ? r[0] : c.x0 - S.x0, y = S.t === 'e' ? 0 : c.y0 - S.y0, w = S.t === 'e' ? r[1] - r[0] : c.x1 - c.x0, h = S.t === 'e' ? S.H : c.y1 - c.y0;
+      g2 += '<image data-pimg="' + c.r + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>'; });
+    if (S.t === 'e') { const e = S.e, F = faces(P), sd = side(P, e, F), cr = corr(P, e, F), l = len(P, e);
+      (e.op || []).forEach((o) => { const u0 = sd > 0 ? o.x - o.w / 2 - cr[0] : l - cr[1] - (o.x + o.w / 2), s0 = o.k === 'w' ? o.s : 0; g2 += '<rect x="' + u0 + '" y="' + (S.H - s0 - o.h) + '" width="' + o.w + '" height="' + o.h + '" fill="' + (o.k === 'w' ? 'rgba(186,230,253,.55)' : o.k === 'd' ? 'rgba(161,98,7,.35)' : 'rgba(255,255,255,.4)') + '" stroke="#475569" stroke-width="' + sw / 2 + '"/>'; });
+      for (let y = 50; y < S.H; y += 50) g2 += '<line x1="0" x2="' + Wd + '" y1="' + (S.H - y) + '" y2="' + (S.H - y) + '" stroke="rgba(100,116,139,.18)" stroke-width="' + sw / 3 + '"/>';
+    } else {
+      g2 += '<polygon points="' + S.f.pts.map((i) => sv(P.P[i]).join(',')).join(' ') + '" fill="none" stroke="#334155" stroke-width="' + sw * 2 + '"/>';
+      P.R.filter((r) => r.t === 'b').forEach((r) => { g2 += '<polygon points="' + rCorners(r).map((q) => sv(q).join(',')).join(' ') + '" fill="rgba(120,113,108,.3)" stroke="#44403c" stroke-dasharray="' + sw * 3 + ' ' + sw * 2 + '" stroke-width="' + sw / 2 + '"/>'; });
+    }
+    const all = st.cb.concat(CE.cur ? [CE.cur] : []);
+    all.forEach((c, j) => { const pp = c.p.map(sv), cur = c === CE.cur; if (!pp.length) return;
+      g2 += '<polyline points="' + pp.map((q) => q.join(',')).join(' ') + '" fill="none" stroke="' + (KCOL[c.k] || '#475569') + '" stroke-width="' + sw * 1.4 + '" stroke-linejoin="round" stroke-linecap="round"' + (cur ? ' stroke-dasharray="' + sw * 3 + ' ' + sw * 2 + '"' : '') + '/>';
+      pp.forEach((q) => { g2 += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + sw * 1.6 + '" fill="#fff" stroke="' + (KCOL[c.k] || '#475569') + '" stroke-width="' + sw * 0.7 + '"/>'; });
+      for (let i = 1; i < pp.length; i++) { const L = Math.hypot(c.p[i][0] - c.p[i - 1][0], c.p[i][1] - c.p[i - 1][1]); if (L < 15) continue; const mx = (pp[i][0] + pp[i - 1][0]) / 2, my = (pp[i][1] + pp[i - 1][1]) / 2;
+        g2 += '<text x="' + mx + '" y="' + (my - sw * 2) + '" font-size="' + sw * 6 + '" font-weight="800" text-anchor="middle" fill="#0f172a" stroke="#fff" stroke-width="' + sw * 1.2 + '" paint-order="stroke">' + Math.round(L) + '</text>'; } });
+    st.pt.forEach((q) => { const v = sv(q.q), d = PKD[q.k] || PKD.q; g2 += '<rect x="' + (v[0] - sw * 4) + '" y="' + (v[1] - sw * 4) + '" width="' + sw * 8 + '" height="' + sw * 8 + '" rx="' + sw * 1.5 + '" fill="' + d[2] + '" stroke="#fff" stroke-width="' + sw * 0.8 + '"/><text x="' + v[0] + '" y="' + (v[1] + sw * 2.2) + '" font-size="' + sw * 6 + '" text-anchor="middle">' + d[0] + '</text>'; });
+    const tot = {}; st.cb.forEach((c) => { tot[c.k] = (tot[c.k] || 0) + plen(c.p); });
+    el.innerHTML = '<div class="plr" style="margin-top:0">' + B('cclose', '← Tayyor', 'p') + '<b>〰 ' + S.name + ' · ' + fmt(Wd) + '×' + fmt(Hd) + ' sm</b></div>' +
+      '<div class="plr plk">' + KN.map((k) => B('ck', k[0], CE.md === 'cb' && CK === k[0] ? 'on' : '', ' data-v="' + k[0] + '" style="border-left:6px solid ' + KCOL[k[0]] + '"')).join('') + '</div>' +
+      '<div class="plr plk">' + Object.keys(PKD).map((k) => B('cm', PKD[k][0] + ' ' + PKD[k][1], CE.md === k ? 'on' : '', ' data-v="' + k + '"')).join('') + '</div>' +
+      '<div class="hint" id="ceh">' + (CE.md === 'cb' ? (CE.cur ? 'Keyingi burilish nuqtasini bosing (to\'g\'ri chiziqqa o\'zi tekislanadi). Tugagach «✓ Kabel tugadi».' : 'Kabel boshlanadigan joyni bosing (' + (S.t === 'e' ? 'shift chizig\'i, quti, shit…' : 'devor cheti, chiroq…') + '). Chetga yaqin bosilsa chetga yopishadi — kabel ' + (S.t === 'e' ? 'shiftga/qo\'shni devorga' : 'devorga') + ' o\'tadigan joy.') : PKD[CE.md][1] + ' o\'rnatiladigan joyni bosing.') + '</div>' +
+      '<div class="plw" style="touch-action:manipulation"><svg id="cesv" viewBox="0 0 ' + Wd + ' ' + Hd + '" style="position:static;display:block;width:100%;height:auto;max-height:62vh;pointer-events:auto">' + g2 + '</svg></div>' +
+      '<div class="plr">' + (CE.cur ? B('cbok', '✓ Kabel tugadi', 'p') + B('cund', '↩ Oxirgi nuqta') + B('cbx', '✕ Bekor') : '') + '</div>' +
+      '<div style="margin-top:8px">' + st.cb.map((c, j) => '<div class="plr"><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:' + (KCOL[c.k] || '#475569') + '"></span><b>' + c.k + '</b> — ' + mtr(plen(c.p)) + B('cdel', '🗑', 'd', ' data-w="c" data-j="' + j + '"') + '</div>').join('') +
+      st.pt.map((q, j) => '<div class="plr">' + (PKD[q.k] || PKD.q)[0] + ' ' + (PKD[q.k] || PKD.q)[1] + ' — poldan ' + (S.t === 'e' ? fmt(q.q[1]) + ' sm, chetidan ' + fmt(q.q[0]) + ' sm' : 'shiftda') + B('cdel', '🗑', 'd', ' data-w="p" data-j="' + j + '"') + '</div>').join('') +
+      (Object.keys(tot).length ? '<div class="hint" style="margin-top:6px">Shu ' + (S.t === 'e' ? 'devorda' : 'shiftda') + ': ' + Object.keys(tot).map((k) => k + ' ' + mtr(tot[k])).join(' · ') + '</div>' : '') + '</div>';
+    el.querySelectorAll('[data-pimg]').forEach(async (im) => { try { const u = await MT.img(im.dataset.pimg); if (u) im.setAttribute('href', u); } catch (x) { /* */ } });
+    const svg = e$('cesv');
+    svg.onclick = (ev) => {
+      const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const mm = pt.matrixTransform(svg.getScreenCTM().inverse()); let X = Math.max(0, Math.min(Wd, mm.x)), Y = Math.max(0, Math.min(Hd, mm.y)); const ed = Math.max(Wd, Hd) * 0.035;
+      if (X < ed) X = 0; if (X > Wd - ed) X = Wd; if (Y < ed) Y = 0; if (Y > Hd - ed) Y = Hd;
+      let q = S.t === 'e' ? [X, S.H - Y] : [X + S.x0, Y + S.y0];
+      if (CE.md === 'cb') {
+        if (CE.cur && CE.cur.p.length) { const pr = CE.cur.p[CE.cur.p.length - 1], dx = q[0] - pr[0], dy = q[1] - pr[1]; if (Math.abs(dx) < Math.abs(dy) * 0.18) q[0] = pr[0]; else if (Math.abs(dy) < Math.abs(dx) * 0.18) q[1] = pr[1]; }
+        q = q.map((v) => Math.round(v)); if (!CE.cur) CE.cur = { k: CK, p: [] }; CE.cur.p.push(q);
+      } else { snap(); cAdd('pt', { k: CE.md, q: q.map((v) => Math.round(v)) }); keep(); }
+      drawCE();
+    };
+  }
+  function cabTot() { const t = {}; const add = (c) => { t[c.k] = (t[c.k] || 0) + plen(c.p); }; P.E.forEach((e) => (e.cb || []).forEach(add)); P.cc.forEach(add); return t; }
+  function devTot() { const t = {}; P.E.forEach((e) => (e.pt || []).forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; })); P.cp.forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; }); return t; }
+  function kabPanel() {
+    const t = cabTot(), d = devTot(), ks = Object.keys(t);
+    return '<div class="hint">〰 Devorni bosing — o\'sha devor ustida kabel yo\'lini chizasiz; xona o\'rtasini bosing — shift (patalok) bo\'ylab. Har nuqtagacha uzunlik sm da o\'zi chiqadi, 3D da ko\'rinadi.</div>' +
+      (ks.length ? '<div style="margin-top:6px"><b>Jami kabel:</b> ' + ks.map((k) => '<span style="border-left:5px solid ' + KCOL[k] + ';padding-left:4px;margin-right:8px">' + k + ' — <b>' + mtr(t[k]) + '</b> (+10% zaxira: ' + mtr(t[k] * 1.1) + ')</span>').join(' ') + '</div>' : '') +
+      (Object.keys(d).length ? '<div class="hint" style="margin-top:4px">' + Object.keys(d).map((k) => (PKD[k] || PKD.q)[0] + ' ' + (PKD[k] || PKD.q)[1] + ': ' + d[k]).join(' · ') + '</div>' : '');
+  }
+  function report() { // har xona bo'yicha to'liq hisobot
+    const F = faces(P), el = e$('plph'), em = {}; P.E.forEach((e, i) => { em[Math.min(e.a, e.b) + ',' + Math.max(e.a, e.b)] = i; });
+    const kt = (L) => { const t = {}; L.forEach((c) => { t[c.k] = (t[c.k] || 0) + plen(c.p); }); return Object.keys(t).map((k) => '<span style="border-left:5px solid ' + KCOL[k] + ';padding-left:4px;margin-right:6px">' + k + ' ' + mtr(t[k]) + '</span>').join(''); };
+    const im = (L) => L.filter((c) => c.r).map((c) => '<img class="plth" style="display:inline-block;max-height:70px;margin:4px 4px 0 0" data-pimg="' + c.r + '" alt="">').join('');
+    let h = '<div class="plr" style="margin-top:0">' + B('cclose', '← Yopish', 'p') + '<b>📋 ' + esc(P.n) + '</b></div>';
+    F.forEach((f, k) => {
+      const m = f.pts.length; let per = 0; const walls = [];
+      for (let i = 0; i < m; i++) { const j = em[Math.min(f.pts[i], f.pts[(i + 1) % m]) + ',' + Math.max(f.pts[i], f.pts[(i + 1) % m])]; if (j != null && walls.indexOf(j) < 0) walls.push(j); }
+      const cc = P.cc.filter((c) => c.p.length && pip(P, f.pts, c.p[0][0], c.p[0][1])), cps = P.cp.filter((q) => pip(P, f.pts, q.q[0], q.q[1])), bm = P.R.filter((r) => r.t === 'b' && pip(P, f.pts, r.x, r.y)), cl = P.R.filter((r) => r.t !== 'b' && pip(P, f.pts, r.x, r.y));
+      h += '<div class="card" style="margin-top:10px;padding:10px"><h3 style="margin:0 0 4px">🏠 ' + (k + 1) + '-xona</h3><div class="hint">Ichki maydon <b>' + m2(f.ai) + '</b> · shift balandligi ' + P.H + ' sm · devorlar ' + walls.length + ' ta</div>';
+      walls.forEach((j) => { const e = P.E[j], fl = faceLen(P, e, F); per += fl;
+        h += '<div style="border-top:1px solid var(--line,#e2e8f0);margin-top:6px;padding-top:6px"><b>' + (j + 1) + '-devor</b>: ' + fmt(fl) + ' × ' + P.H + ' sm' + (e.L > 0 ? '' : ' <span class="hint">(o\'lchanmagan, taxminiy)</span>') + ' · qalinligi ' + tk(P, e) + ' sm · ' + ((fl * P.H - (e.op || []).reduce((s, o) => s + o.w * o.h, 0)) / 10000).toFixed(2).replace('.', ',') + ' m²' +
+          ((e.op || []).length ? '<div class="hint">' + e.op.map((o) => OPN[o.k] + ' ' + o.w + '×' + o.h + (o.k === 'w' ? ', poldan ' + o.s : '')).join(' · ') + '</div>' : '') +
+          ((e.cb || []).length ? '<div class="hint">〰 ' + kt(e.cb) + '</div>' : '') + ((e.pt || []).length ? '<div class="hint">' + e.pt.map((q) => (PKD[q.k] || PKD.q)[0] + ' ' + fmt(q.q[1]) + ' sm').join(' · ') + '</div>' : '') + im(e.pp || []) + '</div>'; });
+      h += '<div style="border-top:1px solid var(--line,#e2e8f0);margin-top:6px;padding-top:6px"><b>⬜ Shift</b>' + (bm.length ? '<div class="hint">➖ To\'sin: ' + bm.map((r) => fmt(r.w) + ' sm, eni ' + r.d + ', pastga ' + r.h + ' sm').join(' · ') + '</div>' : '') + (cl.length ? '<div class="hint">🧱 Ustun/rigel: ' + cl.map((r) => r.w + '×' + r.d + ' sm').join(' · ') + '</div>' : '') +
+        (cc.length ? '<div class="hint">〰 ' + kt(cc) + '</div>' : '') + (cps.length ? '<div class="hint">' + cps.map((q) => (PKD[q.k] || PKD.q)[0]).join(' ') + '</div>' : '') + im(P.C.filter((c) => pip(P, f.pts, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2))) + '</div>' +
+        '<div class="hint" style="margin-top:4px">Perimetr ' + mtr(per) + '</div></div>';
+    });
+    if (!F.length) h += '<div class="hint" style="margin-top:10px">Hali yopiq xona yo\'q — devorlarni chizing.</div>';
+    const t = cabTot(), d = devTot();
+    h += '<div class="card" style="margin-top:10px;padding:10px"><h3 style="margin:0 0 4px">〰 Jami kabel</h3>' + (Object.keys(t).length ? Object.keys(t).map((k) => '<div style="border-left:6px solid ' + KCOL[k] + ';padding-left:6px;margin-top:4px"><b>' + k + '</b> — ' + mtr(t[k]) + ' <span class="hint">(+10% zaxira: ' + mtr(t[k] * 1.1) + ')</span></div>').join('') : '<div class="hint">Kabel chizilmagan.</div>') +
+      (Object.keys(d).length ? '<div class="hint" style="margin-top:6px">' + Object.keys(d).map((k) => (PKD[k] || PKD.q)[0] + ' ' + (PKD[k] || PKD.q)[1] + ': ' + d[k] + ' ta').join(' · ') + '</div>' : '') + '</div>';
+    el.innerHTML = h; el.hidden = false; el.scrollTop = 0; CE = null;
+    el.querySelectorAll('[data-pimg]').forEach(async (x) => { try { x.src = await MT.img(x.dataset.pimg); } catch (y) { /* */ } });
   }
 
   /* ---------- bosishlar ---------- */
@@ -459,7 +622,7 @@
     if (a === 'ren') return ask('Chizma nomi', [{ k: 'n', l: 'Nomi (masalan: 3 xonali kvartira)', v: P.n, req: 1 }], (v) => { P.n = v.n; keep(); ui(); }, 'Saqlash');
     if (a === 'del') { const d = e$('dlg'); d.innerHTML = '<h3 style="margin:0 0 8px">🗑 Nima qilamiz?</h3><div class="acts" style="flex-direction:column;gap:8px"><button class="b" id="plclr">🧹 Chizmani tozalash (boshidan chizish)</button><button class="b d" id="plrm">🗑 Chizmani butunlay o\'chirish</button><button class="b p" id="plno">Yo\'q, qolsin</button></div>'; d.showModal();
       e$('plno').onclick = () => d.close();
-      e$('plclr').onclick = () => { d.close(); snap(); P.P = []; P.E = []; P.R = []; sel = null; keep(); setMd('chiz'); fit(); };
+      e$('plclr').onclick = () => { d.close(); snap(); P.P = []; P.E = []; P.R = []; P.C = []; sel = null; keep(); setMd('chiz'); fit(); };
       e$('plrm').onclick = () => { d.close(); const L = O.mt.pl, i = L.indexOf(P); if (i >= 0) L.splice(i, 1); keep(); md = 'tanla'; PL.close(); };
       return; }
     if (a === 'lok' || a === 'mok') return applyL();
@@ -471,12 +634,20 @@
     if (a === 'rdel') { snap(); P.R.splice(sel.i, 1); sel = null; keep(); ui(); return paint(); }
     if (a === 'rpre') { const r = P.R[sel.i]; snap(); if (b.dataset.v === 'u') { r.h = P.H; r.s = 0; } else { r.h = Math.min(r.h, 40); r.s = P.H - r.h; } keep(); ui(); return paint(); }
     if (a === 'ok') { const o = P.E[sel.i].op[sel.j], k = b.dataset.v; snap(); if (o.k !== k) { o.k = k; Object.assign(o, { h: ODEF[k].h, s: ODEF[k].s }); } keep(); ui(); return paint(); }
-    if (a === 'cam' || a === 'gal') return photoTake(a === 'cam', sel.i);
-    if (a === 'pcor') return corners(sel.i);
+    if (a === 'cam' || a === 'gal') return photoTake(a === 'cam', sel);
+    if (a === 'pcor') return corners(sel, +b.dataset.j);
+    if (a === 'pdelp') { const S = surf(sel), c = S && S.parts[+b.dataset.j]; if (!c) return; snap(); if (S.t === 'e') S.e.pp.splice(S.e.pp.indexOf(c), 1); else P.C.splice(P.C.indexOf(c), 1); keep(); ui(); return paint(); }
     if (a === 'pok') return photoOk();
-    if (a === 'pno') { e$('plph').hidden = true; return; }
+    if (a === 'pno') { const S = PH && surf(PH.ref), c = S && S.parts[PH.j]; if (c && !c.r) { if (S.t === 'e') S.e.pp.splice(S.e.pp.indexOf(c), 1); else P.C.splice(P.C.indexOf(c), 1); keep(); ui(); } PH = null; e$('plph').hidden = true; return; }
     if (a === 'pside') { const E = P.E[sel.i]; snap(); E.sd = -side(P, E, faces(P)); keep(); toast('Rasm devorning boshqa tomoniga o\'tdi'); return ui(); }
-    if (a === 'pdelph') { snap(); delete P.E[sel.i].ph; keep(); ui(); return paint(); }
+    if (a === 'hopen') return report();
+    if (a === 'ck') { CK = b.dataset.v; CE.md = 'cb'; return drawCE(); }
+    if (a === 'cm') { CE.md = b.dataset.v; CE.cur = null; return drawCE(); }
+    if (a === 'cbok') { if (CE.cur && CE.cur.p.length >= 2) { snap(); cAdd('cb', CE.cur); keep(); } CE.cur = null; return drawCE(); }
+    if (a === 'cbx') { CE.cur = null; return drawCE(); }
+    if (a === 'cund') { if (CE.cur) { CE.cur.p.pop(); if (!CE.cur.p.length) CE.cur = null; return drawCE(); } return; }
+    if (a === 'cdel') { const S = surf(CE.ref), st = cStore(S), x = (b.dataset.w === 'c' ? st.cb : st.pt)[+b.dataset.j]; if (!x) return; snap(); const L = S.t === 'e' ? (b.dataset.w === 'c' ? S.e.cb : S.e.pt) : (b.dataset.w === 'c' ? P.cc : P.cp); L.splice(L.indexOf(x), 1); keep(); return drawCE(); }
+    if (a === 'cclose') { if (CE && CE.cur && CE.cur.p.length >= 2) { snap(); cAdd('cb', CE.cur); keep(); } CE = null; e$('plph').hidden = true; ui(); return paint(); }
     if (a === 'ceil' && r3) { r3.ceil = !r3.ceil; r3.upd(); return ui(); }
     if (a === 'ins' && r3) { r3.ins = !r3.ins; if (r3.ins) r3.ceil = true; r3.reset(); return ui(); }
   }
@@ -492,6 +663,7 @@
     }
     if (sel && sel.t === 'r' && ['rw', 'rd', 'rh', 'rs'].indexOf(t.id) >= 0) {
       const r = P.R[sel.i], x = Math.max(0, v || 0); snap();
+      if (r.t === 'b') { if (t.id === 'rw' && x >= 1) { const a = r.p[0]; r.p[1] = [a[0] + Math.cos(r.a) * x, a[1] + Math.sin(r.a) * x]; setBeam(r); } if (t.id === 'rd') r.d = Math.max(1, x); if (t.id === 'rh') r.h = Math.max(1, Math.min(P.H, x)); keep(); ui(); return paint(); }
       if (t.id === 'rw') r.w = Math.max(1, x); if (t.id === 'rd') r.d = Math.max(1, x); if (t.id === 'rh') r.h = Math.max(1, Math.min(P.H, x)); if (t.id === 'rs') r.s = Math.min(P.H - 1, x);
       const n = nearWallW(P, P.P, r.x, r.y, 200); if (n) placeR(P, r, n.i, n.t, n.s); keep(); ui(); paint();
     }
@@ -514,7 +686,8 @@
     if (md !== '3d') return;
     const T = THREE, H = P.H / 100, F = faces(P);
     // devor rasmlari
-    const TX = {}; await Promise.all(P.E.filter((e) => e.ph && e.ph.r).map(async (e) => { try { const u = await MT.img(e.ph.r); if (!u) return; const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; }); const t = new T.Texture(im); t.needsUpdate = true; TX[e.ph.r] = t; } catch (x) { /* */ } }));
+    const TX = {}, ids = []; P.E.forEach((e) => (e.pp || []).forEach((c) => { if (c.r) ids.push(c.r); })); P.C.forEach((c) => { if (c.r) ids.push(c.r); });
+    await Promise.all(ids.map(async (id) => { try { const u = await MT.img(id); if (!u) return; const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; }); const t = new T.Texture(im); t.needsUpdate = true; TX[id] = t; } catch (x) { /* */ } }));
     if (md !== '3d') return;
     const R = new T.WebGLRenderer({ antialias: true });
     R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); el.appendChild(R.domElement);
@@ -528,19 +701,22 @@
     if (bx0 > bx1) { bx0 = bz0 = -2; bx1 = bz1 = 2; }
     const cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2, span = Math.max(3, bx1 - bx0, bz1 - bz0);
     function box(w, h, d, x, y, z, ry, m, edge) { if (w <= 0.0005 || h <= 0.0005) return; const ge = new T.BoxGeometry(w, h, d), me = new T.Mesh(ge, m); me.position.set(x, y, z); me.rotation.y = ry; G.add(me); if (edge) { const l = new T.LineSegments(new T.EdgesGeometry(ge), lm); l.position.copy(me.position); l.rotation.y = ry; G.add(l); } }
+    const MC = {}; function mat(id) { return MC[id] || (MC[id] = new T.MeshLambertMaterial({ map: TX[id], side: T.DoubleSide })); }
+    function quad(P4, UV, m) { const ge = new T.BufferGeometry(), o = [0, 1, 2, 0, 2, 3]; ge.setAttribute('position', new T.BufferAttribute(new Float32Array(o.flatMap((i) => P4[i])), 3)); ge.setAttribute('uv', new T.BufferAttribute(new Float32Array(o.flatMap((i) => UV[i])), 2)); ge.computeVertexNormals(); const me = new T.Mesh(ge, m); G.add(me); return me; }
     P.E.forEach((e) => {
       const A = P.P[e.a], Bq = P.P[e.b], l = len(P, e) / 100, TH = tk(P, e) / 100; if (l < 0.005) return;
       const ux = (Bq[0] - A[0]) / 100 / l, uz = (Bq[1] - A[1]) / 100 / l, ry = -Math.atan2(uz, ux);
       const at = (s, y, w, h, m, d, edge) => box(w, h, d || TH, A[0] / 100 + ux * s - cx, y, A[1] / 100 + uz * s - cz, ry, m, edge);
-      // rasm: xona tomonidagi yuzaga, ichki uzunlik bo'yicha (burchakdan burchakkacha)
-      const tex = e.ph && e.ph.r && TX[e.ph.r]; let photo = null;
-      if (tex) {
-        const sd = side(P, e, F), c = corr(P, e, F), f0 = c[0] / 100, f1 = l - c[1] / 100, fl = Math.max(0.01, f1 - f0), mt = new T.MeshLambertMaterial({ map: tex }); mats.push(mt);
-        photo = (s0, s1, y0, y1) => { s0 = Math.max(s0, f0); s1 = Math.min(s1, f1); if (s1 - s0 < 0.001 || y1 - y0 < 0.001) return;
-          const ge = new T.PlaneGeometry(s1 - s0, y1 - y0), uv = ge.attributes.uv, U0 = (s0 - f0) / fl, U1 = (s1 - f0) / fl, L0 = sd > 0 ? U0 : 1 - U1, L1 = sd > 0 ? U1 : 1 - U0, V0 = y0 / H, V1 = y1 / H;
-          uv.setXY(0, L0, V1); uv.setXY(1, L1, V1); uv.setXY(2, L0, V0); uv.setXY(3, L1, V0); uv.needsUpdate = true;
-          const me = new T.Mesh(ge, mt), mid = (s0 + s1) / 2, nx = -uz * sd, nz = ux * sd, off = TH / 2 + 0.003;
-          me.position.set(A[0] / 100 + ux * mid - cx + nx * off, (y0 + y1) / 2, A[1] / 100 + uz * mid - cz + nz * off); me.rotation.y = ry + (sd > 0 ? 0 : Math.PI); G.add(me); };
+      // rasmlar: xona tomonidagi yuzaga, ichki uzunlik bo'yicha; har qism o'z oralig'iga (U — ichidan qaraganda chapdan)
+      const parts = (e.pp || []).filter((c) => c.r && TX[c.r]); let photo = null;
+      if (parts.length) {
+        const sd = side(P, e, F), cr = corr(P, e, F), f0 = cr[0] / 100, f1 = l - cr[1] / 100, fl = Math.max(0.01, f1 - f0), nx = -uz * sd, nz = ux * sd, off = TH / 2 + 0.003;
+        const Wp = (s, y) => [A[0] / 100 + ux * s - cx + nx * off, y, A[1] / 100 + uz * s - cz + nz * off], sOf = (U) => (sd > 0 ? f0 + U : f1 - U);
+        photo = (s0, s1, y0, y1) => parts.forEach((c) => {
+          const pa0 = (c.a0 || 0) / 100, pa1 = c.a1 > 0 ? c.a1 / 100 : fl; let U0 = sd > 0 ? s0 - f0 : f1 - s1, U1 = sd > 0 ? s1 - f0 : f1 - s0; U0 = Math.max(U0, pa0, 0); U1 = Math.min(U1, pa1, fl); if (U1 - U0 < 0.001) return;
+          const uv = (U, y) => [(U - pa0) / (pa1 - pa0), y / H], m = mat(c.r);
+          quad([Wp(sOf(U0), y1), Wp(sOf(U1), y1), Wp(sOf(U1), y0), Wp(sOf(U0), y0)], [uv(U0, y1), uv(U1, y1), uv(U1, y0), uv(U0, y0)], m);
+        });
       }
       const piece = (s0, s1, y0, y1) => { if (s1 - s0 <= 0.0005 || y1 - y0 <= 0.0005) return; at((s0 + s1) / 2, (y0 + y1) / 2, s1 - s0, y1 - y0, mW, 0, 1); if (photo) photo(s0, s1, y0, y1); };
       const ops = (e.op || []).slice().sort((p, q) => p.x - q.x); let c = -TH / 2;
@@ -556,13 +732,29 @@
       });
       if (l + TH / 2 > c) piece(c, l + TH / 2, 0, H);
     });
-    (P.R || []).forEach((r) => box(r.w / 100, r.h / 100, r.d / 100, r.x / 100 - cx, (r.s + r.h / 2) / 100, r.y / 100 - cz, -r.a, mR, 1));
+    (P.R || []).forEach((r) => box(r.w / 100, Math.min(r.h, P.H) / 100, r.d / 100, r.x / 100 - cx, r.t === 'b' ? H - Math.min(r.h, P.H) / 200 : (r.s + r.h / 2) / 100, r.y / 100 - cz, -r.a, mR, 1));
+    const CM = {}, cmat = (c) => CM[c] || (CM[c] = new T.MeshLambertMaterial({ color: new T.Color(c) })), up = new T.Vector3(0, 1, 0);
+    function seg(a, b, col) { const d = new T.Vector3().subVectors(b, a), L = d.length(); if (L < 0.002) return; const me = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, L, 6), cmat(col)); me.position.copy(a).addScaledVector(d, 0.5); me.quaternion.setFromUnitVectors(up, d.normalize()); G.add(me); return me; }
+    function dev(v, k) { const me = new T.Mesh(new T.BoxGeometry(0.08, 0.08, 0.08), cmat((PKD[k] || PKD.q)[2])); me.position.copy(v); G.add(me); return me; }
+    P.E.forEach((e) => {
+      if (!(e.cb || []).length && !(e.pt || []).length) return;
+      const A = P.P[e.a], Bq = P.P[e.b], l = len(P, e) / 100, TH = tk(P, e) / 100; if (l < 0.005) return;
+      const ux = (Bq[0] - A[0]) / 100 / l, uz = (Bq[1] - A[1]) / 100 / l, sd = side(P, e, F), cr = corr(P, e, F), g0 = cr[0] / 100, g1 = l - cr[1] / 100, nx = -uz * sd, nz = ux * sd, off = TH / 2 + 0.014;
+      const Wq = (U, y) => { const s = sd > 0 ? g0 + U / 100 : g1 - U / 100; return new T.Vector3(A[0] / 100 + ux * s - cx + nx * off, Math.min(H - 0.014, Math.max(0.014, y / 100)), A[1] / 100 + uz * s - cz + nz * off); };
+      (e.cb || []).forEach((c) => { for (let i = 1; i < c.p.length; i++) seg(Wq(c.p[i - 1][0], c.p[i - 1][1]), Wq(c.p[i][0], c.p[i][1]), KCOL[c.k] || '#475569'); });
+      (e.pt || []).forEach((q) => dev(Wq(q.q[0], q.q[1]), q.k));
+    });
+    const Cq = (x, z) => new T.Vector3(x / 100 - cx, H - 0.014, z / 100 - cz);
+    P.cc.forEach((c) => { for (let i = 1; i < c.p.length; i++) seg(Cq(c.p[i - 1][0], c.p[i - 1][1]), Cq(c.p[i][0], c.p[i][1]), KCOL[c.k] || '#475569'); });
+    P.cp.forEach((q) => dev(Cq(q.q[0], q.q[1]), q.k));
     const fl = [], ce = [], pq = parquet(T), mP = new T.MeshLambertMaterial({ map: pq, side: T.DoubleSide });
     F.forEach((f) => {
       const sh = new T.Shape(f.pts.map((k) => new T.Vector2(P.P[k][0] / 100 - cx, P.P[k][1] / 100 - cz)));
       const g1 = new T.ShapeGeometry(sh); g1.rotateX(Math.PI / 2); const m1 = new T.Mesh(g1, mP); m1.position.y = 0.002; G.add(m1); fl.push(m1);
       const m2 = new T.Mesh(g1.clone(), mC); m2.position.y = H; G.add(m2); ce.push(m2);
     });
+    P.C.forEach((c) => { if (!c.r || !TX[c.r]) return; const y = H - 0.004, Q = (x, z) => [x / 100 - cx, y, z / 100 - cz];
+      ce.push(quad([Q(c.x0, c.y0), Q(c.x1, c.y0), Q(c.x1, c.y1), Q(c.x0, c.y1)], [[0, 1], [1, 1], [1, 0], [0, 0]], mat(c.r))); });
     if (!F.length) { const gp = new T.Mesh(new T.PlaneGeometry(span + 2, span + 2), new T.MeshLambertMaterial({ color: 0xcbd5e1 })); gp.rotation.x = -Math.PI / 2; G.add(gp); }
     const cam = new T.PerspectiveCamera(55, 1, 0.03, 300);
     const st = { th: 0.8, ph: 0.75, d: span * 1.6, tx: 0, tz: 0, yaw: 0, pit: 0, ex: 0, ez: 0 };
@@ -590,7 +782,7 @@
     const pu = (e) => { pp.delete(e.pointerId); pd = 0; const v = [...pp.values()]; if (v.length) last = v[0]; };
     cvs.addEventListener('pointerup', pu); cvs.addEventListener('pointercancel', pu);
     cvs.addEventListener('wheel', (e) => { e.preventDefault(); if (o.ins) { const k = e.deltaY < 0 ? 0.3 : -0.3; st.ex += Math.sin(st.yaw) * k; st.ez -= Math.cos(st.yaw) * k; } else st.d = Math.max(1, Math.min(80, st.d * (e.deltaY < 0 ? 0.88 : 1.14))); place(); }, { passive: false });
-    o.dispose = function () { ro.disconnect(); sc.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); pq.dispose(); Object.values(TX).forEach((t) => t.dispose()); R.dispose(); try { R.forceContextLoss(); } catch (x) { /* */ } };
+    o.dispose = function () { ro.disconnect(); sc.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); pq.dispose(); Object.values(TX).forEach((t) => t.dispose()); Object.values(MC).forEach((m) => m.dispose()); Object.values(CM).forEach((m) => m.dispose()); R.dispose(); try { R.forceContextLoss(); } catch (x) { /* */ } };
     r3 = o; o.reset(); rs(); ui();
   }
 })();
