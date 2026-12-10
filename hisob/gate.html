@@ -268,7 +268,7 @@ $('b1').onclick=function(){
   err('');$('b1').disabled=true;$('b1').textContent='Yuborilmoqda…';
   HK.call(phone,{act:'otp',trade:mode==='reg'?trade:'',dev:HK.dev()}).then(function(r){
     $('b1').disabled=false;$('b1').textContent='Kod olish';
-    if(r.st==='sent'){document.querySelector('label[for=cd]').textContent=r.sms?'SMS yoki Telegramga kelgan 6 xonali kod':'Telegramga kelgan 6 xonali kod';$('sentTo').textContent=r.sms?'Kod +'+phone+' raqamiga SMS bilan yuborildi.':'Kod +'+phone+' raqamining Telegramiga yuborildi.';show('p2');$('cd').value='';$('cd').focus();return}
+    if(r.st==='sent'){document.querySelector('label[for=cd]').textContent=r.sms?'SMS bilan kelgan 6 xonali kod':'Telegramga kelgan 6 xonali kod';$('sentTo').textContent=r.sms?'Kod +'+phone+' raqamiga SMS bilan yuborildi.':'Kod +'+phone+' raqamining Telegramiga yuborildi.';show('p2');$('cd').value='';$('cd').focus();return}
     if(r.st==='notg'){$('botLnk').hidden=false;return err('Bu raqamga kod yuborib bo\'lmadi: raqam botga ulanmagan. «Telegramda botni ochish» ni bosing, botda «📱 Raqamni ulashish» ni bosing va qayta urinib ko\'ring.')}
     if(r.st==='blocked')return err('Bu raqam bloklangan. Ega bilan bog\'laning.');
     err(r.msg||'Xatolik. Qayta urinib ko\'ring.')
