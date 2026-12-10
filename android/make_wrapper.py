@@ -13,21 +13,21 @@ HOST = 'muhtorxonaxrolxanov-alt.github.io'
 ND = r'C:\Loyihalar\nonvoyxona\dist'
 APPS = [
     # nomi (apk), manba, internetdagi manzil, versionCode, versionName, Android ko'prigi nomi
-    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 40, '5.0', 'Android'),
-    ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 32, '4.2', 'Android'),
-    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 39, '4.9', 'Android'),
-    ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 32, '4.2', 'Android'),
-    ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 34, '34', 'AndroidBridge'),
-    ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 33, '2.3', 'none'),
-    ('dokon-sotuvchi', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Dokon-Sotuvchi.caproj', 'dokon/sotuvchi/', 34, '2.4', 'none'),
+    ('toshkent-rahbar', ND + r'\premium-nonvoyxona.caproj', 'nonvoyxona/toshkent-rahbar/', 41, '5.1', 'Android'),
+    ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 33, '4.3', 'Android'),
+    ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 40, '5.0', 'Android'),
+    ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 33, '4.3', 'Android'),
+    ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 35, '35', 'AndroidBridge'),
+    ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 34, '2.4', 'none'),
+    ('dokon-sotuvchi', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Dokon-Sotuvchi.caproj', 'dokon/sotuvchi/', 35, '2.5', 'none'),
     # Hamyon: ovozni telefonning o'zi taniydi (Android.listen) — shuning uchun nonvoyxona Java kodi asosida
-    ('hamyon', ND + r'\premium-nonvoyxona.caproj', 'hamyon/', 5, '1.4', 'Android'),
+    ('hamyon', ND + r'\premium-nonvoyxona.caproj', 'hamyon/', 6, '1.5', 'Android'),
     # Shogird (2026-11-18): Hisob-kitob Java kodi, lekin shogird/ sahifasini ochadi — alohida ilova
-    ('shogird', r'C:\Users\user\Downloads\loyiha\cap', 'shogird/', 2, '1.1', 'AndroidBridge'),
+    ('shogird', r'C:\Users\user\Downloads\loyiha\cap', 'shogird/', 3, '1.2', 'AndroidBridge'),
     # Jarvis (2026-11-26): SHAXSIY — ichida ulanish kaliti bor, shuning uchun out/ ga emas, shaxsiy/ ga (saytga chiqmaydi)
     ('jarvis', ND + r'\premium-nonvoyxona.caproj', 'jarvis/', 3, '1.2', 'Android'),
     # Aqlcha (2026-12-04): aql va ilm o'yinlari (oyin/), egasining xotini uchun
-    ('aqlcha', ND + r'\premium-nonvoyxona.caproj', 'oyin/', 2, '1.1', 'Android'),
+    ('aqlcha', ND + r'\premium-nonvoyxona.caproj', 'oyin/', 3, '1.2', 'Android'),
 ]
 # Telefondagi nomi va belgisi (bo'lmasa — asl nomi + " (yangi)", asl belgi)
 LABEL = {'dokon-mijoz': '222 Aksessuar', 'dokon-sotuvchi': '222 Aksessuar Sotuvchi', 'hamyon': 'Hamyon', 'shogird': 'Shogird', 'jarvis': 'Jarvis', 'aqlcha': 'Aqlcha'}
@@ -70,28 +70,17 @@ CLIENT = r'''
 
 # 2026-12-06: pastdagi ortiqcha polosa — telefon tugmalari joyi endi sahifaning pastki rangida (ko'rinmaydi)
 NVBAR = r"""
-    static final String NV_BJS = "(function(){try{var e=document.elementFromPoint(innerWidth/2,innerHeight-2);while(e){var c=getComputedStyle(e).backgroundColor;if(c&&c!='transparent'&&!/,\\s*0\\)$/.test(c))return c;e=e.parentElement}return getComputedStyle(document.body).backgroundColor}catch(x){return ''}})()";
-    android.view.View nvBar; android.webkit.WebView nvW; int nvBc = 1; final android.os.Handler nvH = new android.os.Handler(android.os.Looper.getMainLooper());
-    void nvBarInit(android.webkit.WebView w) { nvW = w; nvH.post(new Runnable() { public void run() {
-        try {
-            android.widget.FrameLayout cf = (android.widget.FrameLayout) findViewById(android.R.id.content);
-            nvBar = new android.view.View(MainActivity.this);
-            cf.addView(nvBar, new android.widget.FrameLayout.LayoutParams(-1, 0, android.view.Gravity.BOTTOM));
-            nvBar.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
-                public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets i) {
-                    int b = android.os.Build.VERSION.SDK_INT >= 30 ? i.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom : i.getSystemWindowInsetBottom();
-                    android.view.ViewGroup.LayoutParams lp = v.getLayoutParams(); if (lp.height != b) { lp.height = b; v.setLayoutParams(lp); }
-                    return i; } });
-            cf.requestApplyInsets();
-            nvH.postDelayed(nvTick, 300);
-        } catch (Exception e) {} } }); }
-    final Runnable nvTick = new Runnable() { public void run() {
-        try { if (nvW != null && nvBar != null) nvW.evaluateJavascript(NV_BJS, new android.webkit.ValueCallback<String>() { public void onReceiveValue(String v) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)\\D+(\\d+)\\D+(\\d+)").matcher(String.valueOf(v));
-            if (m.find()) { int c = 0xFF000000 | (Integer.parseInt(m.group(1)) << 16) | (Integer.parseInt(m.group(2)) << 8) | Integer.parseInt(m.group(3));
-                if (c != nvBc) { nvBc = c; nvBar.setBackgroundColor(c);
-                    if (android.os.Build.VERSION.SDK_INT >= 26) { android.view.View d = getWindow().getDecorView(); int f = d.getSystemUiVisibility(); if (android.graphics.Color.luminance(c) > .5f) f |= 0x10; else f &= ~0x10; d.setSystemUiVisibility(f); } } } } }); } catch (Exception e) {}
-        nvH.postDelayed(this, 700); } };
+    /* 2026-12-10 (egasi): ilova TO'LIQ EKRANDA — pastdagi telefon tugmalari chizig'i (ko'k polosa) yashiriladi; pastdan surilsa vaqtincha chiqadi va o'zi yo'qoladi */
+    android.webkit.WebView nvW; final android.os.Handler nvH = new android.os.Handler(android.os.Looper.getMainLooper());
+    void nvHide() { try {
+        android.view.Window w = getWindow();
+        if (android.os.Build.VERSION.SDK_INT >= 30) { w.setDecorFitsSystemWindows(true); android.view.WindowInsetsController c = w.getInsetsController();
+            if (c != null) { c.hide(android.view.WindowInsets.Type.navigationBars()); c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); } }
+        else { w.getDecorView().setSystemUiVisibility(0x00000002 | 0x00001000 | 0x00000100); }
+    } catch (Exception e) {} }
+    void nvBarInit(android.webkit.WebView w) { nvW = w; nvH.post(new Runnable() { public void run() { nvHide(); } }); nvH.postDelayed(nvTick, 1500); }
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) nvHide(); }
+    final Runnable nvTick = new Runnable() { public void run() { if (hasWindowFocus()) nvHide(); nvH.postDelayed(this, 2500); } };
 """
 
 
