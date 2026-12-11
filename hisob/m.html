@@ -32,7 +32,7 @@ th:first-child,td:first-child{text-align:left}.row{display:flex;justify-content:
 .ifr{width:100%;height:70vh;border:0;border-radius:14px;background:#fff;margin-top:8px}
 .lst{display:block;width:100%;text-align:left;border:0;border-radius:16px;padding:16px;margin:10px 0;background:var(--card);color:var(--text);font-size:18px;font-weight:800;box-shadow:0 1px 4px rgba(15,23,42,.08)}.lst small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:3px}.lst:after{content:'›';float:right;font-size:24px;line-height:18px;color:var(--muted)}
 .bk{border:0;background:none;color:var(--acc);font-size:16px;font-weight:700;padding:10px 0}
-details.bzd{border-bottom:1px solid var(--line)}details.bzd summary{list-style:none;display:flex;justify-content:space-between;gap:8px;padding:11px 0;cursor:pointer;font-size:15px}details.bzd summary::-webkit-details-marker{display:none}details.bzd summary span:before{content:'▸ ';color:var(--acc)}details.bzd[open] summary span:before{content:'▾ '}details.bzd table{margin-bottom:8px}
+details.bzd{border-bottom:1px solid var(--line)}details.bzd summary{list-style:none;display:flex;justify-content:space-between;gap:8px;padding:11px 0;cursor:pointer;font-size:15px}details.bzd summary::-webkit-details-marker{display:none}details.bzd[open] summary span:not(.sr):before{content:'▾ '}details.bzd table{margin-bottom:8px}details.bzd summary span:not(.sr):before{content:'▸ ';color:var(--acc)}details.bzd summary .sr:before{content:none!important}details.bzd summary .sr{display:flex;align-items:center;gap:8px;white-space:nowrap}.phb{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 9px;font:600 13px system-ui;color:#111}
 .vd{position:relative;border-radius:12px;overflow:hidden;background:#0f172a;margin-top:8px;aspect-ratio:9/16;max-height:70vh;display:flex;align-items:center;justify-content:center}.vd video,.vd iframe{width:100%;height:100%;border:0;display:block}.vd button{border:0;border-radius:30px;background:#fff;color:#111;font-size:17px;font-weight:800;padding:14px 22px}
 </style></head><body><main id="app"><div class="ld">⏳ Yuklanmoqda…</div></main>
 <script>
@@ -97,7 +97,7 @@ async function openSub(v){
 }
 window.addEventListener('popstate',()=>{if(document.getElementById('phv')||sub===null)return;sub=null;draw()});
 async function after(){
-  const pb=$('#bzph');if(pb)pb.onclick=bzPh;
+  app.querySelectorAll('[data-bzp]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();bzPh(+b.dataset.bzp)});
   app.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>openSub(b.dataset.sub));
   app.querySelectorAll('[data-vd]').forEach(b=>b.onclick=()=>playV(b));
   if(tab!==0||sub===null)return;
@@ -107,7 +107,7 @@ async function after(){
   if(sub!=='s'){const i=+sub,el=$('#v3_'+i);if(el&&D.rm[i])try{await need3();x3.push(await X3(el,D.rm[i],img))}catch(e){el.innerHTML='<div class="hint" style="padding:20px">3D ochilmadi: '+esc(e.message)+'</div>'}}
 }
 /* Bozorlik ro'yxatining haqiqiy rasmi (usta rasmga olgan ro'yxat/chek) — butun ekranda */
-function bzPh(){const L=[];(D.bz||[]).forEach(x=>(x.ph||[]).forEach(p=>L.push([p,x.date])));
+function bzPh(k){const L=[];(D.bz||[]).forEach((x,j)=>{if(k==null||k===j)(x.ph||[]).forEach(p=>L.push([p,x.date]))});
   const v=document.createElement('div');v.id='phv';v.style.cssText='position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);overflow:auto;padding:56px 10px 24px;-webkit-overflow-scrolling:touch';
   v.innerHTML='<button id="phx" aria-label="Yopish" style="position:fixed;top:10px;right:10px;z-index:21;border:0;border-radius:20px;background:#fff;color:#111;font-size:16px;font-weight:700;padding:9px 16px">✕ Yopish</button>'+
     L.map(p=>'<div style="max-width:720px;margin:0 auto 14px">'+(L.length>1&&p[1]?'<div style="color:#cbd5e1;font-size:14px;margin:0 0 6px">📅 '+esc(p[1])+'</div>':'')+'<img data-img="'+esc(p[0])+'" alt="Bozorlik ro\'yxati rasmi" style="display:block;width:100%;border-radius:10px;background:#1e293b;min-height:200px"></div>').join('');
@@ -122,9 +122,12 @@ function vHisob(){
   let h='<div class="card sum3"><div class="r"><span>Jami summa</span><b>'+f(c.total)+'</b></div><div class="r g"><span>Olingan</span><b>'+f(c.got)+'</b></div><div class="r '+(L>0?'q':'g')+'"><span>'+(L>=0?'Qolgan':'Ortiqcha olingan')+'</span><b>'+f(Math.abs(L))+'</b></div></div>';
   h+='<div class="card"><h3>💵 Olingan pullar</h3>'+((D.rc||[]).length?D.rc.map(x=>'<div class="row"><span>📅 '+esc(x.date)+(x.n?' · '+esc(x.n):'')+'</span><b style="color:var(--ok)">'+f(x.a)+'</b></div>').join(''):'<div class="hint">Hali pul olinmagan</div>')+'</div>';
   if((D.it||[]).length)h+='<div class="card"><h3>🔧 Qilingan ishlar</h3><table><tr><th>Ish</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr>'+D.it.map(i=>'<tr><td>'+esc(i.d)+'</td><td>'+esc(i.q)+'</td><td>'+fn(i.p)+'</td><td><b>'+fn(i.q*i.p)+'</b></td></tr>').join('')+'</table><div class="row" style="margin-top:6px"><b>Ishlar jami</b><b>'+f(c.work)+'</b></div></div>';
-  if((D.bz||[]).length)h+='<div class="card"><h3>🛒 Bozorlik</h3><div class="hint">Ro\'yxatni ko\'rish uchun ustiga bosing.</div>'+D.bz.map(x=>'<details class="bzd"><summary><span>📅 '+esc(x.date)+' · '+(x.it||[]).length+' ta tovar</span><b>'+f(x.a||(x.it||[]).reduce((n,i)=>n+(+i.s||0),0))+'</b></summary><table><tr><th>Tovar</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr>'+(x.it||[]).map(i=>'<tr><td>'+esc(i.n)+'</td><td>'+esc(i.q)+'</td><td>'+fn(i.p)+'</td><td><b>'+fn(i.s)+'</b></td></tr>').join('')+'</table></details>').join('')+'<div class="row" style="margin-top:6px"><b>Bozorlik jami</b><b>'+f(c.bz)+'</b></div>'+(D.bz.some(x=>(x.ph||[]).length)?'<button class="btn s" id="bzph">📷 Haqiqiy rasmi</button>':'')+'</div>';
-  const X=D.xr||[],G=[];X.forEach(x=>{let r=G.find(q=>q.l===x.l);if(!r)G.push(r={l:x.l,a:0});r.a+=+x.a||0});
-  if(X.length)h+='<div class="card"><h3>💸 Xarajatlar</h3>'+X.map(x=>'<div class="row"><span>'+esc(x.l)+'<br><small style="color:var(--muted,#64748b)">📅 '+esc(x.date)+(x.n?' · '+esc(x.n):'')+'</small></span><b>'+f(x.a)+'</b></div>').join('')+'<div class="row"><span><b>Xarajatlar jami</b></span><b>'+f(c.xr)+'</b></div></div>';
+  /* 2026-12-11 egasi: «💸 Xarajatlar» — har bozorlik «🛒 Bozorlik — summa [📷 Rasm]», bosilsa ro'yxati; obed/yo'l… turi bo'yicha «🍽 Obed uchun · 3 marta — summa», bosilsa hammasi */
+  const X=D.xr||[],G=[];X.forEach(x=>{let r=G.find(q=>q.l===x.l);if(!r)G.push(r={l:x.l,a:0,L:[]});r.a+=+x.a||0;r.L.push(x)});
+  if((D.bz||[]).length||X.length)h+='<div class="card"><h3>💸 Xarajatlar</h3><div class="hint">Ustiga bosing — ro\'yxati ochiladi.</div>'+
+    (D.bz||[]).map((x,k)=>'<details class="bzd"><summary><span>🛒 Bozorlik <small class="hint">'+esc(x.date)+'</small></span><span class="sr">'+((x.ph||[]).length?'<button class="phb" data-bzp="'+k+'">📷 Rasm</button>':'')+'<b>'+f(x.a||(x.it||[]).reduce((n,i)=>n+(+i.s||0),0))+'</b></span></summary><table><tr><th>Tovar</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr>'+(x.it||[]).map(i=>'<tr><td>'+esc(i.n)+'</td><td>'+esc(i.q)+'</td><td>'+fn(i.p)+'</td><td><b>'+fn(i.s)+'</b></td></tr>').join('')+'</table></details>').join('')+
+    G.map(r=>'<details class="bzd"><summary><span>'+esc(r.l)+(r.L.length>1?' <small class="hint">· '+r.L.length+' marta</small>':'')+'</span><span class="sr"><b>'+f(r.a)+'</b></span></summary>'+r.L.map(x=>'<div class="row"><span>📅 '+esc(x.date)+(x.n?' · '+esc(x.n):'')+'</span><b>'+f(x.a)+'</b></div>').join('')+'</details>').join('')+
+    '<div class="row" style="margin-top:6px"><b>Xarajatlar jami</b><b>'+f((c.bz||0)+(c.xr||0))+'</b></div></div>';
   h+='<div class="card"><h3>🧾 Jami hisob-kitob</h3>'+((c.bz||c.xr)?'<div class="row"><span>🔧 Ishlar</span><b>'+f(c.work)+'</b></div>'+(c.bz?'<div class="row"><span>🛒 Bozorlik</span><b>'+f(c.bz)+'</b></div>':'')+G.map(g=>'<div class="row"><span>'+esc(g.l)+'</span><b>'+f(g.a)+'</b></div>').join(''):'')+'<div class="row"><span>Jami</span><b>'+f(c.total)+'</b></div><div class="row"><span>Olingan</span><b style="color:var(--ok)">'+f(c.got)+'</b></div><div class="row"><span>'+(L>=0?'Qolgan':'Ortiqcha olingan')+'</span><b style="color:'+(L>0?'var(--bad)':'var(--ok)')+'">'+f(Math.abs(L))+'</b></div></div>';
   if(D.dg)h+='<div class="card"><h3>📝 Kelishuv</h3><div class="pre">'+esc(D.dg)+'</div></div>';
   return h;
