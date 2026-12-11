@@ -384,7 +384,7 @@
     e$('plt').innerHTML = TABS.map((t) => '<button data-p="md" data-v="' + t[0] + '" class="' + (md === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('');
     e$('pl3').hidden = md !== '3d'; cv.style.visibility = md === '3d' ? 'hidden' : '';
     let h = '';
-    if (md === 'chiz') h = '<div class="hint">✏️ Barmoqni bosib, surib, qo\'yib yuboring — bitta devor. Keyingi devorni oldingisining uchidan boshlang: burchaklar o\'zi ulanadi, to\'g\'ri burchak (90°) o\'zi tekislanadi. Ichki devor mavjud devorning o\'rtasidan ham boshlanadi. Kichik do\'nglik/chuqurcha (masalan 5 sm) — kattaroq chizavering, «📏 O\'lchash» da aniq yozasiz, yoki yaqinlashtirib (ikki barmoq) chizing — yaqinda 1 sm aniqlik. Ikki barmoq — surish va kattalashtirish.</div>';
+    if (md === 'chiz') h = '<div class="plr">' + B('arop', '📱 Kamera bilan o\'lchash', 'p') + B('arin', '📥 Kamera natijasini qo\'yish') + '</div><div class="hint">✏️ Barmoqni bosib, surib, qo\'yib yuboring — bitta devor. Keyingi devorni oldingisining uchidan boshlang: burchaklar o\'zi ulanadi, to\'g\'ri burchak (90°) o\'zi tekislanadi. Ichki devor mavjud devorning o\'rtasidan ham boshlanadi. Kichik do\'nglik/chuqurcha (masalan 5 sm) — kattaroq chizavering, «📏 O\'lchash» da aniq yozasiz, yoki yaqinlashtirib (ikki barmoq) chizing — yaqinda 1 sm aniqlik. Ikki barmoq — surish va kattalashtirish.</div>';
     else if (md === 'tanla') {
       if (sel && sel.t === 'e') { const e = P.E[sel.i]; h = '<b>' + (sel.i + 1) + '-devor</b>' + wallFields(e) + '<div class="plr">' + B('lok', '✓ Saqlash', 'p') + B('addd', '🚪 Eshik') + B('addw', '🪟 Deraza') + B('edel', '🗑 Devorni o\'chirish', 'd') + '</div>' + photoBlock(sel); }
       else if (sel && sel.t === 'o') h = opPanel();
@@ -610,6 +610,26 @@
     el.querySelectorAll('[data-pimg]').forEach(async (x) => { try { x.src = await MT.img(x.dataset.pimg); } catch (y) { /* */ } });
   }
 
+  /* ---------- kamera (AR) bilan o'lchangan xona: ar.html → localStorage hk_ar yoki «ARPLAN1:…» nusxa ---------- */
+  function arParse(t) { try { t = String(t || '').trim(); if (t.indexOf('ARPLAN1:') === 0) t = decodeURIComponent(escape(atob(t.slice(8)))); const d = JSON.parse(t); return d && Array.isArray(d.P) && d.P.length >= 3 && d.H > 0 ? d : null; } catch (x) { return null; } }
+  async function arIn() {
+    let d = null; try { d = arParse(localStorage.getItem('hk_ar')); if (d && Date.now() - (d.t || 0) > 3 * 3600e3) d = null; } catch (x) { /* */ }
+    if (!d) { try { d = arParse(await navigator.clipboard.readText()); } catch (x) { /* */ } }
+    if (!d) { const t = prompt('Kamera sahifasidan nusxalangan matnni shu yerga qo\'ying (bosib turing → Вставить):', ''); if (t == null) return; d = arParse(t); }
+    if (!d) return toast('Natija topilmadi — avval «📱 Kamera bilan o\'lchash»');
+    arAdd(d); try { localStorage.removeItem('hk_ar'); } catch (x) { /* */ }
+  }
+  function arAdd(d) {
+    snap(); let ox = 0; if (P.P.length) ox = Math.max.apply(null, P.P.map((q) => q[0])) + 150;
+    const oy = P.P.length ? Math.min.apply(null, P.P.map((q) => q[1])) : 0, b = P.P.length, n = d.P.length;
+    if (!P.E.length) P.H = Math.round(d.H);
+    d.P.forEach((q) => P.P.push([Math.round(q[0] + ox), Math.round(q[1] + oy)]));
+    for (let i = 0; i < n; i++) { const a = d.P[i], c = d.P[(i + 1) % n]; P.E.push({ a: b + i, b: b + (i + 1) % n, L: Math.round(Math.hypot(c[0] - a[0], c[1] - a[1])) }); }
+    warn = solve(P); keep(); fit(); ui(); paint();
+    toast('✓ Kamera o\'lchagan xona qo\'shildi (' + n + ' devor, H ' + Math.round(d.H) + ' sm)' + (P.H !== Math.round(d.H) ? ' — shift balandligi o\'zgarmadi: ' + P.H : ''));
+  }
+  PL._t.arAdd = (d) => arAdd(d);
+
   /* ---------- bosishlar ---------- */
   function onClick(e) {
     const b = e.target.closest('[data-p]'); if (!b || !P) return; const a = b.dataset.p;
@@ -640,6 +660,8 @@
     if (a === 'pok') return photoOk();
     if (a === 'pno') { const S = PH && surf(PH.ref), c = S && S.parts[PH.j]; if (c && !c.r) { if (S.t === 'e') S.e.pp.splice(S.e.pp.indexOf(c), 1); else P.C.splice(P.C.indexOf(c), 1); keep(); ui(); } PH = null; e$('plph').hidden = true; return; }
     if (a === 'pside') { const E = P.E[sel.i]; snap(); E.sd = -side(P, E, faces(P)); keep(); toast('Rasm devorning boshqa tomoniga o\'tdi'); return ui(); }
+    if (a === 'arop') { const u = new URL('ar.html', location.href).href; if (window.Android) location.href = 'googlechrome://navigate?url=' + encodeURIComponent(u); else location.href = u; return; }
+    if (a === 'arin') return arIn();
     if (a === 'hopen') return report();
     if (a === 'ck') { CK = b.dataset.v; CE.md = 'cb'; return drawCE(); }
     if (a === 'cm') { CE.md = b.dataset.v; CE.cur = null; return drawCE(); }
