@@ -187,13 +187,13 @@ function ovPlan(){const c=D.c||{},S=[],bz=D.bz||[],X=D.xr||[],G=[];X.forEach(x=>
   if((D.it||[]).length)S.push({k:'it',c:['p2/it'],t:'🔧 Qilingan ishlar'});
   if(bz.length||X.length){S.push({k:'xr',c:['p2/xar'],t:'💸 Xarajatlar'});
     if(bz.length)S.push({k:'bz',c:['p2/bz'],t:'🛒 Bozorlik — do\'kondan olingan narsalar',op:1});
-    G.forEach((g,i)=>S.push({k:'g'+i,c:['p2/'+(CK[g.c]||'c_Boshqa')],t:g.l,op:1}))}
+    G.forEach((g,i)=>S.push({k:'g'+i,c:['p2/'+(CK[g.c]||'c_Boshqa')],t:g.l+' — ustiga bossangiz ochiladi'}))}
   if((D.rc||[]).length)S.push({k:'rc',c:['p2/rc'],t:'💵 Olingan pullar — siz bergan pullar'});
   S.push({k:'jm',c:['p2/jm'],t:'🧾 Jami hisob-kitob'});
   const L=c.left||0;S.push(L>0?{k:'jm',c:['p2/qolgan'],t:'⏳ Qolgan — hali to\'lanadigan pul'}:L<0?{k:'jm',c:['p2/ortiq'],t:'➕ Ortiqcha to\'langan'}:{k:'jm',c:['p2/yopiq'],t:'✅ Hisob yopilgan'});
   S.push({k:'end',c:['p2/oxir'],t:'📞 Savol bo\'lsa — «Usta haqida»'});return S}
-const ovGet=k=>OVB[k]||(OVB[k]=fetch('ovoz/'+k+'.mp3?v=3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)));
-function ovHl(k,on){document.querySelectorAll('[data-vk="'+k+'"]').forEach(e=>{e.classList.toggle('vhl',on);if(e.tagName==='DETAILS'){if(on){e.dataset.vo=e.open?1:0;e.open=true}else if(e.dataset.vo==='0')e.open=false}})}
+const ovGet=k=>OVB[k]||(OVB[k]=fetch('ovoz/'+k+'.mp3?v=4').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)));
+function ovHl(k,on){document.querySelectorAll('[data-vk="'+k+'"]').forEach(e=>e.classList.toggle('vhl',on))}
 function ovBar(t){let b=document.getElementById('vbar');if(!b){b=document.createElement('div');b.id='vbar';b.innerHTML='<div id="vbt"></div><button id="vbp">⏸</button><button id="vbx">⏹</button>';document.body.appendChild(b);
     b.querySelector('#vbx').onclick=ovStop;b.querySelector('#vbp').onclick=()=>{if(!AC)return;if(AC.state==='running'){AC.suspend();b.querySelector('#vbp').textContent='▶'}else{AC.resume();b.querySelector('#vbp').textContent='⏸'}}}
   b.querySelector('#vbt').textContent=t}
