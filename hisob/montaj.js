@@ -295,7 +295,7 @@
     const sh = m.sh.map((s) => { imgs.add(s.img); return { img: s.img, d: (s.d || []).map((x) => ({ x: +(+x.x).toFixed(4), y: +(+x.y).toFixed(4), w: +(+x.w || 0).toFixed(4), h: +(+x.h || 0).toFixed(4), t: x.t || '', to: x.to || '' })) }; });
     const rm = m.rm.map((r) => ({ n: r.n, W: r.W, L: r.L, H: r.H, w: (r.w || []).filter((w) => w.rimg).map((w) => { imgs.add(w.rimg); return { s: w.s, rimg: w.rimg, cb: w.cb || [], pt: w.pt || [] }; }) }));
     (P.ph || []).forEach((id) => imgs.add(id));
-    return { d: { v: 1, t: Date.now(), n: o.name, cl: o.client || '', c: { total: c.total, got: c.got, left: c.left, work: c.work, bz: c.bz, xr: c.xr || 0 }, xr: (c.xL || []).map((x) => ({ l: xLab(x), date: x.date || '', n: x.n || '', a: +x.a || 0 })),
+    return { d: { v: 1, t: Date.now(), n: o.name, cl: o.client || '', c: { total: c.total, got: c.got, left: c.left, work: c.work, bz: c.bz, xr: c.xr || 0 }, xr: (c.xL || []).map((x) => ({ l: xLab(x), c: x.cat || '', date: x.date || '', n: x.n || '', a: +x.a || 0 })), nv: (S.prof || {}).nv ? 1 : 0,
       rc: rcL(c).map((x) => ({ date: x.date || '', n: x.n || '', a: +x.a || 0 })), it: c.it.map((i) => ({ d: i.d, q: i.q, p: i.p })),
       bz: bzSort(c.bzL).map((x) => ({ date: x.date || '', a: +x.a || 0, ph: (x.ph || []).map((p) => (imgs.add(p), p)), it: (x.it || []).map((i) => ({ n: i.n, q: bzQ(i), p: +i.p || 0, s: (+i.q || 0) * (+i.p || 0) })) })),
       dg: m.dg || '', sh, rm, sxN: sx ? (sx.name || 'Shit') : '', sx: sx ? sx.S : null,
