@@ -271,7 +271,14 @@ function ask(title,fields,cb,okLabel){
   d.showModal();$('no').onclick=()=>d.close();
   $('ok').onclick=()=>{const v={};for(const x of fields)v[x.k]=$('f_'+x.k).value.trim();if(fields.some(x=>x.req&&!v[x.k]))return;d.close();cb(v);save();render()};
 }
-const oc=o=>{const it=o.items||[],rc=o.recv||[],work=sm(it.map(i=>i.q*i.p)),bzL=mzList(o),bz=sm(bzL.map(x=>+x.a||0)),total=work+bz,got=sm(rc.map(x=>+x.a||0));return{it,rc,work,bzL,bz,total,got,left:total-got}};
+/* 2026-12-11: mijoz to'laydigan boshqa xarajatlar (obed, yo'l…) bozorlikdan alohida — «🍽 Obed uchun — 50 000 so'm» bo'lib ko'rinadi (xL, xr) */
+const oc=o=>{const it=o.items||[],rc=o.recv||[],work=sm(it.map(i=>i.q*i.p)),mL=((o&&o.exp)||[]).filter(isMz),bzL=mL.filter(x=>x.cat==='Bozor'&&Array.isArray(x.it)),xL=mL.filter(x=>!(x.cat==='Bozor'&&Array.isArray(x.it))).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))),bz=sm(bzL.map(x=>+x.a||0)),xr=sm(xL.map(x=>+x.a||0)),total=work+bz+xr,got=sm(rc.map(x=>+x.a||0));return{it,rc,work,bzL,bz,xL,xr,total,got,left:total-got}};
+const XN={'Ovqat':'Obed','Yo\'l / transport':'Yo\'l (transport)','Usta / ish haqi':'Usta haqi','Asbob-uskuna':'Asbob-uskuna','Material':'Material','Boshqa':'Boshqa xarajat'};
+const xLab=x=>excIc(x.cat)+' '+(XN[x.cat]||x.cat||'Boshqa xarajat')+' uchun';
+const xGr=c=>{const g=[];c.xL.forEach(x=>{const l=xLab(x);let r=g.find(q=>q.l===l);if(!r)g.push(r={l,a:0,n:0});r.a+=+x.a||0;r.n++});return g};
+function xTab(c){return c.xL.map(x=>tx(esc(xLab(x))+'<br><small style="color:var(--muted)">📅 '+esc(x.date||'')+(x.n?' · '+esc(x.n):'')+'</small>','<b>'+f(+x.a||0)+'</b>')).join('')}
+const xCard=(c,id)=>c.xL.length?'<div class="card"'+(id?' id="'+id+'"':'')+'><h3>💸 Xarajatlar (mijoz to\'laydi)</h3>'+xTab(c)+'<div class="row" style="margin-top:6px;font-size:15px"><b>Xarajatlar jami</b><b>'+f(c.xr)+'</b></div></div>':'';
+const jBrk=c=>(c.bz||c.xr)?row('🔧 Ishlar',f(c.work))+(c.bz?row('🛒 Bozorlik',f(c.bz)):'')+xGr(c).map(g=>row(esc(g.l),f(g.a))).join(''):'';
 /* 🛒 Bozordan olingan tovarlar (2026-11-22): xarajat yozuvi cat:'Bozor', it:[{n,q,u,p}], mz:0 — mijoz to'lamaydi */
 /* 💰 2026-12-10: har xarajatdan keyin «Mijoz beradimi yoki o'zingizdanmi?» — bozor: mz:0 = o'zim; boshqa xarajat: mz:1 = mijoz beradi */
 const isMz=x=>x.cat==='Bozor'&&Array.isArray(x.it)?x.mz!==0:x.mz===1;
@@ -337,7 +344,7 @@ const rcL=c=>c.rc.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 function itTab(it,del){return'<table class="it4"><tr><th>Ish</th><th>Soni</th><th>Narxi</th><th>Jami</th>'+(del?'<th></th>':'')+'</tr>'+it.map((i,n)=>'<tr><td>'+esc(i.d)+'</td><td>'+i.q+'</td><td>'+fn(i.p)+'</td><td><b>'+fn(i.q*i.p)+'</b></td>'+(del?'<td>'+xb('data-ri="'+n+'"',i.d)+'</td>':'')+'</tr>').join('')+'</table>'}
 function bzTab(c){return bzSort(c.bzL).map(x=>(c.bzL.length>1?'<div class="hint" style="margin:10px 0 0">📅 '+esc(x.date)+'</div>':'')+'<table class="it4"><tr><th>Tovar</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr>'+(x.it||[]).map(i=>'<tr><td>'+esc(i.n)+'</td><td>'+esc(bzQ(i))+'</td><td>'+fn(+i.p||0)+'</td><td><b>'+fn((+i.q||0)*(+i.p||0))+'</b></td></tr>').join('')+'</table>').join('')}
 function rcRows(c,del){return rcL(c).map(x=>tx('📅 '+esc(x.date||'')+(x.n?' · '+esc(x.n):''),'<b class="ok">'+f(x.a)+'</b>',del?xb('data-rr="'+c.rc.indexOf(x)+'"',x.date):'')).join('')}
-const jamiC=c=>'<div class="card" id="clJ"><h3>🧾 Jami hisob-kitob</h3>'+(c.bz?row('🔧 Ishlar',f(c.work))+row('🛒 Bozorlik',f(c.bz)):'')+'<div class="row" style="font-size:16px"><b>Jami summa</b><b>'+f(c.total)+'</b></div>'+row('Olingan',f(c.got),'ok')+'<div class="row" style="font-size:18px;margin-top:4px"><b>'+(c.left<0?'Ortiqcha to\'langan':'Qolgan')+'</b><b class="'+(c.left>0?'bad':'ok')+'">'+f(Math.abs(c.left))+'</b></div></div>';
+const jamiC=c=>'<div class="card" id="clJ"><h3>🧾 Jami hisob-kitob</h3>'+jBrk(c)+'<div class="row" style="font-size:16px"><b>Jami summa</b><b>'+f(c.total)+'</b></div>'+row('Olingan',f(c.got),'ok')+'<div class="row" style="font-size:18px;margin-top:4px"><b>'+(c.left<0?'Ortiqcha to\'langan':'Qolgan')+'</b><b class="'+(c.left>0?'bad':'ok')+'">'+f(Math.abs(c.left))+'</b></div></div>';
 const topC=c=>sumC([['💼 Jami summa',f(c.total),'',1],['✅ Olingan',f(c.got),'ok'],[c.left<0?'➕ Ortiqcha to\'langan':'⏳ Qolgan',f(Math.abs(c.left)),c.left>0?'bad':'ok',1]],'hkSum');
 function invText(o){
   const c=oc(o),P=S.prof||{},sign=[P.name,P.role,P.phone].filter(Boolean).join(', ');
@@ -346,7 +353,8 @@ function invText(o){
   const rc=rcL(c);if(rc.length)t+='\n\n💵 Olingan pullar:\n'+rc.map(x=>'• '+(x.date?x.date+': ':'')+f(x.a)+(x.n?' ('+x.n+')':'')).join('\n');
   if(c.it.length)t+='\n\n🔧 Qilingan ishlar:\n'+c.it.map(i=>'• '+i.d+': '+i.q+' x '+f(i.p)+' = '+f(i.q*i.p)).join('\n')+'\nIshlar jami: '+f(c.work);
   if(c.bzL.length){t+='\n\n🛒 Bozorlik:';bzSort(c.bzL).forEach(x=>{if(c.bzL.length>1)t+='\n'+x.date+':';t+='\n'+(x.it||[]).map(i=>'• '+i.n+': '+bzQ(i)+' x '+f(+i.p||0)+' = '+f((+i.q||0)*(+i.p||0))).join('\n')});t+='\nBozorlik jami: '+f(c.bz)}
-  t+='\n\n🧾 Jami hisob-kitob:'+(c.bz?'\nIshlar: '+f(c.work)+'\nBozorlik: '+f(c.bz):'')+'\nJami summa: '+f(c.total)+'\nOlingan: '+f(c.got)+'\n'+(c.left<0?'Ortiqcha to\'langan: ':'Qolgan: ')+f(Math.abs(c.left));
+  if(c.xL.length)t+='\n\n💸 Xarajatlar:\n'+c.xL.map(x=>'• '+xLab(x)+(x.date?' ('+x.date+(x.n?', '+x.n:'')+')':x.n?' ('+x.n+')':'')+': '+f(+x.a||0)).join('\n')+'\nXarajatlar jami: '+f(c.xr);
+  t+='\n\n🧾 Jami hisob-kitob:'+((c.bz||c.xr)?'\nIshlar: '+f(c.work)+(c.bz?'\nBozorlik: '+f(c.bz):'')+xGr(c).map(g=>'\n'+g.l+': '+f(g.a)).join(''):'')+'\nJami summa: '+f(c.total)+'\nOlingan: '+f(c.got)+'\n'+(c.left<0?'Ortiqcha to\'langan: ':'Qolgan: ')+f(Math.abs(c.left));
   if(sign)t+='\n\n'+sign;
   return t;
 }
@@ -370,8 +378,9 @@ function invImage(o){
     if(rc.length){H('💵 Olingan pullar');ln(y,'#e2e5ee');rc.forEach(x=>{T(fit((x.date||'')+(x.n?' · '+x.n:''),W-pad*2-240,'400',22),pad,y+28,'400',22,'#14171f');T(f(x.a),R,y+28,'700',22,'#15803d','right');y+=40;ln(y,'#e2e5ee')})}
     if(c.it.length){H('🔧 Qilingan ishlar');tab(['Ish','Soni','Narxi','Jami'],c.it.map(i=>[i.d,i.q,i.p,i.q*i.p]));y+=6;tot('Ishlar jami',f(c.work))}
     if(c.bzL.length){H('🛒 Bozorlik');bzSort(c.bzL).forEach(x=>{if(c.bzL.length>1){T(x.date||'',pad,y+20,'600',20,'#636b7d');y+=30}tab(['Tovar','Soni','Narxi','Jami'],(x.it||[]).map(i=>[i.n,bzQ(i),+i.p||0,(+i.q||0)*(+i.p||0)]))});y+=6;tot('Bozorlik jami',f(c.bz))}
+    if(c.xL.length){H('💸 Xarajatlar');tab(['Nima uchun','Sana','','Summa'],c.xL.map(x=>[xLab(x)+(x.n?' — '+x.n:''),x.date||'','',+x.a||0]));y+=6;tot('Xarajatlar jami',f(c.xr))}
     H('🧾 Jami hisob-kitob');ln(y,'#14171f',2);y+=4;
-    if(c.bz){tot('Ishlar',f(c.work));tot('Bozorlik',f(c.bz))}
+    if(c.bz||c.xr){tot('Ishlar',f(c.work));if(c.bz)tot('Bozorlik',f(c.bz));xGr(c).forEach(g=>tot(g.l,f(g.a)))}
     tot('Jami summa',f(c.total));tot('Olingan',f(c.got),0,'#15803d');tot(c.left<0?'Ortiqcha to\'langan':'Qolgan',f(Math.abs(c.left)),1,c.left>0?'#c62828':'#15803d');
     if(sign){y+=14;T(fit(sign,W-pad*2,'400',22),pad,y+22,'400',22,'#636b7d');y+=34}
     return y+pad};
@@ -458,7 +467,7 @@ function bzClient(c){if(!c.bzL.length)return'';
   return(c.it.length?'<div class="row" style="margin-top:8px"><span>Ish narxi</span><span>'+f(c.work)+'</span></div>':'')+
     '<h3 style="margin:14px 0 4px;font-size:15px">🛒 Bozordan olingan tovarlar</h3>'+bzSort(c.bzL).map(x=>(c.bzL.length>1?'<div class="hint" style="margin:6px 0 0">'+esc(x.date)+'</div>':'')+
     '<table class="inv">'+x.it.map(i=>'<tr><td>'+esc(i.n)+'<br><small style="color:var(--muted)">'+esc(bzQ(i))+' x '+f(+i.p||0)+'</small></td><td align="right">'+f((+i.q||0)*(+i.p||0))+'</td></tr>').join('')+'</table>').join('')+
-    '<div class="row" style="margin-top:6px"><span>Bozor jami</span><b>'+f(c.bz)+'</b></div>'}
+    '<div class="row" style="margin-top:6px"><span>Bozor jami</span><b>'+f(c.bz)+'</b></div>'+(c.xL.length?'<h3 style="margin:14px 0 4px;font-size:15px">💸 Xarajatlar</h3>'+xTab(c)+'<div class="row" style="margin-top:6px"><span>Xarajatlar jami</span><b>'+f(c.xr)+'</b></div>':'')}
 function bzTot(){return sm(BZD.it.map(bzSumR))}
 function bzView(){
   const nm=ecur==='g'?'📦 Umumiy (obyektsiz)':esc((S.objects.find(x=>x.id===ecur)||{}).name),t=bzTot(),np=BZD.it.filter(r=>r.n&&!bzNum(r.p)).length;
@@ -542,7 +551,7 @@ function objView(){
     '<div class="card" id="clRc"><h3>💵 Olingan pullar</h3>'+(c.rc.length?rcRows(c):'<div class="hint">Hali pul olinmagan</div>')+'</div>'+
     (c.it.length?'<div class="card" id="clIt"><h3>🔧 Qilingan ishlar</h3>'+itTab(c.it)+'<div class="row" style="margin-top:6px;font-size:15px"><b>Ishlar jami</b><b>'+f(c.work)+'</b></div></div>':'')+
     (c.bzL.length?'<div class="card" id="clBz"><h3>🛒 Bozorlik</h3>'+bzTab(c)+'<div class="row" style="margin-top:6px;font-size:15px"><b>Bozorlik jami</b><b>'+f(c.bz)+'</b></div></div>':'')+
-    jamiC(c)+
+    xCard(c,'clXr')+jamiC(c)+
     '<div class="card"><h3>Mijozga yuborish</h3>'+(o.phone?row('Mijoz telefoni','<b>'+esc(o.phone)+'</b>'):'<div class="hint">Mijoz telefoni kiritilmagan. «Mijozni tahrirlash» orqali qo\'shing.</div>')+
     (o.phone?'<div class="acts"><button class="b" data-a="copyph">Raqamni nusxalash</button></div>':'')+
     '<div class="msgbox">'+esc(txt)+'</div></div>';
@@ -552,6 +561,7 @@ function objView(){
   fd('o_it','🔧 Ishlar',c.it.length?c.it.length+' xil · '+f(c.work):'yo\'q',c.it.length?itTab(c.it,1):'<div class="hint" style="margin-top:8px">Pastdagi ＋ ni bosing → «🔌 Tochka», «⚡ Shit yig\'ish» yoki «🛠 Boshqa ish».</div>',1)+
   fd('o_rc','💵 Olingan pullar',c.rc.length?f(c.got):'yo\'q',c.rc.length?rcRows(c,1):'<div class="hint" style="margin-top:8px">«+ Olingan pul» bilan yozasiz.</div>',1)+
   (c.bzL.length?fd('o_bz','🛒 Bozorlik (mijoz to\'laydi)',f(c.bz),bzTab(c)+'<div class="acts"><button class="b" data-eo="'+o.id+'" data-go4="1">✏️ Bozorlik ro\'yxatini ochish</button></div>',0):'')+
+  (c.xL.length?fd('o_xr','💸 Xarajatlar (mijoz to\'laydi)',f(c.xr),xTab(c)+'<div class="acts"><button class="b" data-eo="'+o.id+'" data-go4="1">💸 Xarajatlarni ochish</button></div>',0):'')+
   (own.length?fd('o_ex','💸 O\'z xarajatlarim',f(expSum(own)),'<div class="hint" style="margin:6px 0">Mijozga ko\'rinmaydi</div>'+expByCat(own)+'<div class="acts"><button class="b" data-eo="'+o.id+'" data-go4="1">💸 Xarajatlarni ochish</button></div>',0):'')+
   ((o.exp||[]).length?'<div class="card">'+row('Hamma xarajat',f(es),'bad')+row('Olingan pul − xarajat',f(c.got-es),c.got-es>=0?'ok':'bad')+'</div>':'')+
   (ow?'<div class="card">'+ow+'</div>':'');
@@ -1155,7 +1165,7 @@ setInterval(()=>{const now=Date.now();let seen={};try{seen=JSON.parse(localStora
       { sel: '[data-rm="plan"]', h: '🗓 Ertangi kunni rejalash', d: 'Kechqurun ertangi ishlarni birma-bir yozib chiqasiz: sana o’zi ertaga bo’ladi. Har biriga vaqt va obyekt tanlang. Ertasi kuni har ishdan 1 soat oldin Telegramga «⏰ Bugun — …» xabari keladi.' },
       { sel: '[data-rm="v"]', h: 'Bugun · Ertaga · Keyingi · Bajarilgan', d: 'Rejalarni ko’rish: «Bugun» — bugungi ishlar (o’tib ketgan, bajarilmaganlari ham tepada qizil sarlavha bilan), «Ertaga» — ertangi, «Keyingi» — 30 kungacha kun-kun bo’lib, «Bajarilgan» — oxirgi 7 kunda ✅ qilinganlar. Ishni bosing — tahrirlash yoki 🗑 o’chirish.' },
       { sel: '#t4', h: '💸 Xarajatlar', d: 'Rasxodlaringizni yozib borasiz. Obyektni (yoki «📦 Umumiy») bosing, turini tanlang — 🧱 Material, 🚕 Yo’l, 🍽 Ovqat, 🔧 Asbob, 👷 Usta, 📦 Boshqa — summani yozib «Saqlash». Xarajat obyekt sahifasida, Hisobotda va «O’zimga qolgan»da hisoblanadi. Mijozga ko’rsatiladigan hisobda chiqmaydi.' },
-      { sel: '#t4', h: '🧾 Kim beradi?', d: 'Obyektga har qanday xarajat yoki bozorlik yozganingizdan keyin ilova so‘raydi: «🧾 Mijoz beradi» yoki «💼 O‘zimdan». «Mijoz beradi» ni bossangiz, summa mijoz to‘laydigan pulga qo‘shiladi va mijozga ko‘rsatiladigan hisobda chiqadi. «O‘zimdan» — o‘z xarajatingiz, mijozga ko‘rinmaydi. Keyin o‘zgartirmoqchi bo‘lsangiz, yozuv ostidagi «🧾 / 💼 ⇄» tugmasini bosing.' },
+      { sel: '#t4', h: '🧾 Kim beradi?', d: 'Obyektga har qanday xarajat yoki bozorlik yozganingizdan keyin ilova so‘raydi: «🧾 Mijoz beradi» yoki «💼 O‘zimdan». «Mijoz beradi» ni bossangiz, summa mijoz to‘laydigan pulga qo‘shiladi va mijozga ko‘rsatiladigan hisobda chiqadi — nima uchunligi bilan: masalan «🍽 Obed uchun — 40 000 so‘m», «🚕 Yo‘l (transport) uchun — 30 000 so‘m» (mijoz sahifasi, xabar matni va rasmda alohida «💸 Xarajatlar» bo‘limi). «O‘zimdan» — o‘z xarajatingiz, mijozga ko‘rinmaydi. Keyin o‘zgartirmoqchi bo‘lsangiz, yozuv ostidagi «🧾 / 💼 ⇄» tugmasini bosing.' },
       { sel: '.bzbig', h: '🛒 Bozordan olingan tovarlar', d: 'Bozordan material olsangiz shu yerga yozasiz. Bosing → «📷 Rasmga olish» (chek, nakladnoy yoki qo‘lda yozilgan qog‘oz) — sun’iy intellekt rasmni o‘qib, har bir tovarni nomi, soni va 1 dona narxi bilan ro‘yxat qiladi, summani o‘zi hisoblaydi (10–30 soniya). «🖼 Rasm tanlash» — galereyadagi rasm (bir nechtasini birdan tanlasa bo‘ladi). «✍️ Matndan» — har qatorga bitta tovar yozasiz, masalan «rozetka 5 ta 25 ming». Ro‘yxatni tekshiring: noto‘g‘ri bo‘lsa katakni bosib to‘g‘rilang, «✕» — qatorni o‘chirish, «+ Qator qo‘shish» — qo‘lda qo‘shish. Narxi yozilmagan tovar qizil ramkada. Oxirida «✓ Saqlash». Olingan rasm ham saqlanadi: mijozga yuborilgan havolada bozorlik ro‘yxati tagida «📷 Haqiqiy rasmi» chiqadi — mijoz bossa, siz rasmga olgan ro‘yxatni ko‘radi. Keraksiz rasmni «✕» bilan olib tashlaysiz.' },
       { sel: '.bzmz', h: '🏠 Mijoz to‘laydi', d: 'Belgi qo‘yilgan bo‘lsa (odatda shunday), bozor ro‘yxati uy egasiga yuboriladigan hisobda («Mijozga ko‘rsatish», rasm va matn) alohida «🛒 Bozordan olingan tovarlar» bo‘limi bo‘lib chiqadi: har bir tovar, soni, narxi va «Bozor jami». Bu summa «Jami narx» va «Qolgan pul»ga qo‘shiladi. Belgini olib tashlasangiz — faqat o‘zingizning xarajatingiz bo‘lib qoladi.' },
       { sel: '[data-ecat]', h: '⚡ Tez yozish', d: 'Turini bosing — oyna o’sha tur bilan ochiladi, faqat summani yozasiz. Noto’g’ri yozilganini ✕ bilan o’chirasiz.' },
