@@ -149,7 +149,7 @@ function vUsta(){
   let h='<div class="card" style="text-align:center"><div style="font-size:54px">👷</div><h3 style="font-size:21px;margin:4px 0">'+esc(P.name||'Usta')+'</h3><div class="hint">'+esc([P.role,P.yr?P.yr+' yillik tajriba':''].filter(Boolean).join(' · '))+'</div>'+
     (ph?'<a class="btn" href="tel:'+esc(ph)+'">📞 Qo\'ng\'iroq qilish · '+esc(P.phone)+'</a>':'')+(tg?'<a class="btn s" href="https://t.me/'+encodeURIComponent(tg)+'" target="_blank" rel="noopener">✈️ Telegram</a>':'')+(ig?'<a class="btn s" href="https://instagram.com/'+encodeURIComponent(ig)+'" target="_blank" rel="noopener">📸 Instagram</a>':'')+'</div>';
   /* 2026-12-11: mijozga qulaylik — yangi ish buyurtmasi (tayyor xabar bilan) va ustani tanishlarga tavsiya qilish */
-  if(ph||tg)h+='<div class="card" id="nwc"><h3>🤝 Yana usta kerakmi?</h3><button class="btn" id="nwb">🛠 Yangi ish buyurtma qilish</button><div id="nwf" hidden><div class="hint" style="margin:8px 0 6px">Nima kerak? (bir nechtasini tanlang)</div><div class="chips">'+
+  if(ph||tg)h+='<div class="card" id="nwc"><h3>🤝 Yana usta kerakmi?</h3><button class="btn" id="nwb">📩 Ustaga murojaat</button><div id="nwf" hidden><div class="hint" style="margin:8px 0 6px">Nima kerak? (bir nechtasini tanlang)</div><div class="chips">'+
     ['🔌 Rozetka','💡 Chiroq','⚡ Shit','〰 Kabel tortish','🛠 Ta\'mirlash','❓ Boshqa'].map(x=>'<button class="chip" data-ch="'+esc(x)+'">'+x+'</button>').join('')+'</div>'+
     '<textarea id="nwt" rows="2" placeholder="Qisqacha yozing (ixtiyoriy): qayerda, qachon…" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px;font:15px system-ui"></textarea>'+
     (tg?'<button class="btn" id="nwtg">✈️ Telegram orqali yuborish</button>':'')+(ph?'<button class="btn s" id="nwsm">💬 SMS bilan yuborish</button>':'')+'</div>'+
@@ -192,7 +192,7 @@ function ovPlan(){const c=D.c||{},S=[],bz=D.bz||[],X=D.xr||[],G=[];X.forEach(x=>
   S.push({k:'jm',c:['p2/jm'],t:'🧾 Jami hisob-kitob'});
   const L=c.left||0;S.push(L>0?{k:'jm',c:['p2/qolgan'],t:'⏳ Qolgan — hali to\'lanadigan pul'}:L<0?{k:'jm',c:['p2/ortiq'],t:'➕ Ortiqcha to\'langan'}:{k:'jm',c:['p2/yopiq'],t:'✅ Hisob yopilgan'});
   S.push({k:'end',c:['p2/oxir'],t:'📞 Savol bo\'lsa — «Usta haqida»'});return S}
-const ovGet=k=>OVB[k]||(OVB[k]=fetch('ovoz/'+k+'.mp3?v=2').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)));
+const ovGet=k=>OVB[k]||(OVB[k]=fetch('ovoz/'+k+'.mp3?v=3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)));
 function ovHl(k,on){document.querySelectorAll('[data-vk="'+k+'"]').forEach(e=>{e.classList.toggle('vhl',on);if(e.tagName==='DETAILS'){if(on){e.dataset.vo=e.open?1:0;e.open=true}else if(e.dataset.vo==='0')e.open=false}})}
 function ovBar(t){let b=document.getElementById('vbar');if(!b){b=document.createElement('div');b.id='vbar';b.innerHTML='<div id="vbt"></div><button id="vbp">⏸</button><button id="vbx">⏹</button>';document.body.appendChild(b);
     b.querySelector('#vbx').onclick=ovStop;b.querySelector('#vbp').onclick=()=>{if(!AC)return;if(AC.state==='running'){AC.suspend();b.querySelector('#vbp').textContent='▶'}else{AC.resume();b.querySelector('#vbp').textContent='⏸'}}}
