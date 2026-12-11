@@ -1,0 +1,19 @@
+{
+"salom": "Assalomu alaykum! Keling, hisob-kitobingizni birga ko'rib chiqamiz. Hammasi juda oddiy.",
+"sum": "Eng tepada — umumiy summa, siz bergan pul va qolgan pul. Hammasi bir qarashda ko'rinib turadi.",
+"rc": "«Olingan pullar» — siz qachon va qancha pul berganingiz, sanasi bilan yozilgan.",
+"it": "«Qilingan ishlar» — usta qilgan har bir ish: nechta qilingani, bittasining narxi va jami.",
+"xar": "Keyin — xarajatlar. Ya'ni ish davomida sarflangan pullar.",
+"bz": "«Bozorlik» — bu ish uchun do'kondan olingan narsalar. Ustiga bossangiz, har bir tovar va uning narxi ochiladi. «Rasm» tugmasida esa do'kon chekining haqiqiy rasmi bor.",
+"c_Ovqat": "«Obed uchun» — ish vaqtida ovqatlanishga ketgan pul. Ustiga bossangiz, har bir kuni alohida ko'rinadi.",
+"c_Yol": "«Yo'l uchun» — taksi, transport xarajatlari.",
+"c_Material": "«Material uchun» — ishga ketgan qo'shimcha materiallar.",
+"c_Asbob": "«Asbob-uskuna uchun» — shu ish uchun olingan asboblar.",
+"c_Usta": "«Usta haqi uchun» — yordamchi ustalarga berilgan haq.",
+"c_Boshqa": "Bu yerda — boshqa mayda xarajatlar.",
+"jm": "«Jami hisob-kitob» — ishlar va xarajatlar qo'shilgan umumiy hisob.",
+"qolgan": "Eng muhimi — «Qolgan». Bu siz hali to'lashingiz kerak bo'lgan pul.",
+"ortiq": "«Ortiqcha to'langan» — bu siz kerakidan ko'proq bergan pul.",
+"yopiq": "«Qolgan» nolga teng — demak, hisob to'liq yopilgan. Katta rahmat!",
+"oxir": "Savolingiz bo'lsa, «Usta haqida» bo'limidan usta bilan bemalol bog'laning. E'tiboringiz uchun rahmat!"
+}

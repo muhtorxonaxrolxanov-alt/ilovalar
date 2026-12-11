@@ -163,18 +163,19 @@ let AC=null,ovRun=0;const OVB={};
 const nC=n=>{n=Math.round(Math.abs(+n||0));if(!n)return['w/nol'];const r=[],b=Math.floor(n/1e9),m=Math.floor(n/1e6)%1000,t=Math.floor(n/1e3)%1000,u=n%1000;if(b)r.push('n/'+b,'w/milliard');if(m)r.push('n/'+m,'w/million');if(t){if(t>1)r.push('n/'+t);r.push('w/ming')}if(u)r.push('n/'+u);return r};
 const sC=n=>nC(n).concat('w/som');
 const CK={'Ovqat':'c_Ovqat',"Yo'l / transport":'c_Yol','Material':'c_Material','Asbob-uskuna':'c_Asbob','Usta / ish haqi':'c_Usta'};
-function ovPlan(){const c=D.c||{},S=[],bz=D.bz||[],X=D.xr||[],G=[];X.forEach(x=>{let r=G.find(q=>q.l===x.l);if(!r)G.push(r={l:x.l,a:0,n:0,c:x.c});r.a+=+x.a||0;r.n++});
-  S.push({k:'sum',c:['p/salom'],t:'👋 Hisob-kitobni tushuntiraman'});
-  if(c.work)S.push({k:'it',c:['p/ish'].concat(sC(c.work),['p/ish2']),t:'🔧 Qilingan ishlar uchun — '+f(c.work)});
-  if(bz.length||X.length){S.push({k:'xr',c:['p/xar'],t:'💸 Xarajatlar'});
-    if(bz.length)S.push({k:'bz',c:['p/bz'].concat(nC(bz.length),['p/bzm'],sC(c.bz),['p/bz2']),t:'🛒 Bozorlik — '+bz.length+' marta, jami '+f(c.bz),op:1});
-    G.forEach((g,i)=>S.push({k:'g'+i,c:['p/'+(CK[g.c]||'c_Boshqa')].concat(g.n>1?nC(g.n).concat('p/mv'):[],sC(g.a)),t:g.l+(g.n>1?' · '+g.n+' marta':'')+' — '+f(g.a),op:1}));
-    S.push({k:'xr',c:['p/xj'].concat(sC((c.bz||0)+(c.xr||0))),t:'💸 Xarajatlar jami — '+f((c.bz||0)+(c.xr||0))})}
-  S.push({k:'jm',c:['p/jami'].concat(sC(c.total)),t:'🧾 Jami summa — '+f(c.total)});
-  S.push({k:'rc',c:['p/olingan'].concat(sC(c.got)),t:'✅ Olingan — '+f(c.got)});
-  const L=c.left||0;S.push(L>0?{k:'sum',c:['p/qolgan'].concat(sC(L)),t:'⏳ Qolgan — '+f(L)}:L<0?{k:'sum',c:['p/ortiq'].concat(sC(-L)),t:'➕ Ortiqcha to\'langan — '+f(-L)}:{k:'sum',c:['p/yopiq'],t:'✅ Hisob yopilgan'});
-  S.push({k:'end',c:['p/oxir'],t:'📞 Savol bo\'lsa — «Usta haqida»'});return S}
-const ovGet=k=>OVB[k]||(OVB[k]=fetch('ovoz/'+k+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)));
+/* v2 (2026-12-11, egasi): summalar aytilmaydi — faqat bo'limlar nima ekani; ovoz Gemini TTS (ovoz/p2, gen_ovoz2.py) */
+function ovPlan(){const c=D.c||{},S=[],bz=D.bz||[],X=D.xr||[],G=[];X.forEach(x=>{let r=G.find(q=>q.l===x.l);if(!r)G.push(r={l:x.l,c:x.c});});
+  S.push({k:'sum',c:['p2/salom'],t:'👋 Hisob-kitobni tushuntiraman'});
+  S.push({k:'sum',c:['p2/sum'],t:'💰 Jami · Olingan · Qolgan'});
+  if((D.rc||[]).length)S.push({k:'rc',c:['p2/rc'],t:'💵 Olingan pullar — siz bergan pullar'});
+  if((D.it||[]).length)S.push({k:'it',c:['p2/it'],t:'🔧 Qilingan ishlar'});
+  if(bz.length||X.length){S.push({k:'xr',c:['p2/xar'],t:'💸 Xarajatlar'});
+    if(bz.length)S.push({k:'bz',c:['p2/bz'],t:'🛒 Bozorlik — do\'kondan olingan narsalar',op:1});
+    G.forEach((g,i)=>S.push({k:'g'+i,c:['p2/'+(CK[g.c]||'c_Boshqa')],t:g.l,op:1}))}
+  S.push({k:'jm',c:['p2/jm'],t:'🧾 Jami hisob-kitob'});
+  const L=c.left||0;S.push(L>0?{k:'sum',c:['p2/qolgan'],t:'⏳ Qolgan — hali to\'lanadigan pul'}:L<0?{k:'sum',c:['p2/ortiq'],t:'➕ Ortiqcha to\'langan'}:{k:'sum',c:['p2/yopiq'],t:'✅ Hisob yopilgan'});
+  S.push({k:'end',c:['p2/oxir'],t:'📞 Savol bo\'lsa — «Usta haqida»'});return S}
+const ovGet=k=>OVB[k]||(OVB[k]=fetch('ovoz/'+k+'.mp3?v=2').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)));
 function ovHl(k,on){document.querySelectorAll('[data-vk="'+k+'"]').forEach(e=>{e.classList.toggle('vhl',on);if(e.tagName==='DETAILS'){if(on){e.dataset.vo=e.open?1:0;e.open=true}else if(e.dataset.vo==='0')e.open=false}})}
 function ovBar(t){let b=document.getElementById('vbar');if(!b){b=document.createElement('div');b.id='vbar';b.innerHTML='<div id="vbt"></div><button id="vbp">⏸</button><button id="vbx">⏹</button>';document.body.appendChild(b);
     b.querySelector('#vbx').onclick=ovStop;b.querySelector('#vbp').onclick=()=>{if(!AC)return;if(AC.state==='running'){AC.suspend();b.querySelector('#vbp').textContent='▶'}else{AC.resume();b.querySelector('#vbp').textContent='⏸'}}}
@@ -182,10 +183,10 @@ function ovBar(t){let b=document.getElementById('vbar');if(!b){b=document.create
 function ovStop(){ovRun++;document.querySelectorAll('.vhl').forEach(e=>e.classList.remove('vhl'));document.querySelectorAll('details[data-vo="0"]').forEach(e=>e.open=false);const b=document.getElementById('vbar');if(b)b.remove();if(AC){try{AC.close()}catch(e){}AC=null;for(const k in OVB)delete OVB[k]}const vb=document.getElementById('vbtn');if(vb)vb.textContent='🔊 Hisob-kitobni ovoz bilan tushuntirish'}
 async function ovPlay(){if(AC)return ovStop();const my=++ovRun;AC=new (window.AudioContext||window.webkitAudioContext)();try{await AC.resume()}catch(e){}
   try{localStorage.setItem('m_vo',1)}catch(e){}const vb=document.getElementById('vbtn');if(vb){vb.textContent='⏹ To\'xtatish';vb.classList.remove('vnew')}
-  const S=ovPlan();S.forEach(x=>x.c.forEach(ovGet));ovBar('⏳ Ovoz yuklanmoqda…');
-  for(const st of S){if(my!==ovRun)return;let bufs;try{bufs=await Promise.all(st.c.map(ovGet))}catch(e){ovBar('⚠️ Ovoz yuklanmadi — internetni tekshiring');return}
+  const S=ovPlan();S.forEach(x=>x.c.forEach(k=>ovGet(k).catch(()=>{})));ovBar('⏳ Ovoz yuklanmoqda…');
+  for(const st of S){if(my!==ovRun)return;let bufs=await Promise.all(st.c.map(k=>ovGet(k).catch(()=>null)));bufs=bufs.filter(Boolean);
     if(my!==ovRun)return;ovBar(st.t);const el=document.querySelector('[data-vk="'+st.k+'"]');ovHl(st.k,true);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
-    let t=AC.currentTime+0.12;bufs.forEach(b=>{const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(t);t+=b.duration+0.035});
+    let t=AC.currentTime+0.12;bufs.forEach(b=>{const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(t);t+=b.duration+0.035});if(!bufs.length)t+=2.3;t+=0.25;
     await new Promise(ok=>{const w=()=>{if(my!==ovRun||!AC)return ok();if(AC.currentTime>=t+0.25)return ok();setTimeout(w,120)};w()});ovHl(st.k,false)}
   if(my===ovRun)ovStop()}
 function ovUI(){if(tab!==1||D.nv)return;const bd=document.getElementById('body');if(!bd||document.getElementById('vbtn'))return;
