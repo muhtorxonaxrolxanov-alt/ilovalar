@@ -20,7 +20,7 @@
   const fmt = (v) => String(Math.round(v));
   const m2 = (v) => v.toFixed(1).replace('.', ',') + ' m²';
   function make(n) { return { id: uid(), n: n, H: 270, T: 12, P: [], E: [], R: [], C: [], cc: [], cp: [] }; }
-  function fix(p) { if (!Array.isArray(p.R)) p.R = []; if (!Array.isArray(p.C)) p.C = []; if (!Array.isArray(p.cc)) p.cc = []; if (!Array.isArray(p.cp)) p.cp = []; p.E.forEach((e) => { if (e.ph) { e.pp = e.pp || []; if (e.ph.i) e.pp.push({ i: e.ph.i, c: e.ph.c, r: e.ph.r, a0: 0, a1: 0 }); delete e.ph; } }); if (!(p.T > 0)) p.T = 12; if (!(p.H > 0)) p.H = 270; return p; }
+  function fix(p) { if (!Array.isArray(p.R)) p.R = []; if (!Array.isArray(p.C)) p.C = []; if (!Array.isArray(p.cc)) p.cc = []; if (!Array.isArray(p.cp)) p.cp = []; if (!Array.isArray(p.sk)) p.sk = []; p.E.forEach((e) => { if (e.ph) { e.pp = e.pp || []; if (e.ph.i) e.pp.push({ i: e.ph.i, c: e.ph.c, r: e.ph.r, a0: 0, a1: 0 }); delete e.ph; } }); if (!(p.T > 0)) p.T = 12; if (!(p.H > 0)) p.H = 270; return p; }
   function sum(p) {
     fix(p); const f = faces(p), a = f.reduce((s, x) => s + x.ai, 0), m = p.E.filter((e) => e.L > 0).length;
     return p.E.length + ' devor · ' + (f.length ? f.length + ' xona · ' + m2(a) : 'xona yopilmagan') + (p.E.length ? ' · o\'lchangan ' + m + '/' + p.E.length : '');
@@ -182,6 +182,7 @@
   PL.close = function () {
     const d = e$('plv'); if (!d || d.hidden) return false;
     if (!e$('plph').hidden) { if (CE && CE.cur && CE.cur.p.length >= 2) { snap(); cAdd('cb', CE.cur); keep(); } CE = null; e$('plph').hidden = true; ui(); paint(); return true; }
+    if (window.SKAN && SKAN.close()) return true;
     if (md === '3d') { setMd('tanla'); return true; }
     d.hidden = true; stop3(); O = null; P = null; if (onEnd) onEnd(); return true;
   };
@@ -359,8 +360,8 @@
 
   /* ---------- panel ---------- */
   const B = (p, t, cls, x) => '<button class="b ' + (cls || '') + '" data-p="' + p + '"' + (x || '') + '>' + t + '</button>';
-  const TABS = [['chiz', '✏️ Chizish'], ['tanla', '✋ Tanlash'], ['d', '🚪 Eshik'], ['w', '🪟 Deraza'], ['r', '🧱 Rigel'], ['olcha', '📏 O\'lchash'], ['foto', '📷 Rasm'], ['kab', '〰 Kabel'], ['3d', '🧊 3D'], ['his', '📋 Hisobot']];
-  function setMd(m) { if (md === '3d' && m !== '3d') stop3(); md = m; sel = null; if (m === 'his') setTimeout(report, 0); if (m === 'olcha') { mi = nextM(-1); if (mi >= 0) focusE(mi); } ui(); if (m === '3d') start3(); else paint(); }
+  const TABS = [['chiz', '✏️ Chizish'], ['tanla', '✋ Tanlash'], ['d', '🚪 Eshik'], ['w', '🪟 Deraza'], ['r', '🧱 Rigel'], ['olcha', '📏 O\'lchash'], ['foto', '📷 Rasm'], ['kab', '〰 Kabel'], ['3d', '🧊 3D'], ['skan', '📡 Skan'], ['his', '📋 Hisobot']];
+  function setMd(m) { if (md === '3d' && m !== '3d') stop3(); md = m; sel = null; if (m === 'his') setTimeout(report, 0); if (m === 'skan') skLib().then(() => { if (md === 'skan') ui(); }).catch(() => {}); if (m === 'olcha') { mi = nextM(-1); if (mi >= 0) focusE(mi); } ui(); if (m === '3d') start3(); else paint(); }
   function nextM(from) { const n = P.E.length; for (let k = 1; k <= n; k++) { const i = (from + k + n) % n; if (!(P.E[i].L > 0)) return i; } return n ? -2 : -1; }
   const NUM = (id, v, ph) => '<input id="' + id + '" type="number" inputmode="decimal" step="any" value="' + (v == null ? '' : v) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + '>';
   function wallFields(e) {
@@ -405,6 +406,7 @@
     else if (md === 'olcha') h = mPanel();
     else if (md === 'foto') h = sel && (sel.t === 'e' || sel.t === 'f') ? photoBlock(sel) : '<div class="hint">📷 <b>Devor</b> rasmi — devorni bosing. <b>Shift (patalok)</b> rasmi — xonaning o\'rtasini bosing. ' + P.E.filter((e) => (e.pp || []).length).length + '/' + P.E.length + ' devorda, ' + faces(P).filter((f) => P.C.some((c) => pip(P, f.pts, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2))).length + '/' + faces(P).length + ' shiftda rasm bor.</div>';
     else if (md === 'kab') h = kabPanel();
+    else if (md === 'skan') h = skPanel();
     else if (md === 'his') h = '<div class="plr">' + B('hopen', '📋 Hisobotni ochish', 'p') + '</div><div class="hint">Har xona: maydoni, devorlari o\'lchamlari, eshik/derazalar, rasmlar, kabellar uzunligi.</div>';
     else if (md === '3d') h = '<div class="plr">' + B('ceil', (r3 && r3.ceil ? '⬛ Shiftni yashirish' : '⬜ Shiftni ko\'rsatish')) + B('ins', (r3 && r3.ins ? '🦅 Tepadan ko\'rish' : '🚶 Ichiga kirish · kabel chizish'), r3 && r3.ins ? '' : 'p') + '</div>' +
       '<div class="plr"><label>Shift balandligi (sm):</label>' + NUM('plH', P.H) + '<label>Devor qalinligi, umumiy (sm):</label>' + NUM('plT', P.T) + '</div>' +
@@ -585,8 +587,17 @@
       drawCE();
     };
   }
-  function cabTot() { const t = {}; const add = (c) => { t[c.k] = (t[c.k] || 0) + plen(c.p); }; P.E.forEach((e) => (e.cb || []).forEach(add)); P.cc.forEach(add); return t; }
-  function devTot() { const t = {}; P.E.forEach((e) => (e.pt || []).forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; })); P.cp.forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; }); return t; }
+  function cabTot() { const t = {}; const add = (c) => { t[c.k] = (t[c.k] || 0) + plen(c.p); }; P.E.forEach((e) => (e.cb || []).forEach(add)); P.cc.forEach(add); if (window.SKAN && SKAN.tot) { const k = SKAN.tot(P); Object.keys(k).forEach((x) => { t[x] = (t[x] || 0) + k[x]; }); } return t; }
+  function devTot() { const t = {}; P.E.forEach((e) => (e.pt || []).forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; })); P.cp.forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; }); if (window.SKAN && SKAN.dev) { const k = SKAN.dev(P); Object.keys(k).forEach((x) => { t[x] = (t[x] || 0) + k[x]; }); } return t; }
+  /* ---------- 📡 obyekt skani (skan.js): haqiqiy 3D, ustida montaj ---------- */
+  function skLib() { return window.SKAN ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'skan.js'; s.onload = ok; s.onerror = () => no(new Error('skan.js yuklanmadi')); document.head.appendChild(s); }); }
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function skPanel() {
+    const L = P.sk || [], mb = (b) => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    return '<div class="plr">' + B('skadd', '📥 Skan faylini qo\'yish (.glb)', 'p') + '</div>' +
+      (L.length ? L.map((s, i) => { const t = window.SKAN ? SKAN.len : null, km = (s.cb || []).reduce((a, c) => a + (t ? t(c.p) : 0), 0); return '<div class="plr" style="border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:8px"><b style="flex:1">📡 ' + esc(s.n) + '</b><span class="hint">' + mb(s.sz || 0) + ((s.cb || []).length ? ' · 〰 ' + (s.cb || []).length + ' kabel' + (km ? ' ' + mtr(km * 100) : '') : '') + ((s.pt || []).length ? ' · 🔌 ' + s.pt.length : '') + '</span>' + B('skopen', '🧊 Ochish · montaj', 'p', ' data-i="' + i + '"') + B('skdel', '🗑', 'd', ' data-i="' + i + '"') + '</div>'; }).join('') : '') +
+      '<div class="hint" style="margin-top:8px"><b>Obyektni skanerlash (haqiqiy rasmi bilan 3D):</b><br>1) Telefonga bepul <b>Scaniverse</b> ilovasini o\'rnating (Play Market / App Store\'da «Scaniverse» deb qidiring).<br>2) Ilovada «+» → <b>Mesh</b> rejimi, o\'lcham <b>Area/Large</b> (xona uchun).<br>3) Xona bo\'ylab sekin aylanib, telefonni pol, devorlar, rigellar va shiftga qaratib chiqing — qizil/qoplanmagan joy qolmasin. «Stop» → «Process» (telefonning o\'zida, internetsiz).<br>4) Tayyor skan → <b>Share / Export → GLB</b> → telefonga saqlang.<br>5) Shu yerda «📥 Skan faylini qo\'yish» → faylni tanlang → «🧊 Ochish · montaj»: ichida yuring, kabel yo\'lini, rozetka/viklyuchatelni, o\'lchovlarni chizing. Kabel uzunligi hisobotdagi jami kabelga qo\'shiladi.</div>';
+  }
   function kabPanel() {
     const t = cabTot(), d = devTot(), ks = Object.keys(t);
     return '<div class="hint">〰 Devorni bosing — o\'sha devor ustida kabel yo\'lini chizasiz; xona o\'rtasini bosing — shift (patalok) bo\'ylab. Har nuqtagacha uzunlik sm da o\'zi chiqadi, 3D da ko\'rinadi.</div>' +
@@ -645,6 +656,9 @@
     if (a === 'back') return PL.close();
     if (a === 'md') return setMd(b.dataset.v);
     if (a === 'md3') return setMd('3d');
+    if (a === 'skadd') { skLib().then(() => SKAN.pick()).then(async (f) => { if (!f) return; toast('⏳ Skan tekshirilyapti…'); try { snap(); const s = await SKAN.add(P, f); keep(); ui(); toast('✓ Skan qo\'yildi: ' + s.n); } catch (x) { hist.pop(); toast('⚠️ ' + x.message); } }).catch((x) => toast('⚠️ ' + x.message)); return; }
+    if (a === 'skopen') { const sk = P.sk[+b.dataset.i]; if (!sk) return; skLib().then(() => SKAN.open(P, sk, keep, () => { if (md === 'skan') ui(); })).catch((x) => toast('⚠️ ' + x.message)); return; }
+    if (a === 'skdel') { const i = +b.dataset.i, sk = P.sk[i]; if (!sk || !confirm('«' + sk.n + '» skani va undagi montaj o\'chirilsinmi?')) return; snap(); P.sk.splice(i, 1); keep(); ui(); skLib().then(() => SKAN.del(sk.id)).catch(() => {}); return; }
     if (a === 'mdf') return setMd('foto');
     if (a === 'fit') return md === '3d' ? (r3 && r3.reset()) : fit();
     if (a === 'undo') { if (!hist.length) return toast('Qaytaradigan narsa yo\'q'); const p = JSON.parse(hist.pop()); Object.keys(p).forEach((k) => { P[k] = p[k]; }); fix(P); sel = null; warn = []; keep(); ui(); if (md === '3d') start3(); return paint(); }
