@@ -17,7 +17,7 @@ APPS = [
     ('toshkent-hodim', ND + r'\premium-nonvoyxona-ishchi.caproj', 'nonvoyxona/toshkent-hodim/', 33, '4.3', 'Android'),
     ('namangan-rahbar', ND + r'\namangan-nonvoyxona.caproj', 'nonvoyxona/namangan-rahbar/', 40, '5.0', 'Android'),
     ('namangan-hodim', ND + r'\namangan-nonvoyxona-ishchi.caproj', 'nonvoyxona/namangan-hodim/', 33, '4.3', 'Android'),
-    ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 35, '35', 'AndroidBridge'),
+    ('hisob-kitob', r'C:\Users\user\Downloads\loyiha\cap', 'hisob/', 36, '36', 'AndroidBridge'),
     ('dokon-mijoz', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Elektr-Dokon-Mijoz.caproj', 'dokon/mijoz/', 34, '2.4', 'none'),
     ('dokon-sotuvchi', r'C:\Loyihalar\premium-xizmat\caproj\tayyor\Dokon-Sotuvchi.caproj', 'dokon/sotuvchi/', 35, '2.5', 'none'),
     # Hamyon: ovozni telefonning o'zi taniydi (Android.listen) — shuning uchun nonvoyxona Java kodi asosida
@@ -290,6 +290,24 @@ def patch_perm(gdir, name):
                 j = re.sub(r'(public class MainActivity[^{]*\{)', r'\1\n    void nvNotifPerm() { try { if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) runOnUiThread(new Runnable() { public void run() { try { requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 73); } catch (Exception e) {} } }); } catch (Exception e) {} }\n', j, count=1)
                 j = re.sub(r'(public void notifyNow\([^)]*\)\s*\{)', r'\1 nvNotifPerm();', j, count=1)
                 j = re.sub(r'(public void remind\([^)]*\)\s*\{)', r'\1 nvNotifPerm();', j, count=1)
+                open(fp, 'w', encoding='utf-8').write(j)
+
+
+def patch_cam(gdir):
+    """Hisob-kitob (2026-12-18): ilova ichida kamera — 📷 xonani 360° skanerlash (getUserMedia). Manifest CAMERA + WebView onPermissionRequest."""
+    for r_, _, fs in os.walk(os.path.join(gdir, 'app', 'src', 'main')):
+        for f in fs:
+            fp = os.path.join(r_, f)
+            if f == 'AndroidManifest.xml':
+                m = open(fp, encoding='utf-8').read()
+                if 'android.permission.CAMERA' not in m:
+                    m = m.replace('<uses-permission android:name="android.permission.INTERNET"/>', '<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.CAMERA"/>\n    <uses-feature android:name="android.hardware.camera" android:required="false"/>', 1)
+                    open(fp, 'w', encoding='utf-8').write(m)
+            if f == 'MainActivity.java':
+                j = open(fp, encoding='utf-8').read()
+                if 'nvCamRq' in j or 'new WebChromeClient() {' not in j: continue
+                j = j.replace('new WebChromeClient() {', 'new WebChromeClient() {\n            @Override public void onPermissionRequest(final android.webkit.PermissionRequest rq) { runOnUiThread(new Runnable() { @Override public void run() { try { if (checkSelfPermission("android.permission.CAMERA") == 0) rq.grant(rq.getResources()); else { nvCamRq = rq; requestPermissions(new String[]{"android.permission.CAMERA"}, 91); } } catch (Exception e) { try { rq.deny(); } catch (Exception x) {} } } }); }', 1)
+                j = re.sub(r'(public class MainActivity[^{]*\{)', lambda m_: m_.group(1) + '\n    android.webkit.PermissionRequest nvCamRq;\n    @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { super.onRequestPermissionsResult(c, p, r); if (c == 91 && nvCamRq != null) { try { if (r.length > 0 && r[0] == 0) nvCamRq.grant(nvCamRq.getResources()); else nvCamRq.deny(); } catch (Exception e) {} nvCamRq = null; } }', j, count=1)
                 open(fp, 'w', encoding='utf-8').write(j)
 
 
@@ -576,6 +594,7 @@ def build(only=None):
         if name in ('toshkent-rahbar', 'namangan-rahbar'): patch_geo(gdir)
         patch_perm(gdir, name)
         patch_bio(gdir)
+        if name in ('hisob-kitob', 'shogird'): patch_cam(gdir)
         if name in LABEL:
             sx = os.path.join(gdir, 'app', 'src', 'main', 'res', 'values', 'strings.xml')
             s = open(sx, encoding='utf-8').read()
