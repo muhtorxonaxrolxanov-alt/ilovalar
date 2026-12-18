@@ -299,7 +299,7 @@
     return { d: { v: 1, t: Date.now(), n: o.name, cl: o.client || '', c: { total: c.total, got: c.got, left: c.left, work: c.work, bz: c.bz, xr: c.xr || 0 }, xr: (c.xL || []).map((x) => ({ l: xLab(x), c: x.cat || '', date: x.date || '', n: x.n || '', a: +x.a || 0 })), nv: (S.prof || {}).nv ? 1 : 0,
       rc: rcL(c).map((x) => ({ date: x.date || '', n: x.n || '', a: +x.a || 0 })), it: c.it.map((i) => ({ d: i.d, q: i.q, p: i.p })),
       bz: bzSort(c.bzL).map((x) => ({ date: x.date || '', a: +x.a || 0, ph: (x.ph || []).map((p) => (imgs.add(p), p)), it: (x.it || []).map((i) => ({ n: i.n, q: bzQ(i), p: +i.p || 0, s: (+i.q || 0) * (+i.p || 0) })) })),
-      dg: m.dg || '', sh, rm, sxN: sx ? (sx.name || 'Shit') : '', sx: sx ? sx.S : null,
+      dg: m.dg || '', sh, rm, ar: (() => { const L = []; (m.pl || []).forEach((p) => (p.ar || []).forEach((r) => L.push({ H: r.H, P: r.P, cb: r.cb, dv: r.dv, an: r.an }))); return L.length ? L : undefined; })(), sxN: sx ? (sx.name || 'Shit') : '', sx: sx ? sx.S : null,
       pr: { name: P.name || '', role: P.role || '', phone: P.phone || '', yr: P.yr || '', ab: P.ab || '', sv: P.sv || '', tg: P.tg || '', ig: P.ig || '', ph: P.ph || [], vd: (P.vd || []).map((v) => (v.l ? { l: v.l } : { id: v.id, t: v.t, n: v.n })) }, ttl: S.title || '' }, imgs: [...imgs], vids: (P.vd || []).filter((v) => v.id) };
   }
   MT._data = (o) => data(o);

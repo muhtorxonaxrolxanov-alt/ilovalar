@@ -20,7 +20,7 @@
   const fmt = (v) => String(Math.round(v));
   const m2 = (v) => v.toFixed(1).replace('.', ',') + ' m²';
   function make(n) { return { id: uid(), n: n, H: 270, T: 12, P: [], E: [], R: [], C: [], cc: [], cp: [] }; }
-  function fix(p) { if (!Array.isArray(p.R)) p.R = []; if (!Array.isArray(p.C)) p.C = []; if (!Array.isArray(p.cc)) p.cc = []; if (!Array.isArray(p.cp)) p.cp = []; if (!Array.isArray(p.sk)) p.sk = []; if (!Array.isArray(p.pn)) p.pn = []; p.E.forEach((e) => { if (e.ph) { e.pp = e.pp || []; if (e.ph.i) e.pp.push({ i: e.ph.i, c: e.ph.c, r: e.ph.r, a0: 0, a1: 0 }); delete e.ph; } }); if (!(p.T > 0)) p.T = 12; if (!(p.H > 0)) p.H = 270; return p; }
+  function fix(p) { if (!Array.isArray(p.R)) p.R = []; if (!Array.isArray(p.C)) p.C = []; if (!Array.isArray(p.cc)) p.cc = []; if (!Array.isArray(p.cp)) p.cp = []; if (!Array.isArray(p.sk)) p.sk = []; if (!Array.isArray(p.pn)) p.pn = []; if (!Array.isArray(p.ar)) p.ar = []; p.E.forEach((e) => { if (e.ph) { e.pp = e.pp || []; if (e.ph.i) e.pp.push({ i: e.ph.i, c: e.ph.c, r: e.ph.r, a0: 0, a1: 0 }); delete e.ph; } }); if (!(p.T > 0)) p.T = 12; if (!(p.H > 0)) p.H = 270; return p; }
   function sum(p) {
     fix(p); const f = faces(p), a = f.reduce((s, x) => s + x.ai, 0), m = p.E.filter((e) => e.L > 0).length;
     return p.E.length + ' devor · ' + (f.length ? f.length + ' xona · ' + m2(a) : 'xona yopilmagan') + (p.E.length ? ' · o\'lchangan ' + m + '/' + p.E.length : '');
@@ -395,7 +395,7 @@
     e$('plt').innerHTML = TABS.map((t) => '<button data-p="md" data-v="' + t[0] + '" class="' + (md === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('');
     e$('pl3').hidden = md !== '3d'; cv.style.visibility = md === '3d' ? 'hidden' : '';
     let h = '';
-    if (md === 'chiz') h = '<div class="plr">' + B('arop', '📱 Kamera bilan o\'lchash', 'p') + B('arin', '📥 Kamera natijasini qo\'yish') + '</div><div class="hint">✏️ Barmoqni bosib, surib, qo\'yib yuboring — bitta devor. Keyingi devorni oldingisining uchidan boshlang: burchaklar o\'zi ulanadi, to\'g\'ri burchak (90°) o\'zi tekislanadi. Ichki devor mavjud devorning o\'rtasidan ham boshlanadi. Kichik do\'nglik/chuqurcha (masalan 5 sm) — kattaroq chizavering, «📏 O\'lchash» da aniq yozasiz, yoki yaqinlashtirib (ikki barmoq) chizing — yaqinda 1 sm aniqlik. Ikki barmoq — surish va kattalashtirish.</div>';
+    if (md === 'chiz') h = '<div class="plr">' + B('arop', '📱 AR: devorga qaratib o\'lchash', 'p') + B('arin', '📥 AR natijasini qo\'yish') + '</div><div class="hint">✏️ Barmoqni bosib, surib, qo\'yib yuboring — bitta devor. Keyingi devorni oldingisining uchidan boshlang: burchaklar o\'zi ulanadi, to\'g\'ri burchak (90°) o\'zi tekislanadi. Ichki devor mavjud devorning o\'rtasidan ham boshlanadi. Kichik do\'nglik/chuqurcha (masalan 5 sm) — kattaroq chizavering, «📏 O\'lchash» da aniq yozasiz, yoki yaqinlashtirib (ikki barmoq) chizing — yaqinda 1 sm aniqlik. Ikki barmoq — surish va kattalashtirish.</div>';
     else if (md === 'tanla') {
       if (sel && sel.t === 'e') { const e = P.E[sel.i]; h = '<b>' + (sel.i + 1) + '-devor</b>' + wallFields(e) + '<div class="plr">' + B('lok', '✓ Saqlash', 'p') + B('addd', '🚪 Eshik') + B('addw', '🪟 Deraza') + B('edel', '🗑 Devorni o\'chirish', 'd') + '</div>' + photoBlock(sel); }
       else if (sel && sel.t === 'o') h = opPanel();
@@ -590,8 +590,9 @@
       drawCE();
     };
   }
-  function cabTot() { const t = {}; const add = (c) => { t[c.k] = (t[c.k] || 0) + plen(c.p); }; P.E.forEach((e) => (e.cb || []).forEach(add)); P.cc.forEach(add); if (window.SKAN && SKAN.tot) { const k = SKAN.tot(P); Object.keys(k).forEach((x) => { t[x] = (t[x] || 0) + k[x]; }); } return t; }
-  function devTot() { const t = {}; P.E.forEach((e) => (e.pt || []).forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; })); P.cp.forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; }); if (window.SKAN && SKAN.dev) { const k = SKAN.dev(P); Object.keys(k).forEach((x) => { t[x] = (t[x] || 0) + k[x]; }); } return t; }
+  function cabTot() { const t = {}; const add = (c) => { t[c.k] = (t[c.k] || 0) + plen(c.p); }; P.E.forEach((e) => (e.cb || []).forEach(add)); P.cc.forEach(add); P.ar.forEach((r) => r.cb.forEach((c) => { t[c.k] = (t[c.k] || 0) + arLen(c.p); })); if (window.SKAN && SKAN.tot) { const k = SKAN.tot(P); Object.keys(k).forEach((x) => { t[x] = (t[x] || 0) + k[x]; }); } return t; }
+  const arLen = (p) => { let t = 0; for (let i = 1; i < p.length; i++) t += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1], p[i][2] - p[i - 1][2]); return t; };
+  function devTot() { const t = {}; P.E.forEach((e) => (e.pt || []).forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; })); P.cp.forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; }); P.ar.forEach((r) => r.dv.forEach((q) => { t[q.k] = (t[q.k] || 0) + 1; })); if (window.SKAN && SKAN.dev) { const k = SKAN.dev(P); Object.keys(k).forEach((x) => { t[x] = (t[x] || 0) + k[x]; }); } return t; }
   /* ---------- 📡 obyekt skani (skan.js): haqiqiy 3D, ustida montaj ---------- */
   function skLib() { return window.SKAN ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'skan.js'; s.onload = ok; s.onerror = () => no(new Error('skan.js yuklanmadi')); document.head.appendChild(s); }); }
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -601,11 +602,29 @@
   function pnRec() { pnLib().then(() => PANO.capture()).then(async (r) => { if (!r) return; const id = await MT.put(r.u); PNW = { i: id, f: r.fov };
         if (!faces(P).length) return ask('Xona o\'lchami (taxminan bo\'lsa ham)', [{ k: 'w', l: 'Eni, sm', v: 400, req: 1 }, { k: 'l', l: 'Bo\'yi, sm', v: 500, req: 1 }, { k: 'h', l: 'Balandligi, sm', v: P.H || 270, req: 1 }], (v) => { const W = +String(v.w).replace(',', '.') || 400, L = +String(v.l).replace(',', '.') || 500, Hh = +String(v.h).replace(',', '.') || 270; snap(); const b0 = P.P.length; P.P.push([0, 0], [W, 0], [W, L], [0, L]); for (let k = 0; k < 4; k++) P.E.push({ a: b0 + k, b: b0 + (k + 1) % 4, op: [], L: k % 2 ? L : W }); P.H = Math.round(Hh); keep(); pnPut(0); }, 'Saqlash');
         if (faces(P).length === 1) return pnPut(0); ui(); }).catch((x) => toast('⚠️ ' + x.message)); }
+  function arBase() { let k = 0; for (const p of (O.mt.pl || [])) { if (p === P) break; k += (p.ar || []).length; } return k; }
+  async function arQR(i) {
+    if (!O.pub) { if (!MT.publish) return toast('Havola yo\'q'); toast('⏳ Havola tayyorlanmoqda…'); try { await MT.publish(O); } catch (x) { return toast('⚠️ ' + x.message); } }
+    else if (MT.publish) MT.publish(O).catch(() => {});
+    if (!window.qrcode) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = ok; s.onerror = () => no(new Error('qrcode.js')); document.head.appendChild(s); }).catch(() => {});
+    if (!window.qrcode) return toast('⚠️ QR yasalmadi');
+    const url = (typeof SITE_HISOB === 'string' ? SITE_HISOB : 'https://muhtorxonaxrolxanov-alt.github.io/ilovalar/hisob/') + 'arx.html#v=' + O.pub + '&r=' + i;
+    const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), z = 10, c = document.createElement('canvas'); c.width = c.height = (n + 8) * z; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + 4) * z, (r + 4) * z, z, z);
+    const u = c.toDataURL('image/png'), d = document.createElement('div'); d.id = 'arqrv';
+    d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:10px;color:#fff;text-align:center';
+    d.innerHTML = '<b style="font-size:18px">🔳 ' + esc(O.name || '') + ' · ' + (i + 1) + '-xona</b><img src="' + u + '" alt="QR" style="width:min(80vw,360px);border-radius:12px;background:#fff"><div style="font-size:14px;max-width:420px">Chop etib, AR da 📌 belgilagan joyga yopishtiring. Mijoz telefon kamerasi bilan skanerlaydi → «▶ Boshlash» → QR ga qaratadi → kabellar devorda ko\'rinadi.</div><div class="plr"><a class="b p" download="QR-' + (i + 1) + '-xona.png" href="' + u + '">⬇️ Yuklab olish</a><button class="b" id="arqrs">📤 Ulashish</button><a class="b" href="' + url + '" target="_blank" rel="noopener">👁 Ochib ko\'rish</a><button class="b d" id="arqrx">✕ Yopish</button></div>';
+    document.body.appendChild(d); d.querySelector('#arqrx').onclick = () => d.remove();
+    d.querySelector('#arqrs').onclick = async () => { try { const f = new File([await (await fetch(u)).blob()], 'QR.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: url }); else if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); toast('Havola nusxalandi'); } } catch (x) { /* */ } };
+  }
   function skPanel() {
     const L = P.sk || [], mb = (b) => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
     if (PNW) return '<b>🎥 Qaysi xonada turib skanerladingiz?</b><div class="plr">' + faces(P).map((f, i) => B('pnroom', (i + 1) + '-xona · ' + (f.area / 1e4).toFixed(1).replace('.', ',') + ' m²', 'p', ' data-i="' + i + '"')).join('') + B('pnno', 'Bekor', 'd') + '</div>';
     const pv = (P.pn || []).map((q, i) => '<div class="plr" style="border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:8px"><img data-pimg="' + q.i + '" alt="" style="width:120px;height:60px;object-fit:cover;border-radius:8px"><b style="flex:1">🎥 ' + (i + 1) + '-skan</b>' + B('pn3d', '🧊 3D da ko\'rish', 'p') + B('pndel', '🗑', 'd', ' data-i="' + i + '"') + '</div>').join('');
-    return '<div class="plr">' + B('pnrec', '🎥 Xonani video bilan skanerlash', 'p') + '</div><div class="hint">Tugmani bosing — kamera video rejimida ochiladi. Xona o\'rtasida turib telefonni sekin atrofga, keyin shift va polga burasiz; ilova videodan kadrlarni o\'zi oladi va xonaning 3D siga haqiqiy rasmini o\'tqazadi (devorlar, rigellar, pol, shift). Xona chizilmagan bo\'lsa, o\'lchamini so\'raydi.</div>' + pv +
+    const AR0 = arBase(), arL = P.ar.map((r, i) => { const km = r.cb.reduce((a, c) => a + arLen(c.p), 0), n = r.P.length, Ls = r.P.map((a, j) => Math.round(Math.hypot(r.P[(j + 1) % n][0] - a[0], r.P[(j + 1) % n][1] - a[1])));
+      return '<div class="plr" style="border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:8px"><b style="flex:1">📱 ' + (i + 1) + '-xona · ' + Ls.join('×') + ' sm · 〰 ' + mtr(km) + ' · 🔌 ' + r.dv.length + '</b>' + (r.an ? B('arqr', '🔳 Mijoz uchun QR', 'p', ' data-i="' + (AR0 + i) + '"') : '<span class="hint">QR joyi belgilanmagan</span>') + B('ardel', '🗑', 'd', ' data-i="' + i + '"') + '</div>'; }).join('');
+    return '<div class="plr">' + B('arop', '📱 AR: devorga qaratib xona + kabel', 'p') + B('arin', '📥 AR natijasini qo\'yish') + '</div><div class="hint">Chrome\'da kamera ochiladi: polga, keyin har devorga qaratasiz — xona aniq o\'lchami bilan chiqadi. Kabel yo\'li, rozetka va QR yopishtiriladigan joyni belgilaysiz. Natija shu yerga 3D bo\'lib tushadi. «🔳 Mijoz uchun QR» — mijoz QR ni telefoni bilan skanerlasa, kabellar devorda haqiqiy joyida ko\'rinadi.</div>' + arL +
+      '<div class="plr" style="margin-top:10px">' + B('pnrec', '🎥 Xonani video bilan skanerlash', 'p') + '</div><div class="hint">Tugmani bosing — kamera video rejimida ochiladi. Xona o\'rtasida turib telefonni sekin atrofga, keyin shift va polga burasiz; ilova videodan kadrlarni o\'zi oladi va xonaning 3D siga haqiqiy rasmini o\'tqazadi (devorlar, rigellar, pol, shift). Xona chizilmagan bo\'lsa, o\'lchamini so\'raydi.</div>' + pv +
       '<details style="margin-top:10px"' + (L.length ? ' open' : '') + '><summary class="hint">📥 Tayyor 3D fayl (.glb) qo\'yish</summary><div class="plr">' + B('skadd', '📥 Skan faylini qo\'yish (.glb)') + '</div>' +
       (L.length ? L.map((s, i) => { const t = window.SKAN ? SKAN.len : null, km = (s.cb || []).reduce((a, c) => a + (t ? t(c.p) : 0), 0); return '<div class="plr" style="border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:8px"><b style="flex:1">📡 ' + esc(s.n) + '</b><span class="hint">' + mb(s.sz || 0) + ((s.cb || []).length ? ' · 〰 ' + (s.cb || []).length + ' kabel' + (km ? ' ' + mtr(km * 100) : '') : '') + ((s.pt || []).length ? ' · 🔌 ' + s.pt.length : '') + '</span>' + B('skopen', '🧊 Ochish · montaj', 'p', ' data-i="' + i + '"') + B('skdel', '🗑', 'd', ' data-i="' + i + '"') + '</div>'; }).join('') : '') +
       '<div class="hint" style="margin-top:8px"><b>Obyektni skanerlash (haqiqiy rasmi bilan 3D):</b><br>1) Telefonga bepul <b>Scaniverse</b> ilovasini o\'rnating (Play Market / App Store\'da «Scaniverse» deb qidiring).<br>2) Ilovada «+» → <b>Mesh</b> rejimi, o\'lcham <b>Area/Large</b> (xona uchun).<br>3) Xona bo\'ylab sekin aylanib, telefonni pol, devorlar, rigellar va shiftga qaratib chiqing — qizil/qoplanmagan joy qolmasin. «Stop» → «Process» (telefonning o\'zida, internetsiz).<br>4) Tayyor skan → <b>Share / Export → GLB</b> → telefonga saqlang.<br>5) Shu yerda «📥 Skan faylini qo\'yish» → faylni tanlang → «🧊 Ochish · montaj»: ichida yuring, kabel yo\'lini, rozetka/viklyuchatelni, o\'lchovlarni chizing. Kabel uzunligi hisobotdagi jami kabelga qo\'shiladi.</div></details>';
@@ -651,12 +670,19 @@
     if (!d) return toast('Natija topilmadi — avval «📱 Kamera bilan o\'lchash»');
     arAdd(d); try { localStorage.removeItem('hk_ar'); } catch (x) { /* */ }
   }
+  function arOff(Q, t) { // ichki yuzadan devor o'qiga: har devor t sm tashqariga
+    const n = Q.length, L = []; let A = 0; for (let i = 0; i < n; i++) { const a = Q[i], b = Q[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; } const sg = A > 0 ? 1 : -1;
+    for (let i = 0; i < n; i++) { const a = Q[i], b = Q[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ox = (b[1] - a[1]) / l * sg * t, oy = -(b[0] - a[0]) / l * sg * t; L.push([[a[0] + ox, a[1] + oy], [b[0] - a[0], b[1] - a[1]]]); }
+    return Q.map((q, i) => { const p = L[(i + n - 1) % n], c = L[i], det = p[1][0] * c[1][1] - p[1][1] * c[1][0]; if (Math.abs(det) < 1e-6) return [c[0][0], c[0][1]]; const k = ((c[0][0] - p[0][0]) * c[1][1] - (c[0][1] - p[0][1]) * c[1][0]) / det; return [Math.round(p[0][0] + p[1][0] * k), Math.round(p[0][1] + p[1][1] * k)]; });
+  }
   function arAdd(d) {
+    if (d.v === 2) { const T0 = P.T || 12, Q = arOff(d.P, T0 / 2); d = Object.assign({}, d, { P: Q, P0: d.P }); }
     snap(); let ox = 0; if (P.P.length) ox = Math.max.apply(null, P.P.map((q) => q[0])) + 150;
     const oy = P.P.length ? Math.min.apply(null, P.P.map((q) => q[1])) : 0, b = P.P.length, n = d.P.length;
     if (!P.E.length) P.H = Math.round(d.H);
     d.P.forEach((q) => P.P.push([Math.round(q[0] + ox), Math.round(q[1] + oy)]));
     for (let i = 0; i < n; i++) { const a = d.P[i], c = d.P[(i + 1) % n]; P.E.push({ a: b + i, b: b + (i + 1) % n, L: Math.round(Math.hypot(c[0] - a[0], c[1] - a[1])) }); }
+    if (d.v === 2) { P.ar.push({ id: uid(), H: d.H, P: d.P0, cb: d.cb || [], dv: d.dv || [], an: d.an || null, o: [ox, oy], t: d.t || Date.now() }); toast('✓ AR xona: ' + (d.cb || []).length + ' ta kabel, ' + (d.dv || []).length + ' ta nuqta'); }
     warn = solve(P); keep(); fit(); ui(); paint();
     toast('✓ Kamera o\'lchagan xona qo\'shildi (' + n + ' devor, H ' + Math.round(d.H) + ' sm)' + (P.H !== Math.round(d.H) ? ' — shift balandligi o\'zgarmadi: ' + P.H : ''));
   }
@@ -670,6 +696,8 @@
     if (a === 'md3') return setMd('3d');
     if (a === 'pnrec') return pnRec();
     if (a === 'pnroom') return pnPut(+b.dataset.i);
+    if (a === 'arqr') return arQR(+b.dataset.i);
+    if (a === 'ardel') { if (!confirm('AR kabellari o\'chirilsinmi? (Devorlar qoladi)')) return; snap(); P.ar.splice(+b.dataset.i, 1); keep(); return ui(); }
     if (a === 'pnno') { PNW = null; return ui(); }
     if (a === 'pn3d') return setMd('3d');
     if (a === 'pndel') { if (!confirm('Shu video skan o\'chirilsinmi?')) return; snap(); P.pn.splice(+b.dataset.i, 1); keep(); return ui(); }
@@ -701,7 +729,7 @@
     if (a === 'pok') return photoOk();
     if (a === 'pno') { const S = PH && surf(PH.ref), c = S && S.parts[PH.j]; if (c && !c.r) { if (S.t === 'e') S.e.pp.splice(S.e.pp.indexOf(c), 1); else P.C.splice(P.C.indexOf(c), 1); keep(); ui(); } PH = null; e$('plph').hidden = true; return; }
     if (a === 'pside') { const E = P.E[sel.i]; snap(); E.sd = -side(P, E, faces(P)); keep(); toast('Rasm devorning boshqa tomoniga o\'tdi'); return ui(); }
-    if (a === 'arop') { const u = new URL('ar.html', location.href).href; if (window.Android || window.AndroidBridge) location.href = 'googlechrome://navigate?url=' + encodeURIComponent(u); else location.href = u; return; }
+    if (a === 'arop') { const u = new URL('arx.html', location.href).href; if (window.Android || window.AndroidBridge) location.href = 'googlechrome://navigate?url=' + encodeURIComponent(u); else location.href = u; return; }
     if (a === 'arin') return arIn();
     if (a === 'hopen') return report();
     if (a === 'ck') { CK = b.dataset.v; CE.md = 'cb'; return drawCE(); }
@@ -911,6 +939,9 @@
         (e.cb || []).forEach((c) => one(c, c.p.map((q) => Wq(ei, q[0], q[1], c.o))));
         (e.pt || []).forEach((q) => { const k = q.o ? -1 : 1, v = Wq(ei, q.q[0], q.q[1], q.o); v.x -= k * w.nx * 0.008; v.z -= k * w.nz * 0.008; dev(v, q.k, new T.Vector3(k * w.nx, 0, k * w.nz)); }); });
       P.cc.forEach((c) => one(c, c.p.map((q) => Cq(q[0], q[1]))));
+      P.ar.forEach((r) => { const V = (q) => new T.Vector3((q[0] + r.o[0]) / 100 - cx, Math.min(H - 0.014, Math.max(0.014, q[1] / 100)), (q[2] + r.o[1]) / 100 - cz);
+        r.cb.forEach((c) => { const pts = c.p.map(V), col = KCOL[c.k] || '#475569'; for (let i = 1; i < pts.length; i++) seg(pts[i - 1], pts[i], col); if (o.lb && pts.length >= 2) { const a = pts[pts.length - 1]; lab(nm(c.k) + ' · ' + mtr(arLen(c.p)), new T.Vector3(a.x, a.y + 0.09, a.z), col); } });
+        r.dv.forEach((q) => dev(V(q.q), q.k, Math.abs(q.n[1]) > 0.5 ? undefined : new T.Vector3(q.n[0], 0, q.n[2]))); });
       P.cp.forEach((q) => { const v = Cq(q.q[0], q.q[1]); v.y = H - 0.02; ceD.push(dev(v, q.k)); });
     }
     sc.add(cam);
