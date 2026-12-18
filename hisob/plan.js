@@ -172,12 +172,13 @@
     new ResizeObserver(() => { if (!d.hidden) { size(); paint(); } }).observe(e$('plc'));
     return d;
   }
-  PL.open = function (o, i, cb) {
+  PL.open = function (o, i, cb, m0) {
     O = o; o.mt = o.mt || {}; if (!Array.isArray(o.mt.pl)) o.mt.pl = [];
     if (i == null || i < 0 || !o.mt.pl[i]) { o.mt.pl.push(make((o.mt.pl.length + 1) + '-chizma')); i = o.mt.pl.length - 1; keep(); }
     P = fix(o.mt.pl[i]); onEnd = cb; hist = []; sel = null; mi = -1; warn = []; md = P.E.length ? 'tanla' : 'chiz';
     const d = shell(); d.hidden = false; e$('plph').hidden = true; document.documentElement.style.overflow = 'hidden';
     size(); fit(); ui();
+    if (m0 === 'skan') { setMd('skan'); pnRec(); } // montajdagi «🎥 3D skan» — kamera darhol ochiladi
   };
   PL.close = function () {
     const d = e$('plv'); if (!d || d.hidden) return false;
@@ -597,6 +598,9 @@
   let PNW = null; // video skan qaysi xonaga qo'yilishini kutyapti
   function pnLib() { return window.PANO ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pano.js'; s.onload = ok; s.onerror = () => no(new Error('pano.js yuklanmadi')); document.head.appendChild(s); }); }
   function pnPut(fi) { const f = faces(P)[fi]; if (!f || !PNW) return; snap(); P.pn.push({ i: PNW.i, x: Math.round(f.c[0]), y: Math.round(f.c[1]), h: 150, a: 0, f: PNW.f }); PNW = null; keep(); toast('✓ Skan xonaga qo\'yildi'); setMd('3d'); }
+  function pnRec() { pnLib().then(() => PANO.capture()).then(async (r) => { if (!r) return; const id = await MT.put(r.u); PNW = { i: id, f: r.fov };
+        if (!faces(P).length) return ask('Xona o\'lchami (taxminan bo\'lsa ham)', [{ k: 'w', l: 'Eni, sm', v: 400, req: 1 }, { k: 'l', l: 'Bo\'yi, sm', v: 500, req: 1 }, { k: 'h', l: 'Balandligi, sm', v: P.H || 270, req: 1 }], (v) => { const W = +String(v.w).replace(',', '.') || 400, L = +String(v.l).replace(',', '.') || 500, Hh = +String(v.h).replace(',', '.') || 270; snap(); const b0 = P.P.length; P.P.push([0, 0], [W, 0], [W, L], [0, L]); for (let k = 0; k < 4; k++) P.E.push({ a: b0 + k, b: b0 + (k + 1) % 4, op: [], L: k % 2 ? L : W }); P.H = Math.round(Hh); keep(); pnPut(0); }, 'Saqlash');
+        if (faces(P).length === 1) return pnPut(0); ui(); }).catch((x) => toast('⚠️ ' + x.message)); }
   function skPanel() {
     const L = P.sk || [], mb = (b) => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
     if (PNW) return '<b>🎥 Qaysi xonada turib skanerladingiz?</b><div class="plr">' + faces(P).map((f, i) => B('pnroom', (i + 1) + '-xona · ' + (f.area / 1e4).toFixed(1).replace('.', ',') + ' m²', 'p', ' data-i="' + i + '"')).join('') + B('pnno', 'Bekor', 'd') + '</div>';
@@ -664,9 +668,7 @@
     if (a === 'back') return PL.close();
     if (a === 'md') return setMd(b.dataset.v);
     if (a === 'md3') return setMd('3d');
-    if (a === 'pnrec') { pnLib().then(() => PANO.capture()).then(async (r) => { if (!r) return; const id = await MT.put(r.u); PNW = { i: id, f: r.fov };
-        if (!faces(P).length) return ask('Xona o\'lchami (taxminan bo\'lsa ham)', [{ k: 'w', l: 'Eni, sm', v: 400, req: 1 }, { k: 'l', l: 'Bo\'yi, sm', v: 500, req: 1 }, { k: 'h', l: 'Balandligi, sm', v: P.H || 270, req: 1 }], (v) => { const W = +String(v.w).replace(',', '.') || 400, L = +String(v.l).replace(',', '.') || 500, Hh = +String(v.h).replace(',', '.') || 270; snap(); const b0 = P.P.length; P.P.push([0, 0], [W, 0], [W, L], [0, L]); for (let k = 0; k < 4; k++) P.E.push({ a: b0 + k, b: b0 + (k + 1) % 4, op: [], L: k % 2 ? L : W }); P.H = Math.round(Hh); keep(); pnPut(0); }, 'Saqlash');
-        if (faces(P).length === 1) return pnPut(0); ui(); }).catch((x) => toast('⚠️ ' + x.message)); return; }
+    if (a === 'pnrec') return pnRec();
     if (a === 'pnroom') return pnPut(+b.dataset.i);
     if (a === 'pnno') { PNW = null; return ui(); }
     if (a === 'pn3d') return setMd('3d');
@@ -699,7 +701,7 @@
     if (a === 'pok') return photoOk();
     if (a === 'pno') { const S = PH && surf(PH.ref), c = S && S.parts[PH.j]; if (c && !c.r) { if (S.t === 'e') S.e.pp.splice(S.e.pp.indexOf(c), 1); else P.C.splice(P.C.indexOf(c), 1); keep(); ui(); } PH = null; e$('plph').hidden = true; return; }
     if (a === 'pside') { const E = P.E[sel.i]; snap(); E.sd = -side(P, E, faces(P)); keep(); toast('Rasm devorning boshqa tomoniga o\'tdi'); return ui(); }
-    if (a === 'arop') { const u = new URL('ar.html', location.href).href; if (window.Android) location.href = 'googlechrome://navigate?url=' + encodeURIComponent(u); else location.href = u; return; }
+    if (a === 'arop') { const u = new URL('ar.html', location.href).href; if (window.Android || window.AndroidBridge) location.href = 'googlechrome://navigate?url=' + encodeURIComponent(u); else location.href = u; return; }
     if (a === 'arin') return arIn();
     if (a === 'hopen') return report();
     if (a === 'ck') { CK = b.dataset.v; CE.md = 'cb'; return drawCE(); }

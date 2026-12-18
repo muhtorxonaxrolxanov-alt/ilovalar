@@ -74,7 +74,7 @@
     return hdr('🏠 ' + esc(O.name)) +
       (window.PLAN ? '<div class="card"><h3>📐 Uy chizmasi → 3D</h3><div class="hint">Butun kvartira yoki uyni barmoq bilan chizasiz: devorlar, eshik, derazalar. Keyin har devorni metr bilan o\'lchab yozasiz — chizma o\'zi to\'g\'rilanadi, pol va shifti bilan 3D uy paydo bo\'ladi.</div>' +
         (m.pl || []).map((p, i) => '<button class="b opt" data-m="pl" data-i="' + i + '" style="text-align:left">📐 <b>' + esc(p.n) + '</b> · ' + PLAN.sum(p) + '</button>').join('') +
-        '<div class="acts">' + btn('pladd', '+ Yangi chizma') + '</div></div>' : '') +
+        '<div class="acts">' + btn('vskan', '🎥 3D skan (video)') + btn('pladd', '+ Yangi chizma') + '</div></div>' : '') +
       '<div class="card"><h3>🔗 Mijoz sahifasi</h3><div class="hint">Mijozga havola yuborasiz. Havolada 3 ta tugma: <b>🏠 3D va montaj</b>, <b>💰 Hisob-kitob</b>, <b>👷 Usta haqida</b>.</div>' +
       (O.pub ? '<div class="hint" style="margin-top:6px">Havola: <a href="' + PAGE + O.pub + '" target="_blank" rel="noopener">' + esc(PAGE + O.pub) + '</a>' + (O.pubT ? '<br>Oxirgi yangilangan: ' + new Date(O.pubT).toLocaleString('ru-RU').slice(0, 17) : '') + '</div>' : '') +
       '<div class="acts">' + btn('send', '📤 Mijozga yuborish', 'p') + (O.pub ? btn('pub', '🔄 Yangilash') : '') + '</div><div class="mtst" id="mtst"></div></div>' +
@@ -233,6 +233,7 @@
     if (a === 'shadd') { const L = await pick(); if (!L.length) return; const r = await shrink(L[0], 1600, 0.85), id = await imgPut(r.u); m.sh.push({ id: uid(), img: id, d: [] }); save(); go({ p: 'sh', i: m.sh.length - 1 }); return aiFind(); }
     if (a === 'sh') return go({ p: 'sh', i: +b.dataset.i });
     if (a === 'pladd' || a === 'pl') return PLAN.open(O, a === 'pl' ? +b.dataset.i : -1, draw);
+    if (a === 'vskan') return PLAN.open(O, (m.pl || []).length ? 0 : -1, draw, 'skan'); // 2026-12-19: video skan — bir bosishda kamera
     if (a === 'ai') return aiFind();
     if (a === 'shdel') return yesno('O\'chirasizmi?', 'Shit rasmi va undagi belgilar o\'chadi.', 'Ha, o\'chirish', () => { m.sh.splice(V.i, 1); save(); MT.close(); });
     if (a === 'ndel') { const s = m.sh[V.i]; s.d.splice(+b.dataset.i, 1); save(); return draw(); }
@@ -371,7 +372,7 @@
   /* ---------- obyekt kartochkasi (ilovaning obyekt ichida) ---------- */
   MT.card = function (o) {
     const m = o.mt || {}, n = (m.sh || []).length, r = (m.rm || []).length;
-    return '<button class="b opt" data-a="mt" style="text-align:left;margin:0 0 10px"><b>🏠 Montaj, shit, 3D · uy chizmasi · mijoz sahifasi</b><small style="display:block;font-weight:400;color:var(--muted);margin-top:2px">' + (n || r || m.sx || (m.pl || []).length ? [n ? '⚡ ' + n + ' shit rasmi' : '', m.sx ? '📐 sxema' : '', r ? '🧱 ' + r + ' xona' : '', (m.pl || []).length ? '📐 ' + m.pl.length + ' uy chizmasi' : '', o.pub ? '🔗 havola bor' : ''].filter(Boolean).join(' · ') : '📐 Uy chizmasi → 3D, shit rasmi, kabellar, kelishuv') + '</small></button>';
+    return '<button class="b opt" data-a="mt" style="text-align:left;margin:0 0 10px"><b>🎥 3D skan · 🏠 Montaj, shit · uy chizmasi · mijoz sahifasi</b><small style="display:block;font-weight:400;color:var(--muted);margin-top:2px">' + (n || r || m.sx || (m.pl || []).length ? [n ? '⚡ ' + n + ' shit rasmi' : '', m.sx ? '📐 sxema' : '', r ? '🧱 ' + r + ' xona' : '', (m.pl || []).length ? '📐 ' + m.pl.length + ' uy chizmasi' : '', o.pub ? '🔗 havola bor' : ''].filter(Boolean).join(' · ') : '📐 Uy chizmasi → 3D, shit rasmi, kabellar, kelishuv') + '</small></button>';
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-a="mt"]'); if (!b) return; const o = (S.objects || []).find((x) => x.id === cur); if (o) { e.stopPropagation(); MT.open(o); } }, true);
 })();
