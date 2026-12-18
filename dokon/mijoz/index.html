@@ -944,7 +944,7 @@ function draw() {
 }
 function drawTop() {
   let s = '';
-  if (S.token) { const c = cartCount(); s = '<button class="iconbtn" data-act="openCart" aria-label="Savatcha">' + I.bag + (c ? '<span class="dot">' + fmt(c) + '</span>' : '') + '</button>'; }
+  if (S.token) s = ''; // SAVAT PASTDA (2026-12-18, egasi): tepadagi savat tugmasi pastki qatorga ko'chdi
   else if (S.gating) s = '<span class="small muted" style="font-weight:700">⏳ Kirilmoqda…</span>';
   else if (S.guest) s = '<button class="btn sm pri" data-act="toAuth">Kirish</button>';
   $('#topActions').innerHTML = s;
@@ -953,9 +953,9 @@ function drawNav() {
   const n = $('#nav');
   if (!S.token) { n.hidden = true; return; }
   const act = S.orders.filter(o => ['new', 'accepted', 'onway'].includes(o.status)).length + S.queue.length;
-  const tabs = [['shop', "Do'kon", I.shop], ['orders', 'Buyurtmalarim', I.list, act], ['account', 'Hisobim', I.wallet], ['profile', 'Profil', I.user]];
+  const tabs = [['shop', "Do'kon", I.shop], ['cart', 'Savat', I.bag, cartCount() ? fmt(cartCount()) : 0], ['orders', 'Buyurtmalarim', I.list, act], ['account', 'Hisobim', I.wallet], ['profile', 'Profil', I.user]];
   n.hidden = false;
-  $('#navIn').innerHTML = tabs.map(([k, l, ic, b]) => '<button class="' + (S.tab === k && !S.view ? 'on' : '') + '" data-act="tab" data-k="' + k + '">' + ic + '<span>' + l + '</span>' + (b ? '<span class="dot">' + b + '</span>' : '') + '</button>').join('');
+  $('#navIn').innerHTML = tabs.map(([k, l, ic, b]) => '<button class="' + (S.tab === k && !S.view ? 'on' : '') + '" ' + (k === 'cart' ? 'data-act="openCart" aria-label="Savatcha"' : 'data-act="tab" data-k="' + k + '"') + '>' + ic + '<span>' + l + '</span>' + (b ? '<span class="dot">' + b + '</span>' : '') + '</button>').join('');
 }
 function drawCartBar() {
   const show = S.token && S.tab === 'shop' && !S.view && cartCount() > 0;
