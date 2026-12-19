@@ -904,6 +904,8 @@ function drawNet() {
 /* ---------- hisoblar ---------- */
 const products = () => (S.cat && S.cat.products) || [];
 const showPrices = () => !!(S.cat && S.cat.showPrices);
+// NARX (2026-12-19, egasi): narx qo'yilmagan (0 yoki bo'sh) tovarda summa umuman chiqmaydi, «0 so'm» ham yo'q; narx yashirilgan mijozga ham.
+const narxBor = p => showPrices() && !!p && N(p.price) > 0;
 const pById = id => products().find(p => p.id === id);
 const imgsOf = p => (p.images && p.images.length ? p.images : (p.img ? [p.img] : []));
 // VARIANT (2026-12-07): savatcha kaliti «pid|variant» — bitta tovarning har o'lchami alohida qator
@@ -915,7 +917,7 @@ const cartItems = () => Object.entries(S.cart).map(([k, q]) => { const i = k.ind
 const cartCount = () => cartItems().reduce((s, i) => s + i.qty, 0);
 const cartTotal = () => cartItems().reduce((s, i) => s + N(i.p.price) * i.qty, 0);
 const canOrder = () => S.token && (S.me || {}).active !== false;
-const priceHtml = (p, cls) => showPrices() && p.price != null ? '<div class="' + (cls || 'pr') + ' num">' + som(p.price) + (p.oldPrice > p.price ? '<span class="old">' + fmt(p.oldPrice) + '</span>' : '') + '</div>' : '<div class="pr hid">Narxi kelishiladi</div>';
+const priceHtml = (p, cls) => narxBor(p) ? '<div class="' + (cls || 'pr') + ' num">' + som(p.price) + (p.oldPrice > p.price ? '<span class="old">' + fmt(p.oldPrice) + '</span>' : '') + '</div>' : '<div class="pr hid">Narxi kelishiladi</div>';
 const stepper = (p, big) => {
   if (!big && varsOf(p).length) return '<button class="add" data-act="openProd" data-id="' + p.id + '">Tanlash ›</button>'; // o'lcham ichkarida tanlanadi
   const k = h(ckey(p)), n = N(S.cart[ckey(p)]);
@@ -960,7 +962,7 @@ function drawNav() {
 function drawCartBar() {
   const show = S.token && S.tab === 'shop' && !S.view && cartCount() > 0;
   $('#cartBar').hidden = !show; if (!show) return;
-  $('#cartBtn').innerHTML = '<span>' + cartItems().length + ' xil tovar</span><span class="num">' + (showPrices() ? som(cartTotal()) + ' · ' : '') + 'Savatcha →</span>';
+  $('#cartBtn').innerHTML = '<span>' + cartItems().length + ' xil tovar</span><span class="num">' + (showPrices() && cartTotal() > 0 ? som(cartTotal()) + ' · ' : '') + 'Savatcha →</span>';
 }
 function afterDraw() {
   const tr = $('#carTrack');
@@ -1066,7 +1068,7 @@ function carouselHtml() {
   if (S.slide >= list.length) S.slide = 0;
   return '<div class="car"><div class="car-track" id="carTrack">' + list.map(p => '<div class="car-s" data-act="openProd" data-id="' + p.id + '"><span class="ini">' + h((p.name || '?').slice(0, 2).toUpperCase()) + '</span>' +
     (p.img ? '<img src="' + h(smImg(p.img, 800)) + '" alt=""' + IMGERR + '>' : '') + '<div class="cap">' + (p.promoText ? '<span class="tag">' + h(p.promoText) + '</span>' : '<span class="tag">Aksiya</span>') + '<b>' + h(p.name) + '</b>' +
-    (showPrices() && p.price != null ? '<span class="p num">' + som(p.price) + (p.oldPrice > p.price ? '<s>' + fmt(p.oldPrice) + '</s>' : '') + '</span>' : '') + '</div></div>').join('') + '</div>' +
+    (narxBor(p) ? '<span class="p num">' + som(p.price) + (p.oldPrice > p.price ? '<s>' + fmt(p.oldPrice) + '</s>' : '') + '</span>' : '') + '</div></div>').join('') + '</div>' +
     (list.length > 1 ? '<div class="car-dots">' + list.map((_, i) => '<i class="' + (i === S.slide ? 'on' : '') + '"></i>').join('') + '</div>' : '') + '</div>';
 }
 function vShop() {
@@ -1109,7 +1111,7 @@ function vProduct() {
     (im.length > 1 ? '<div class="thumbs">' + im.map((u, i) => '<button data-act="galGo" data-i="' + i + '" aria-label="' + (i + 1) + '-rasm"><img src="' + h(smImg(u, 200)) + '" alt="" loading="lazy"' + IMGERR + '></button>').join('') + '</div>' : '') +
     '<div><div class="lbl">' + h(p.cat || 'Boshqa') + '</div><h1 style="margin-top:6px">' + h(p.name) + '</h1></div>' +
     (vs.length ? '<div class="card pad" id="pvBox"><div class="lbl">Qaysi biri kerak?</div><div class="row wrapr" style="gap:8px;margin-top:8px">' + vs.map(v => '<button class="btn sm' + (v.n === sv ? ' pri' : '') + '" data-act="pv" data-id="' + p.id + '" data-k="' + h(v.n) + '" style="min-height:40px">' + h(v.n) + (N(S.cart[p.id + '|' + v.n]) ? ' · ' + fmt(N(S.cart[p.id + '|' + v.n])) : '') + '</button>').join('') + '</div></div>' : '') +
-    (sp && p.price != null ? '<div class="price num">' + som(p.price) + ' <span class="small muted" style="font-weight:500">/ ' + h(p.unit || 'dona') + '</span>' + (p.oldPrice > p.price ? '<span class="old" style="font-size:16px">' + som(p.oldPrice) + '</span>' : '') + '</div>' : '<div class="note">Narxi buyurtma tasdiqlanganda aytiladi.</div>') +
+    (narxBor(p) ? '<div class="price num">' + som(p.price) + ' <span class="small muted" style="font-weight:500">/ ' + h(p.unit || 'dona') + '</span>' + (p.oldPrice > p.price ? '<span class="old" style="font-size:16px">' + som(p.oldPrice) + '</span>' : '') + '</div>' : '<div class="note">Narxi buyurtma tasdiqlanganda aytiladi.</div>') +
     (p.desc ? '<div class="card pad"><div class="lbl">Tavsif</div><p style="margin:6px 0 0;white-space:pre-wrap">' + h(p.desc) + '</p></div>' : '') +
     (p.video ? '<div class="lbl">Video</div><video controls playsinline preload="metadata" src="' + h(p.video) + '"></video>' + (p.videoView ? '<a class="btn sm" href="' + h(p.videoView) + '">' + I.play + 'Videoni alohida ochish</a>' : '') : '') +
     '<div class="list"><div class="li"><div class="grow"><div class="s">O\'lchov birligi</div><div class="t">' + h(p.unit || 'dona') + '</div></div></div><div class="li"><div class="grow"><div class="s">Bo\'lim</div><div class="t">' + h(p.cat || 'Boshqa') + '</div></div></div></div>' +
@@ -1121,9 +1123,9 @@ function cartSheet() {
   if (!items.length) { openSheet(sheetHead('Savatcha') + '<div class="empty"><b>Savatcha bo\'sh</b><span>Katalogdan tovar qo\'shing.</span></div>'); return; }
   const pay = S.cpay || 'naqd';
   openSheet(sheetHead('Savatcha') + '<form data-form="order"><div class="list">' + items.map(i => '<div class="li">' + thumb(i.p, 'width:48px;height:48px;border-radius:8px;flex:none;aspect-ratio:auto') +
-    '<div class="grow"><div class="t" style="white-space:normal">' + h(i.p.name) + '</div><div class="s num">' + (sp && i.p.price != null ? som(i.p.price) + ' × ' + fmt(i.qty) + ' = ' + som(i.p.price * i.qty) : h(i.p.unit || 'dona')) + '</div></div>' +
+    '<div class="grow"><div class="t" style="white-space:normal">' + h(i.p.name) + '</div><div class="s num">' + (narxBor(i.p) ? som(i.p.price) + ' × ' + fmt(i.qty) + ' = ' + som(i.p.price * i.qty) : h(i.p.unit || 'dona')) + '</div></div>' +
     '<div class="step" style="width:124px;flex:none"><button type="button" data-act="dec" data-id="' + h(i.k) + '" data-in="1">−</button><input data-act="qty" data-id="' + h(i.k) + '" inputmode="decimal" value="' + i.qty + '" style="width:44px;text-align:center;border:0;background:transparent;font-weight:700" aria-label="Soni"><button type="button" data-act="inc" data-id="' + h(i.k) + '" data-in="1">+</button></div></div>').join('') + '</div>' +
-    (sp ? '<div class="row between"><span class="muted">Jami</span><b class="num" style="font-size:20px">' + som(cartTotal()) + '</b></div>' : '<div class="note">Narxni sotuvchi tasdiqlaydi va yetkazganda aytadi.</div>') +
+    (sp && cartTotal() > 0 ? '<div class="row between"><span class="muted">Jami</span><b class="num" style="font-size:20px">' + som(cartTotal()) + '</b></div>' : '<div class="note">Narxni sotuvchi tasdiqlaydi va yetkazganda aytadi.</div>') +
     '<div class="f"><label>To\'lov turi</label><div class="seg">' + [['naqd', 'Naqd', "qo'lga beraman"], ['nasiya', 'Nasiya', "keyin to'layman"], ['karta', 'Karta', "o'tkazma"]].map(([k, l, s]) => '<label><input type="radio" name="pay" value="' + k + '"' + (pay === k ? ' checked' : '') + '>' + l + '<small>' + s + '</small></label>').join('') + '</div></div>' +
     '<div id="cardBox"' + (pay === 'karta' ? '' : ' hidden') + '>' + cardBoxHtml(sh, sp ? cartTotal() : null) +
     '<div class="row wrapr" style="margin-top:10px"><label class="btn sm" for="rcptFile" style="cursor:pointer">' + I.note + (S.creceipt ? 'Chekni almashtirish' : 'To\'lov chekini biriktirish') + '</label><input id="rcptFile" type="file" accept="image/*" hidden>' +
@@ -1142,7 +1144,7 @@ function cardBoxHtml(sh, total) {
 /* ---------- buyurtmalarim ---------- */
 function orderItems(items, sp) {
   return '<div class="items">' + (items || []).map(it => '<div class="it"><span class="nm">' + h(it.name) + '</span><span class="qq num">' + fmt(it.qty) + ' ' + h(it.unit || '') + '</span>' +
-    (sp && it.price != null ? '<span class="muted small num" style="min-width:86px;text-align:right">' + som(N(it.price) * N(it.qty)) + '</span>' : '') + '</div>').join('') + '</div>';
+    (sp && N(it.price) > 0 ? '<span class="muted small num" style="min-width:86px;text-align:right">' + som(N(it.price) * N(it.qty)) + '</span>' : '') + '</div>').join('') + '</div>';
 }
 function vOrders() {
   const act = S.orders.filter(o => ['new', 'accepted', 'onway'].includes(o.status)), done = S.orders.filter(o => !['new', 'accepted', 'onway'].includes(o.status));
@@ -1161,7 +1163,7 @@ function orderCard(o) {
   const needRcpt = o.pay === 'karta' && !o.receipt && ['new', 'accepted', 'onway'].includes(o.status);
   return '<div class="order"><div class="oh"><div><div class="code">№ ' + h(o.code) + '</div><div class="small muted">' + fd(o.at) + ' · ' + PAY[o.pay] + '</div></div>' + (o.status === 'cancelled' ? '<span class="pill p-cancelled">Bekor qilindi</span>' : '') + '</div>' +
     '<div class="ob">' + trackerHtml(o.status) + orderItems(o.items, showPrices()) +
-    '<div class="row between"><span class="muted small">' + (o.items || []).length + ' xil tovar</span><b class="num">' + (o.final != null ? som(o.final) : (o.total != null && showPrices() ? som(o.total) : 'Narx tasdiqlanmoqda')) + '</b></div>' +
+    '<div class="row between"><span class="muted small">' + (o.items || []).length + ' xil tovar</span><b class="num">' + (N(o.final) > 0 ? som(o.final) : (N(o.total) > 0 && showPrices() ? som(o.total) : 'Narx tasdiqlanmoqda')) + '</b></div>' +
     (o.status === 'delivered' && o.paid != null ? '<div class="row between small"><span class="muted">To\'langan</span><span class="num">' + som(o.paid) + '</span></div>' : '') +
     (o.receipt ? '<div class="row small"><span class="okc">✓ To\'lov cheki yuborilgan</span><button class="btn sm ghost" data-act="viewImg" data-list="' + h(JSON.stringify([o.receipt])) + '">Ko\'rish</button></div>' : '') +
     (o.note ? '<div class="small muted">Izoh: ' + h(o.note) + '</div>' : '') + '</div>' +
