@@ -1,0 +1,55 @@
+{
+ "cert": "5f3b8a74702cb5bf49ea5d0c233fff358abe4a584742a000a68fdf04ceb122b6",
+ "apk": {
+  "aqlcha.apk": {
+   "sha": "26e2b0429df8abd6555144d5ec2fec41438cfa493cc08a61dc6f7fbce05e4ec5",
+   "size": 647423,
+   "date": "2026-12-10"
+  },
+  "dokon-mijoz.apk": {
+   "sha": "c1653c3bc97f7c7a131b9b458a9b05f4d0f34fa5c501c960db130be4cb053aed",
+   "size": 88475,
+   "date": "2026-12-10"
+  },
+  "dokon-sotuvchi.apk": {
+   "sha": "2d0c68df46c83995278161a71949feffeac3ce7573b4fc97950c96ef3dcaf576",
+   "size": 100415,
+   "date": "2026-12-10"
+  },
+  "hamyon.apk": {
+   "sha": "4519792597f8d05a1e04fe7e9c4e7205ac30e235d0114934ee000c973999e4ce",
+   "size": 603795,
+   "date": "2026-12-10"
+  },
+  "hisob-kitob.apk": {
+   "sha": "0cca3e9e4f6bd68ddace9eaa9d18ceb1121eb81f9097d770c7ecff16dc5feb07",
+   "size": 513653,
+   "date": "2026-12-18"
+  },
+  "namangan-hodim.apk": {
+   "sha": "42e81ca2950a02292efe1f08d8aa52e84f39e4f5793fb24a6923389f8c1b013f",
+   "size": 449651,
+   "date": "2026-12-10"
+  },
+  "namangan-rahbar.apk": {
+   "sha": "a3c45d734d3955e796e7c22ec92438690b687f783d0cbd31a5bf0494bae1635c",
+   "size": 589931,
+   "date": "2026-12-10"
+  },
+  "shogird.apk": {
+   "sha": "d7303be89a9130cd5fdfb3ee87848c53dda256adea130ce1bee2c6d15f8fde22",
+   "size": 479995,
+   "date": "2026-12-10"
+  },
+  "toshkent-hodim.apk": {
+   "sha": "1c3ae7cb0f341729833f6ca4cb80c185b78d2d00c8d0bec8bc8e8307d935e614",
+   "size": 449035,
+   "date": "2026-12-10"
+  },
+  "toshkent-rahbar.apk": {
+   "sha": "2fc9f09436d404324d2e6c53a223a2518454b09b45a2870fcb31c665eb99fcf2",
+   "size": 589259,
+   "date": "2026-12-10"
+  }
+ }
+}

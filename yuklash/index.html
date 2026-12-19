@@ -56,10 +56,24 @@ else{document.title=L[0].n+' — yuklab olish';w.innerHTML=L.map(function(a,j){r
  '<div class="s">✅ Bu usulda «Play Protect … bloklandi» degan ogohlantirish <b>chiqmaydi</b>. Ilova o\'zi yangilanib turadi.</div>'+
  (a.apk?'<details style="margin-top:12px"><summary class="s" style="cursor:pointer">Boshqa yo\'l: APK fayl</summary>'+
  '<a class="b" style="background:#6b7280" href="apk/'+a.apk+'" download>⬇ APK yuklab olish</a>'+
- '<div class="s">Google bu faylni tanimagani uchun «Play Protect» ogohlantirishi chiqishi mumkin. Unda <b>Batafsil → Baribir o\'rnatish</b> ni bosing.</div></details>':'')+'</div></div>'}).join('');
+ '<div class="s">Google bu faylni tanimagani uchun «Play Protect» ogohlantirishi chiqishi mumkin. Unda <b>Batafsil → Baribir o\'rnatish</b> ni bosing.</div>'+
+ '<div class="warn" style="margin-top:10px">🛡 <b>Faqat shu saytdan yuklang.</b> Telegram guruhlarida yoki boshqa joyda tarqalgan nusxalar <b>soxta</b> bo\'lishi, ichida virus bo\'lishi mumkin.</div>'+
+ '<label class="b" style="background:#7c3aed;font-size:16px">🔍 Faylim asl nusxami? Tekshirish<input type="file" accept=".apk,application/vnd.android.package-archive" hidden onchange="aslTek(this,\''+a.apk+'\','+j+')"></label>'+
+ '<div class="s" id="ak'+j+'"></div></details>':'')+'</div></div>'}).join('');
  if(k==='shogird')w.insertAdjacentHTML('afterbegin','<div class="app" style="background:#f0fdf4;border:2px solid #16a34a"><h1 style="font-size:20px">👷 Ustangiz sizni jamoasiga taklif qildi</h1>'+
   '<ol style="font-size:16px;line-height:1.6;padding-left:22px"><li><b>Avval</b> pastdan o\'z «Shogird» ilovangizni telefonga o\'rnating.</li><li>Telefon ekranidagi <b>«Shogird»</b> belgisini bosib oching.</li><li>Parol o\'ylab toping — ro\'yxatdan o\'tasiz va ustangiz jamoasiga qo\'shilasiz.</li></ol>'+
   (TK?'<div style="margin-top:10px;font-size:15px">Taklif kodingiz (ilova so\'rasa yozing):</div><div style="font-size:30px;font-weight:800;letter-spacing:4px;margin:4px 0">'+e(TK)+'</div>':'')+'</div>');
  if(L.length==1){if(isI)t('i0');else if(isA)t('a0')}}
 function t(id){document.getElementById(id).classList.toggle('on')}
+/* 🛡 Asl nusxa tekshiruvi (2026-12-19): tanlangan APK ning SHA-256 xeshi telefonning o'zida hisoblanadi (fayl hech qayerga yuborilmaydi)
+   va apk/asl.json dagi asl xeshlar bilan solishtiriladi. Soxta, virusli nusxalardan himoya. */
+function aslTek(inp,nom,j){var f=inp.files&&inp.files[0],o=document.getElementById('ak'+j);if(!f)return;
+ o.innerHTML='⏳ Tekshirilmoqda…';
+ if(!(window.crypto&&crypto.subtle)){o.textContent='Bu brauzerda tekshirib bo\'lmaydi.';return}
+ Promise.all([f.arrayBuffer().then(function(b){return crypto.subtle.digest('SHA-256',b)}),fetch('apk/asl.json?'+Date.now()).then(function(r){return r.json()})]).then(function(r){
+  var h=Array.prototype.map.call(new Uint8Array(r[0]),function(x){return('0'+x.toString(16)).slice(-2)}).join(''),A2=r[1].apk||{},m=null;
+  for(var n in A2)if(A2[n].sha===h)m=n;
+  if(m)o.innerHTML='<div style="background:#dcfce7;color:#14532d;border-radius:10px;padding:10px 12px;font-size:15px">✅ <b>Asl nusxa.</b> Bu fayl bizning saytdagi «'+e(m)+'» bilan bir xil'+(m!==nom?' (boshqa ilova)':'')+'. Bemalol o\'rnating.</div>';
+  else o.innerHTML='<div style="background:#fee2e2;color:#7f1d1d;border-radius:10px;padding:10px 12px;font-size:15px">⛔ <b>Bu fayl asl emas yoki eski.</b> O\'rnatmang! Ichida virus bo\'lishi mumkin. Yuqoridagi «⬇ APK yuklab olish» tugmasi bilan shu saytdan qaytadan yuklang.</div>';
+ }).catch(function(){o.textContent='Tekshirib bo\'lmadi — internetni tekshiring.'})}
 </script></body></html>
