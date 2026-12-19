@@ -1569,7 +1569,8 @@ function kanHtml(st) {
       { sel: '#tL', h: 'Kirish', d: 'Oldin ro\'yxatdan o\'tgan bo\'lsangiz: telefon raqam va parol.' },
       { sel: '#tR', h: 'Ro\'yxatdan o\'tish', d: 'Birinchi marta shu yerni bosing.' },
       { sel: '#forgot', h: 'Parolni unutdim', d: 'Telegramga kod keladi, u bilan yangi parol qo\'yasiz.' },
-      { sel: '#toJoin', h: '🤝 Taklif kodi', d: 'Ustangiz taklif qilgan bo\'lsa, shu yerga taklif kodini yozasiz.' }] },
+      { sel: '#toJoin', h: '🤝 Taklif kodi', d: 'Ustangiz taklif qilgan bo\'lsa, shu yerga taklif kodini yozasiz.' },
+      { sel: '#rp1', h: '🛡 Parol kuchi', d: 'Parol yozayotganda ostidagi chiziq rangi kuchini ko\'rsatadi: qizil — juda oddiy, sariq — zaif, yashil — kuchli. 1234, 0000, telefon raqamingiz kabi oddiy parol bilan tugmani bossangiz — u «otib tashlanadi». Eng yaxshisi 3–4 so\'zli parol: masalan «oq mushuk 7 olma».' }] },
     /* ---------- Elektr Do'kon ---------- */
     em: { t: '💡 Elektr Do\'kon', i: 'Tovarlarni ko\'rib, savatchaga solib, buyurtma berasiz. Do\'kon manzilingizga olib boradi. 🤖 Do‘kon botida: «📱 Raqamni yuborish» tugmasini bosasiz (qo‘lda yozilgan raqam o‘tmaydi), birinchi marta bot ismingiz, do‘kon nomi, 📍 joylashuvingiz va manzilingizni so‘raydi — keyin «🛒 Do‘konni ochish». ↔ Barmoq bilan yonga suring: o‘ngdan chapga — keyingi bo‘lim, chapdan o‘ngga — oldingi bo‘lim; bo‘limi yo‘q ichki oynada — bir qadam orqaga. «Orqaga» tugmasi ham har safar bitta qadam qaytaradi. ⟳ Tepadan pastga tortsangiz — ma‘lumot serverdan yangilanadi, turgan joyingiz o‘zgarmaydi. ✕ Yarim ekran oynani yopsangiz («Yopish», «✕» yoki tashqarisini bosish) — bitta qadam orqaga: oldingi oyna qaytadi, bosh menyuga chiqib ketmaydi. 💬 Botda «Sotuvchiga murojaat» yoki «✍️ Javob yozish» bosilsa, avval «yozasizmi?» deb so‘raydi: ✅ Ha yoki ❌ Bekor qilish (bossangiz tugmalar yo‘qoladi). 1 daqiqada tasdiqlamasangiz yoki yozmasangiz o‘zi bekor bo‘ladi. Tugma bosmay yozsangiz — bot o‘zi javob beradi.', s: [
       { x: 'Ro\'yxatdan o\'tish', h: 'Ro\'yxatdan o\'tish', d: 'Birinchi marta: raqam va parol. Bepul.' },
@@ -2244,6 +2245,141 @@ function kanHtml(st) {
   if (document.body) lock(); else document.addEventListener('DOMContentLoaded', lock);
 })();
 /* ===/QULF=== */
+/* ===PAROL=== 🛡 Parol kuchi (2026-12-19, HAMMA ilova; egasi yuborgan Instagram g'oyasi «zaif parolni otib tashlaydigan katak»).
+   Yangi parol katagi (autocomplete=new-password yoki name=newPassword) ostida chiziq + maslahat: qizil → sariq → yashil.
+   Juda oddiy parol (1234, 0000, 123456, qwerty, telefon raqam oxiri…) bilan tugma bosilsa — nuqtalar rogatkadek otilib ketadi,
+   katak tozalanadi, maslahat chiqadi. Kuchli parolda chiziq yashil halqaga aylanib ✓ bo'ladi. «Takrorlang» katagida — mos/mos emas.
+   O'chirish: window.YPAROL_OFF=1. Kirish (current-password) kataklariga tegmaydi. */
+(function () {
+  if (window.__ypw) return; window.__ypw = 1;
+  var COMMON = ('1234 12345 123456 1234567 12345678 123456789 1234567890 0000 00000 000000 1111 111111 2222 7777 777777 1212 121212 123123 112233 4321 54321 654321 ' +
+    '0123 01234 987654 qwerty qwerty123 qwer1234 asdf asdfgh 1q2w3e 1q2w3e4r password parol parol123 admin admin123 abc123 abcd 123abc qwe123 iloveyou ' +
+    'salom salom123 uzbekiston toshkent namangan 1qaz2wsx').split(' ');
+  var st = document.createElement('style');
+  st.textContent = '.ypw_b{position:relative;height:4px;border-radius:3px;background:rgba(128,128,128,.25);margin:4px 0 2px;overflow:hidden}' +
+    '.ypw_b i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;transition:width .35s,background .35s}' +
+    '.ypw_h{font-size:12.5px;line-height:1.35;margin:2px 0 8px;min-height:16px;transition:color .3s;opacity:.95}' +
+    '.ypw_sag{animation:ypwSag .32s ease-in forwards}@keyframes ypwSag{to{border-bottom-left-radius:50% 22px;border-bottom-right-radius:50% 22px;transform:scaleY(1.06)}}' +
+    '.ypw_shk{animation:ypwShk .4s}@keyframes ypwShk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}' +
+    '.ypw_dot{position:fixed;width:8px;height:8px;border-radius:50%;background:currentColor;z-index:2147483646;pointer-events:none}' +
+    '.ypw_ok{position:fixed;z-index:2147483646;pointer-events:none}';
+  (document.head || document.documentElement).appendChild(st);
+
+  function digits(s) { return String(s || '').replace(/\D/g, ''); }
+  function phones() { var a = []; document.querySelectorAll('input[type=tel],input[inputmode=tel]').forEach(function (e) { var d = digits(e.value); if (d.length >= 7) a.push(d); }); return a; }
+  function seq(p) { /* 1234, 4321, abcd, 13579 — bir xil qadam */
+    if (p.length < 3) return true; var d = p.charCodeAt(1) - p.charCodeAt(0); if (Math.abs(d) > 2) return false;
+    for (var i = 2; i < p.length; i++) if (p.charCodeAt(i) - p.charCodeAt(i - 1) !== d) return false; return true;
+  }
+  /* 0 — juda oddiy (otib tashlanadi), 1 — zaif, 2 — yaxshi, 3 — kuchli */
+  function score(p, min) {
+    var l = p.toLowerCase(); if (!p) return { s: -1 };
+    if (p.length < (min || 4)) return { s: 0, m: 'Juda qisqa: kamida ' + (min || 4) + ' belgi.' };
+    if (COMMON.indexOf(l) >= 0) return { s: 0, m: 'Bu parolni hamma biladi. 3–4 so\'zdan iborat qiling: masalan «oq mushuk 7 olma».' };
+    if (/^(.)\1+$/.test(p)) return { s: 0, m: 'Bir xil belgi takrorlangan. So\'zlardan tuzing.' };
+    if (/^(..?.?)\1+$/.test(p) && p.length <= 9) return { s: 0, m: 'Takrorlanadigan naqsh (1212, abab). Boshqacha qiling.' };
+    if (seq(l)) return { s: 0, m: 'Ketma-ket belgilar (1234, abcd) — birinchi taxmin qilinadi.' };
+    var dp = digits(p); if (dp.length >= 4 && dp.length === p.length && phones().some(function (t) { return t.indexOf(dp) >= 0; })) return { s: 0, m: 'Telefon raqamingizdan olingan. Uni hamma biladi.' };
+    if (/^(19|20)\d\d$/.test(p) || /^\d{2}[.\-\/]?\d{2}[.\-\/]?(19|20)?\d{2}$/.test(p)) return { s: 0, m: 'Yil yoki tug\'ilgan sana — oson topiladi.' };
+    var kinds = (/[a-z]/.test(p) ? 1 : 0) + (/[A-Z]/.test(p) ? 1 : 0) + (/\d/.test(p) ? 1 : 0) + (/[^a-zA-Z0-9]/.test(p) ? 1 : 0);
+    var words = p.trim().split(/[\s\-_.]+/).filter(function (w) { return w.length >= 2; }).length;
+    if (p.length >= 14 || (words >= 3 && p.length >= 11)) return { s: 3, m: 'Kuchli ✓ Uzunlik — eng yaxshi himoya.' };
+    if (p.length >= 10 || (p.length >= 8 && kinds >= 3)) return { s: 2, m: 'Yaxshi. Yana bitta so\'z qo\'shsangiz — kuchli bo\'ladi.' };
+    return { s: 1, m: 'Zaif. Yana 1–2 so\'z yoki raqam qo\'shing.' };
+  }
+  var COL = ['#e5484d', '#f5a524', '#7cc242', '#22c55e'];
+  function isNew(e) {
+    if (!e || e.type !== 'password' || window.YPAROL_OFF) return false;
+    return (e.getAttribute('autocomplete') || '') === 'new-password' || /^(newPassword|new_password|password_new)$/i.test(e.name || '') || /^p_new$/.test(e.id || '');
+  }
+  function labelOf(e) { var l = e.id && document.querySelector('label[for="' + e.id + '"]'); return ((l && l.textContent) || '') + ' ' + (e.placeholder || ''); }
+  function firstOf(e) { /* «takrorlang» katagi — o'zidan oldingi yangi parol katagi */
+    if (!/takror|qayta|tasdiq|repeat|confirm/i.test(labelOf(e) + ' ' + e.id) && !/2$/.test(e.id || '')) return null;
+    var all = Array.prototype.filter.call(document.querySelectorAll('input[type=password]'), isNew), i = all.indexOf(e);
+    return i > 0 ? all[i - 1] : null;
+  }
+  function minOf(e) { var m = +e.getAttribute('minlength') || 0; if (!m) { var x = /kamida\s*(\d+)/i.exec(labelOf(e)); if (x) m = +x[1]; } return m || 4; }
+  function ui(e) {
+    if (e.__ypw) return e.__ypw;
+    var b = document.createElement('div'); b.className = 'ypw_b'; b.innerHTML = '<i></i>';
+    var h = document.createElement('div'); h.className = 'ypw_h';
+    e.insertAdjacentElement('afterend', h); e.insertAdjacentElement('afterend', b);
+    return (e.__ypw = { b: b, i: b.firstChild, h: h });
+  }
+  function upd(e) {
+    var u = ui(e), f = firstOf(e);
+    if (f) { /* takrorlash katagi */
+      u.b.style.display = 'none';
+      if (!e.value) { u.h.textContent = ''; return; }
+      var ok = e.value === f.value, part = f.value.indexOf(e.value) === 0;
+      u.h.style.color = ok ? COL[3] : part ? '' : COL[0];
+      u.h.textContent = ok ? '✓ Parollar bir xil' : part ? '…' : '✗ Birinchi parolga mos emas';
+      return;
+    }
+    var r = score(e.value, minOf(e)); e.__yps = r.s;
+    u.i.style.width = r.s < 0 ? '0' : ((r.s + 1) * 25) + '%'; u.i.style.background = r.s < 0 ? 'transparent' : COL[r.s];
+    u.h.style.color = r.s < 0 ? '' : COL[r.s]; u.h.textContent = r.s < 0 ? '' : r.m;
+  }
+  function rect(e) { return e.getBoundingClientRect(); }
+  /* 🎯 rogatka: katak pastga egiladi, nuqtalar otilib ketadi */
+  function sling(e, msg) {
+    var R = rect(e), n = Math.max(4, Math.min(16, e.value.length)), cs = getComputedStyle(e);
+    e.style.color = 'transparent'; e.classList.add('ypw_sag');
+    var dots = [];
+    for (var k = 0; k < n; k++) {
+      var d = document.createElement('div'); d.className = 'ypw_dot'; d.style.color = cs.color === 'rgba(0, 0, 0, 0)' ? '#888' : cs.color;
+      var x = R.left + 14 + k * 11, y = R.top + R.height / 2 - 4; d.style.left = x + 'px'; d.style.top = y + 'px';
+      document.body.appendChild(d); dots.push(d);
+    }
+    setTimeout(function () {
+      e.classList.remove('ypw_sag'); e.style.color = ''; e.value = '';
+      try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (er) { }
+      dots.forEach(function (d, k) {
+        var ang = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 260 + Math.random() * 380;
+        var tx = Math.cos(ang) * v, ty = Math.sin(ang) * v;
+        if (d.animate) d.animate([{ transform: 'translate(0,14px) scale(1)' }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.4)', opacity: 0 }],
+          { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
+        setTimeout(function () { d.remove(); }, 1000);
+      });
+      var u = ui(e); u.h.style.color = COL[0]; u.h.textContent = '🚫 Otib tashlandi: ' + msg;
+      e.classList.add('ypw_shk'); setTimeout(function () { e.classList.remove('ypw_shk'); }, 450);
+      try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (er) { }
+      e.focus();
+    }, 330);
+  }
+  /* ✓ kuchli parol: yashil halqa aylanib ✓ */
+  function ring(e) {
+    var R = rect(e), s = Math.min(34, R.height - 6); if (s < 16) return;
+    var w = document.createElement('div'); w.className = 'ypw_ok';
+    w.style.left = (R.right - s - 40) + 'px'; w.style.top = (R.top + (R.height - s) / 2) + 'px';
+    w.innerHTML = '<svg width="' + s + '" height="' + s + '" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="95" stroke-dashoffset="95" stroke-linecap="round" transform="rotate(-90 18 18)"><animate attributeName="stroke-dashoffset" to="0" dur=".45s" fill="freeze"/></circle><path d="M11 18.5l5 5 9-10" fill="none" stroke="#22c55e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22" stroke-dashoffset="22"><animate attributeName="stroke-dashoffset" to="0" begin=".4s" dur=".3s" fill="freeze"/></path></svg>';
+    document.body.appendChild(w); setTimeout(function () { w.style.transition = 'opacity .4s'; w.style.opacity = '0'; }, 1300); setTimeout(function () { w.remove(); }, 1800);
+  }
+  function vis(e) { return e.offsetParent !== null && e.offsetHeight > 0; }
+  var BACK = /orqaga|bekor|yopish|ortga|chiqish|unutdim|^\s*[✕×←✖]/i;
+  function scopeHas(e, btn) { var p = e.closest('form'); if (p) return p.contains(btn); p = e; for (var k = 0; k < 5 && p; k++) { p = p.parentElement; if (p && p.contains(btn)) return true; } return false; }
+  function guard(ev) {
+    if (window.YPAROL_OFF) return;
+    var btn = ev.type === 'submit' ? (ev.submitter || ev.target) : ev.target.closest && ev.target.closest('button,[type=submit],.btn,.b');
+    if (!btn || (ev.type === 'click' && btn.matches('input[type=password]'))) return;
+    if (ev.type === 'click' && BACK.test((btn.textContent || btn.value || '').trim())) return;
+    var L = Array.prototype.filter.call(document.querySelectorAll('input[type=password]'), function (e) { return isNew(e) && !firstOf(e) && vis(e) && e.value && (e.compareDocumentPosition(btn) & 4) && scopeHas(e, btn); });
+    for (var i = 0; i < L.length; i++) {
+      var r = score(L[i].value, minOf(L[i]));
+      if (r.s === 0) { ev.preventDefault(); ev.stopImmediatePropagation(); sling(L[i], r.m); return; }
+    }
+    L.forEach(function (e) { if (score(e.value, minOf(e)).s >= 2) ring(e); });
+  }
+  document.addEventListener('click', guard, true);
+  document.addEventListener('submit', guard, true);
+  document.addEventListener('input', function (ev) {
+    var e = ev.target; if (!isNew(e)) return; upd(e);
+    var all = Array.prototype.filter.call(document.querySelectorAll('input[type=password]'), isNew);
+    all.forEach(function (x) { if (x !== e && firstOf(x) === e && x.value) upd(x); });
+  }, true);
+  window.yParolKuchi = score;
+})();
+/* ===/PAROL=== */
 </script><script id="ytez">(function(){var N=navigator.serviceWorker;if(!N||!(location.protocol=='https:'||location.hostname=='localhost'))return;var had=!!N.controller,tc=0,t0=Date.now(),up=0,hid=0,done=0;
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){tc=1},{capture:true,passive:true})});
 function safe(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;return !document.querySelector('dialog[open],#di_o,#w_o,#wk_o,#ed_o,.sh-bg,.sheet:not([hidden])')}
